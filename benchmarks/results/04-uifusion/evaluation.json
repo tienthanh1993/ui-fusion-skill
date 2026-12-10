@@ -1,0 +1,75 @@
+{
+  "id": "04-uifusion",
+  "label": "UIFusion",
+  "isDark": false,
+  "buildOk": true,
+  "srcMetrics": {
+    "files": 9,
+    "lines": 5131
+  },
+  "bundle": {
+    "jsRawKb": 206,
+    "jsGzipKb": 61.4,
+    "cssRawKb": 30.1,
+    "cssGzipKb": 5.5,
+    "totalGzipKb": 66.9
+  },
+  "universal": {
+    "failCount": 0,
+    "warnCount": 0,
+    "failRules": [],
+    "warnRules": [],
+    "fails": [],
+    "warns": []
+  },
+  "uifusionStylistic": {
+    "failCount": 0,
+    "warnCount": 0,
+    "failRules": [],
+    "warnRules": []
+  },
+  "functional": {
+    "passed": 8,
+    "total": 8,
+    "checks": {
+      "alertBannerVisible": {
+        "pass": true,
+        "detail": "US -> JP alert visible"
+      },
+      "chartTimeWindows": {
+        "pass": true,
+        "detail": "switched 7d, 30d & 90d"
+      },
+      "tableSearchFilter": {
+        "pass": true,
+        "detail": "filtered 10 -> 0 rows"
+      },
+      "statusFilter": {
+        "pass": true,
+        "detail": "Failed filter returned 2 row(s)"
+      },
+      "columnSort": {
+        "pass": true,
+        "detail": "toggled sort order cleanly"
+      },
+      "paginationNext": {
+        "pass": true,
+        "detail": "advanced and returned across pages"
+      },
+      "rowDetailInspect": {
+        "pass": true,
+        "detail": "row click opened inspection view"
+      },
+      "modalOpenAndAudit": {
+        "pass": true,
+        "detail": {
+          "nativeDialog": true,
+          "optgroupCount": 2,
+          "ariaInvalidOnError": true,
+          "closedViaEsc": true,
+          "focusRestoredOnEsc": true
+        }
+      }
+    }
+  }
+}

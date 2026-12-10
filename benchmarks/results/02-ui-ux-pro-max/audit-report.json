@@ -1,0 +1,487 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "mode": "workspace",
+  "dark": true,
+  "status": "failed",
+  "counts": {
+    "fail": 21,
+    "warn": 11
+  },
+  "metrics": {
+    "mode": "workspace",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 1867,
+    "fontFamilies": [
+      "fira code",
+      "fira sans"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 28.8,
+        "sample": "p.kpi-value.kpi-value-glow (\"$1,482,650\")"
+      },
+      {
+        "px": 17,
+        "sample": "h2#volume-chart-heading.panel-title (\"Settlement Volume\")"
+      },
+      {
+        "px": 15,
+        "sample": "p.corridor-alert-title (\"Degraded corridor: US -> J\")"
+      },
+      {
+        "px": 14,
+        "sample": "a.skip-link (\"Skip to main content\")"
+      },
+      {
+        "px": 13.44,
+        "sample": "span.kpi-label (\"Total settled volume\")"
+      },
+      {
+        "px": 12,
+        "sample": "span (\"Production\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 188,
+    "checkedContrastNodes": 181
+  },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "td.cell-merchant",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "p.kpi-value.kpi-value-glow",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p.kpi-foot",
+        "sample": "+8.4%vs prior 30-day cycle Additional extended real-world operational no"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#volume-chart-heading.panel-title",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.btn.btn-warning-ghost",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.corridor-alert-title",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "td.cell-merchant",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "p.kpi-value.kpi-value-glow",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p.kpi-foot",
+        "sample": "+8.4%vs prior 30-day cycle Additional extended real-world operational no"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#volume-chart-heading.panel-title",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.btn.btn-warning-ghost",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.corridor-alert-title",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ]
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "desktopMid": "desktop-mid.png",
+    "desktopFooter": "desktop-footer.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
+  },
+  "findings": [
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span",
+      "message": "above-the-fold text \"Production\" is 12.48px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span",
+      "message": "above-the-fold text \"Sandbox\" is 12.48px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "decorative-badge",
+      "phase": "desktop",
+      "element": "span.env-badge.is-prod",
+      "message": "non-interactive decorative badge/chip \"Production\" detected; use plain typography or reserve pills for interactive controls / semantic table status",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span",
+      "message": "above-the-fold text \"Production\" is 12px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span",
+      "message": "above-the-fold text \"Ledger synced · 14:32 UTC\" is 12.48px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "decorative-badge",
+      "phase": "desktop",
+      "element": "span.kpi-chip.positive",
+      "message": "non-interactive decorative badge/chip \"+8.4%\" detected; use plain typography or reserve pills for interactive controls / semantic table status",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.kpi-chip.positive",
+      "message": "above-the-fold text \"+8.4%\" is 12px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "decorative-badge",
+      "phase": "desktop",
+      "element": "span.delta-pill.delta-positive",
+      "message": "non-interactive decorative badge/chip \"+8.7% vs prior\" detected; use plain typography or reserve pills for interactive controls / semantic table status",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "copy-em-dash",
+      "phase": "desktop",
+      "element": "span.readout-date",
+      "message": "generated copy contains em-dash or spaced en-dash: \"May 12 – May 14\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "copy-em-dash",
+      "phase": "desktop",
+      "element": "span.reference-text",
+      "message": "generated copy contains em-dash or spaced en-dash: \"FX clawback — dispute #CB-4091\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "copy-em-dash",
+      "phase": "desktop",
+      "element": "span.empty-reference",
+      "message": "generated copy contains em-dash or spaced en-dash: \"— No reference\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "body-size-discipline",
+      "phase": "desktop",
+      "element": "body",
+      "message": "found 6 distinct body font sizes (28.8px, 17px, 15px, 14px, 13.44px, 12px); maximum is 4 for mode=\"workspace\"",
+      "evidence": {
+        "sizes": [
+          {
+            "px": 28.8,
+            "sample": "p.kpi-value.kpi-value-glow (\"$1,482,650\")"
+          },
+          {
+            "px": 17,
+            "sample": "h2#volume-chart-heading.panel-title (\"Settlement Volume\")"
+          },
+          {
+            "px": 15,
+            "sample": "p.corridor-alert-title (\"Degraded corridor: US -> J\")"
+          },
+          {
+            "px": 14,
+            "sample": "a.skip-link (\"Skip to main content\")"
+          },
+          {
+            "px": 13.44,
+            "sample": "span.kpi-label (\"Total settled volume\")"
+          },
+          {
+            "px": 12,
+            "sample": "span (\"Production\")"
+          }
+        ]
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "compact-number-no-disclosure",
+      "phase": "desktop",
+      "element": "p.kpi-value",
+      "message": "compact number \"$48.2K\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.env-selector",
+      "message": "flex item in div.nav-actions lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.nav-actions"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span",
+      "message": "flex item in div.sync-meta lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.sync-meta"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span.kpi-label",
+      "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.kpi-head"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span.kpi-label",
+      "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.kpi-head"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span",
+      "message": "flex item in span.legend-item.is-primary lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "span.legend-item.is-primary"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span",
+      "message": "flex item in div.sync-meta lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.sync-meta"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span.kpi-label",
+      "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.kpi-head"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span.kpi-label",
+      "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.kpi-head"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span",
+      "message": "flex item in span.legend-item.is-primary lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "span.legend-item.is-primary"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span",
+      "message": "flex item in button.legend-toggle.is-active lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "button.legend-toggle.is-active"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "stress-desktop",
+      "element": "article.kpi-card.kpi-card-featured / article.kpi-card",
+      "message": "sibling elements visually collide by 316x149.77px inside section.kpi-grid",
+      "evidence": {
+        "overlapW": 316,
+        "overlapH": 149.77,
+        "parent": "section.kpi-grid"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "stress-desktop",
+      "element": "article.kpi-card.kpi-card-featured / article.kpi-card",
+      "message": "sibling elements visually collide by 316x149.77px inside section.kpi-grid",
+      "evidence": {
+        "overlapW": 316,
+        "overlapH": 149.77,
+        "parent": "section.kpi-grid"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "stress-desktop",
+      "element": "article.kpi-card.kpi-card-featured / article.kpi-card",
+      "message": "sibling elements visually collide by 316x149.77px inside section.kpi-grid",
+      "evidence": {
+        "overlapW": 316,
+        "overlapH": 149.77,
+        "parent": "section.kpi-grid"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "stress-desktop",
+      "element": "p.kpi-value.kpi-value-glow",
+      "message": "content \"edge_checkout_verification_pipeline_eu\" extends outside 1440px viewport edge (right=1558.84px, left=85px)",
+      "evidence": {
+        "right": 1558.84,
+        "left": 85,
+        "viewportWidth": 1440
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "stress-desktop",
+      "element": "span.kpi-chip.positive",
+      "message": "content \"+8.4%vs prior 30-day cycle Additional \" extends outside 1440px viewport edge (right=1733.41px, left=85px)",
+      "evidence": {
+        "right": 1733.41,
+        "left": 85,
+        "viewportWidth": 1440
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-desktop",
+      "element": "span.kpi-chip.positive",
+      "message": "overflows parent p.kpi-foot horizontally by 1374.41px (\"+8.4%vs prior 30-day cycle Additiona\")",
+      "evidence": {
+        "overflowPx": 1374.41,
+        "parent": "p.kpi-foot"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "stress-mobile",
+      "element": "p.kpi-value.kpi-value-glow",
+      "message": "content \"edge_checkout_verification_pipeline_eu\" extends outside 390px viewport edge (right=1224.27px, left=37px)",
+      "evidence": {
+        "right": 1224.27,
+        "left": 37,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "stress-mobile",
+      "element": "span.kpi-chip.positive",
+      "message": "content \"+8.4%vs prior 30-day cycle Additional \" extends outside 390px viewport edge (right=1685.41px, left=37px)",
+      "evidence": {
+        "right": 1685.41,
+        "left": 37,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-mobile",
+      "element": "span.kpi-chip.positive",
+      "message": "overflows parent p.kpi-foot horizontally by 1332.41px (\"+8.4%vs prior 30-day cycle Additiona\")",
+      "evidence": {
+        "overflowPx": 1332.41,
+        "parent": "p.kpi-foot"
+      }
+    }
+  ]
+}

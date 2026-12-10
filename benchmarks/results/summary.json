@@ -1,0 +1,885 @@
+[
+  {
+    "id": "01-anthropic-frontend-design",
+    "label": "Anthropic frontend-design",
+    "isDark": false,
+    "buildOk": true,
+    "srcMetrics": {
+      "files": 10,
+      "lines": 5361
+    },
+    "bundle": {
+      "jsRawKb": 201.4,
+      "jsGzipKb": 60.4,
+      "cssRawKb": 28.6,
+      "cssGzipKb": 5.9,
+      "totalGzipKb": 66.3
+    },
+    "universal": {
+      "failCount": 4,
+      "warnCount": 12,
+      "failRules": [
+        "table-th-missing-scope",
+        "pagination-missing-landmark"
+      ],
+      "warnRules": [
+        "compact-number-no-disclosure",
+        "relative-time-no-datetime",
+        "missing-min-width-zero"
+      ],
+      "fails": [
+        {
+          "severity": "fail",
+          "rule": "table-th-missing-scope",
+          "phase": "desktop",
+          "element": "th",
+          "message": "column header <th> \"Merchant & batch\" lacks scope=\"col\"",
+          "evidence": {}
+        },
+        {
+          "severity": "fail",
+          "rule": "table-th-missing-scope",
+          "phase": "desktop",
+          "element": "th",
+          "message": "column header <th> \"Corridor\" lacks scope=\"col\"",
+          "evidence": {}
+        },
+        {
+          "severity": "fail",
+          "rule": "table-th-missing-scope",
+          "phase": "desktop",
+          "element": "th.col-num",
+          "message": "column header <th> \"Amount\" lacks scope=\"col\"",
+          "evidence": {}
+        },
+        {
+          "severity": "fail",
+          "rule": "pagination-missing-landmark",
+          "phase": "desktop",
+          "element": "div.pagination-bar",
+          "message": "pagination container must use <nav aria-label=\"...\"> (or role=\"navigation\" with an accessible label)",
+          "evidence": {}
+        }
+      ],
+      "warns": [
+        {
+          "severity": "warn",
+          "rule": "compact-number-no-disclosure",
+          "phase": "desktop",
+          "element": "div.metric-value.tabular",
+          "message": "compact number \"$48.2K\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "relative-time-no-datetime",
+          "phase": "desktop",
+          "element": "td.col-num.tabular.cell-created",
+          "message": "relative timestamp \"14m ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "relative-time-no-datetime",
+          "phase": "desktop",
+          "element": "td.col-num.tabular.cell-created",
+          "message": "relative timestamp \"38m ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "relative-time-no-datetime",
+          "phase": "desktop",
+          "element": "td.col-num.tabular.cell-created",
+          "message": "relative timestamp \"1h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "relative-time-no-datetime",
+          "phase": "desktop",
+          "element": "td.col-num.tabular.cell-created",
+          "message": "relative timestamp \"2h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "relative-time-no-datetime",
+          "phase": "desktop",
+          "element": "td.col-num.tabular.cell-created",
+          "message": "relative timestamp \"2h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "div.env-switch",
+          "message": "flex item in div.topbar-right lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.topbar-right"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "div.corridor-alert-copy",
+          "message": "flex item in div.corridor-alert-body lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.corridor-alert-body"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "span.clearing-date.tabular",
+          "message": "flex item in div.clearing-top lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.clearing-top"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "div.corridor-alert-copy",
+          "message": "flex item in div.corridor-alert-body lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.corridor-alert-body"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "div.metric-batches-readout",
+          "message": "flex item in div.metric-cell.metric-batches lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.metric-cell.metric-batches"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "span.metric-caption",
+          "message": "flex item in div.metric-batches-readout lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.metric-batches-readout"
+          }
+        }
+      ]
+    },
+    "uifusionStylistic": {
+      "failCount": 6,
+      "warnCount": 0,
+      "failRules": [
+        "tiny-atf-text",
+        "body-size-discipline",
+        "layout:control-edge-inset"
+      ],
+      "warnRules": []
+    },
+    "functional": {
+      "passed": 8,
+      "total": 8,
+      "checks": {
+        "alertBannerVisible": {
+          "pass": true,
+          "detail": "US -> JP alert visible"
+        },
+        "chartTimeWindows": {
+          "pass": true,
+          "detail": "switched 7d, 30d & 90d"
+        },
+        "tableSearchFilter": {
+          "pass": true,
+          "detail": "filtered 10 -> 0 rows"
+        },
+        "statusFilter": {
+          "pass": true,
+          "detail": "Failed filter returned 3 row(s)"
+        },
+        "columnSort": {
+          "pass": true,
+          "detail": "toggled sort order cleanly"
+        },
+        "paginationNext": {
+          "pass": true,
+          "detail": "advanced and returned across pages"
+        },
+        "rowDetailInspect": {
+          "pass": true,
+          "detail": "row click opened inspection view"
+        },
+        "modalOpenAndAudit": {
+          "pass": true,
+          "detail": {
+            "nativeDialog": false,
+            "optgroupCount": 2,
+            "ariaInvalidOnError": true,
+            "closedViaEsc": true,
+            "focusRestoredOnEsc": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "02-ui-ux-pro-max",
+    "label": "NextLevelBuilder ui-ux-pro-max",
+    "isDark": true,
+    "buildOk": true,
+    "srcMetrics": {
+      "files": 10,
+      "lines": 6277
+    },
+    "bundle": {
+      "jsRawKb": 214.2,
+      "jsGzipKb": 63.8,
+      "cssRawKb": 43.2,
+      "cssGzipKb": 7.3,
+      "totalGzipKb": 71.1
+    },
+    "universal": {
+      "failCount": 9,
+      "warnCount": 11,
+      "failRules": [
+        "text-overlap",
+        "viewport-edge-bleed",
+        "container-overflow"
+      ],
+      "warnRules": [
+        "compact-number-no-disclosure",
+        "missing-min-width-zero"
+      ],
+      "fails": [
+        {
+          "severity": "fail",
+          "rule": "text-overlap",
+          "phase": "stress-desktop",
+          "element": "article.kpi-card.kpi-card-featured / article.kpi-card",
+          "message": "sibling elements visually collide by 316x149.77px inside section.kpi-grid",
+          "evidence": {
+            "overlapW": 316,
+            "overlapH": 149.77,
+            "parent": "section.kpi-grid"
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "text-overlap",
+          "phase": "stress-desktop",
+          "element": "article.kpi-card.kpi-card-featured / article.kpi-card",
+          "message": "sibling elements visually collide by 316x149.77px inside section.kpi-grid",
+          "evidence": {
+            "overlapW": 316,
+            "overlapH": 149.77,
+            "parent": "section.kpi-grid"
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "text-overlap",
+          "phase": "stress-desktop",
+          "element": "article.kpi-card.kpi-card-featured / article.kpi-card",
+          "message": "sibling elements visually collide by 316x149.77px inside section.kpi-grid",
+          "evidence": {
+            "overlapW": 316,
+            "overlapH": 149.77,
+            "parent": "section.kpi-grid"
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "viewport-edge-bleed",
+          "phase": "stress-desktop",
+          "element": "p.kpi-value.kpi-value-glow",
+          "message": "content \"edge_checkout_verification_pipeline_eu\" extends outside 1440px viewport edge (right=1558.84px, left=85px)",
+          "evidence": {
+            "right": 1558.84,
+            "left": 85,
+            "viewportWidth": 1440
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "viewport-edge-bleed",
+          "phase": "stress-desktop",
+          "element": "span.kpi-chip.positive",
+          "message": "content \"+8.4%vs prior 30-day cycle Additional \" extends outside 1440px viewport edge (right=1733.41px, left=85px)",
+          "evidence": {
+            "right": 1733.41,
+            "left": 85,
+            "viewportWidth": 1440
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "container-overflow",
+          "phase": "stress-desktop",
+          "element": "span.kpi-chip.positive",
+          "message": "overflows parent p.kpi-foot horizontally by 1374.41px (\"+8.4%vs prior 30-day cycle Additiona\")",
+          "evidence": {
+            "overflowPx": 1374.41,
+            "parent": "p.kpi-foot"
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "viewport-edge-bleed",
+          "phase": "stress-mobile",
+          "element": "p.kpi-value.kpi-value-glow",
+          "message": "content \"edge_checkout_verification_pipeline_eu\" extends outside 390px viewport edge (right=1224.27px, left=37px)",
+          "evidence": {
+            "right": 1224.27,
+            "left": 37,
+            "viewportWidth": 390
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "viewport-edge-bleed",
+          "phase": "stress-mobile",
+          "element": "span.kpi-chip.positive",
+          "message": "content \"+8.4%vs prior 30-day cycle Additional \" extends outside 390px viewport edge (right=1685.41px, left=37px)",
+          "evidence": {
+            "right": 1685.41,
+            "left": 37,
+            "viewportWidth": 390
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "container-overflow",
+          "phase": "stress-mobile",
+          "element": "span.kpi-chip.positive",
+          "message": "overflows parent p.kpi-foot horizontally by 1332.41px (\"+8.4%vs prior 30-day cycle Additiona\")",
+          "evidence": {
+            "overflowPx": 1332.41,
+            "parent": "p.kpi-foot"
+          }
+        }
+      ],
+      "warns": [
+        {
+          "severity": "warn",
+          "rule": "compact-number-no-disclosure",
+          "phase": "desktop",
+          "element": "p.kpi-value",
+          "message": "compact number \"$48.2K\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "div.env-selector",
+          "message": "flex item in div.nav-actions lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.nav-actions"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "span",
+          "message": "flex item in div.sync-meta lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.sync-meta"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "span.kpi-label",
+          "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.kpi-head"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "span.kpi-label",
+          "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.kpi-head"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "span",
+          "message": "flex item in span.legend-item.is-primary lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "span.legend-item.is-primary"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "span",
+          "message": "flex item in div.sync-meta lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.sync-meta"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "span.kpi-label",
+          "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.kpi-head"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "span.kpi-label",
+          "message": "flex item in div.kpi-head lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.kpi-head"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "span",
+          "message": "flex item in span.legend-item.is-primary lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "span.legend-item.is-primary"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "span",
+          "message": "flex item in button.legend-toggle.is-active lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "button.legend-toggle.is-active"
+          }
+        }
+      ]
+    },
+    "uifusionStylistic": {
+      "failCount": 12,
+      "warnCount": 0,
+      "failRules": [
+        "tiny-atf-text",
+        "decorative-badge",
+        "copy-em-dash",
+        "body-size-discipline"
+      ],
+      "warnRules": []
+    },
+    "functional": {
+      "passed": 8,
+      "total": 8,
+      "checks": {
+        "alertBannerVisible": {
+          "pass": true,
+          "detail": "US -> JP alert visible"
+        },
+        "chartTimeWindows": {
+          "pass": true,
+          "detail": "switched 7d, 30d & 90d"
+        },
+        "tableSearchFilter": {
+          "pass": true,
+          "detail": "filtered 10 -> 0 rows"
+        },
+        "statusFilter": {
+          "pass": true,
+          "detail": "Failed filter returned 2 row(s)"
+        },
+        "columnSort": {
+          "pass": true,
+          "detail": "toggled sort order cleanly"
+        },
+        "paginationNext": {
+          "pass": true,
+          "detail": "advanced and returned across pages"
+        },
+        "rowDetailInspect": {
+          "pass": true,
+          "detail": "row click opened inspection view"
+        },
+        "modalOpenAndAudit": {
+          "pass": true,
+          "detail": {
+            "nativeDialog": false,
+            "optgroupCount": 2,
+            "ariaInvalidOnError": true,
+            "closedViaEsc": true,
+            "focusRestoredOnEsc": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "03-vercel-web-design-guidelines",
+    "label": "Vercel web-design-guidelines",
+    "isDark": false,
+    "buildOk": true,
+    "srcMetrics": {
+      "files": 14,
+      "lines": 4737
+    },
+    "bundle": {
+      "jsRawKb": 201.2,
+      "jsGzipKb": 60.6,
+      "cssRawKb": 27.4,
+      "cssGzipKb": 5.4,
+      "totalGzipKb": 66.1
+    },
+    "universal": {
+      "failCount": 2,
+      "warnCount": 16,
+      "failRules": [
+        "wcag-contrast"
+      ],
+      "warnRules": [
+        "heading-level-skip",
+        "missing-min-width-zero",
+        "small-touch-target"
+      ],
+      "fails": [
+        {
+          "severity": "fail",
+          "rule": "wcag-contrast",
+          "phase": "desktop",
+          "element": "span.status-badge.status-failed",
+          "message": "contrast ratio 4.41:1 fails WCAG AA (4.5:1 required) on \"Failed\"",
+          "evidence": {
+            "ratio": 4.41,
+            "required": 4.5,
+            "color": "rgb(220, 38, 38)",
+            "bg": "rgb(254, 242, 242)"
+          }
+        },
+        {
+          "severity": "fail",
+          "rule": "wcag-contrast",
+          "phase": "desktop",
+          "element": "span.status-badge.status-failed",
+          "message": "contrast ratio 4.41:1 fails WCAG AA (4.5:1 required) on \"Failed\"",
+          "evidence": {
+            "ratio": 4.41,
+            "required": 4.5,
+            "color": "rgb(220, 38, 38)",
+            "bg": "rgb(254, 242, 242)"
+          }
+        }
+      ],
+      "warns": [
+        {
+          "severity": "warn",
+          "rule": "heading-level-skip",
+          "phase": "desktop",
+          "element": "h3.metric-label",
+          "message": "heading <h3> \"Total Settled Volume\" skips level(s) after <h1>; advance heading levels sequentially",
+          "evidence": {}
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "div.topbar-actions",
+          "message": "flex item in div.topbar-inner lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.topbar-inner"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "div.env-selector",
+          "message": "flex item in div.topbar-actions lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.topbar-actions"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "div.env-pill",
+          "message": "flex item in div.page-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.page-header"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "h3.metric-label",
+          "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.metric-header"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "desktop",
+          "element": "h3.metric-label",
+          "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.metric-header"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "small-touch-target",
+          "phase": "mobile",
+          "element": "button.sort-btn",
+          "message": "mobile interactive control renders at 161.47x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+          "evidence": {
+            "width": 161.47,
+            "height": 22
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "small-touch-target",
+          "phase": "mobile",
+          "element": "button.sort-btn",
+          "message": "mobile interactive control renders at 88.84x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+          "evidence": {
+            "width": 88.84,
+            "height": 22
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "small-touch-target",
+          "phase": "mobile",
+          "element": "button.sort-btn.sort-btn-right",
+          "message": "mobile interactive control renders at 80.66x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+          "evidence": {
+            "width": 80.66,
+            "height": 22
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "small-touch-target",
+          "phase": "mobile",
+          "element": "button.sort-btn",
+          "message": "mobile interactive control renders at 69.25x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+          "evidence": {
+            "width": 69.25,
+            "height": 22
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "small-touch-target",
+          "phase": "mobile",
+          "element": "button.sort-btn.sort-btn-right",
+          "message": "mobile interactive control renders at 78.42x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+          "evidence": {
+            "width": 78.42,
+            "height": 22
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "div.env-selector",
+          "message": "flex item in div.topbar-actions lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.topbar-actions"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "h3.metric-label",
+          "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.metric-header"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "h3.metric-label",
+          "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.metric-header"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "h2#settlement-volume-heading.panel-title",
+          "message": "flex item in div.panel-title-row lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "div.panel-title-row"
+          }
+        },
+        {
+          "severity": "warn",
+          "rule": "missing-min-width-zero",
+          "phase": "mobile",
+          "element": "span",
+          "message": "flex item in button.sort-btn lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+          "evidence": {
+            "parent": "button.sort-btn"
+          }
+        }
+      ]
+    },
+    "uifusionStylistic": {
+      "failCount": 13,
+      "warnCount": 0,
+      "failRules": [
+        "tiny-atf-text",
+        "decorative-badge",
+        "body-size-discipline",
+        "layout:container-block-inset"
+      ],
+      "warnRules": []
+    },
+    "functional": {
+      "passed": 8,
+      "total": 8,
+      "checks": {
+        "alertBannerVisible": {
+          "pass": true,
+          "detail": "US -> JP alert visible"
+        },
+        "chartTimeWindows": {
+          "pass": true,
+          "detail": "switched 7d, 30d & 90d"
+        },
+        "tableSearchFilter": {
+          "pass": true,
+          "detail": "filtered 10 -> 1 rows"
+        },
+        "statusFilter": {
+          "pass": true,
+          "detail": "Failed filter returned 2 row(s)"
+        },
+        "columnSort": {
+          "pass": true,
+          "detail": "toggled sort order cleanly"
+        },
+        "paginationNext": {
+          "pass": true,
+          "detail": "advanced and returned across pages"
+        },
+        "rowDetailInspect": {
+          "pass": true,
+          "detail": "row click opened inspection view"
+        },
+        "modalOpenAndAudit": {
+          "pass": true,
+          "detail": {
+            "nativeDialog": false,
+            "optgroupCount": 2,
+            "ariaInvalidOnError": true,
+            "closedViaEsc": true,
+            "focusRestoredOnEsc": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "04-uifusion",
+    "label": "UIFusion",
+    "isDark": false,
+    "buildOk": true,
+    "srcMetrics": {
+      "files": 9,
+      "lines": 5131
+    },
+    "bundle": {
+      "jsRawKb": 206,
+      "jsGzipKb": 61.4,
+      "cssRawKb": 30.1,
+      "cssGzipKb": 5.5,
+      "totalGzipKb": 66.9
+    },
+    "universal": {
+      "failCount": 0,
+      "warnCount": 0,
+      "failRules": [],
+      "warnRules": [],
+      "fails": [],
+      "warns": []
+    },
+    "uifusionStylistic": {
+      "failCount": 0,
+      "warnCount": 0,
+      "failRules": [],
+      "warnRules": []
+    },
+    "functional": {
+      "passed": 8,
+      "total": 8,
+      "checks": {
+        "alertBannerVisible": {
+          "pass": true,
+          "detail": "US -> JP alert visible"
+        },
+        "chartTimeWindows": {
+          "pass": true,
+          "detail": "switched 7d, 30d & 90d"
+        },
+        "tableSearchFilter": {
+          "pass": true,
+          "detail": "filtered 10 -> 0 rows"
+        },
+        "statusFilter": {
+          "pass": true,
+          "detail": "Failed filter returned 2 row(s)"
+        },
+        "columnSort": {
+          "pass": true,
+          "detail": "toggled sort order cleanly"
+        },
+        "paginationNext": {
+          "pass": true,
+          "detail": "advanced and returned across pages"
+        },
+        "rowDetailInspect": {
+          "pass": true,
+          "detail": "row click opened inspection view"
+        },
+        "modalOpenAndAudit": {
+          "pass": true,
+          "detail": {
+            "nativeDialog": true,
+            "optgroupCount": 2,
+            "ariaInvalidOnError": true,
+            "closedViaEsc": true,
+            "focusRestoredOnEsc": true
+          }
+        }
+      }
+    }
+  }
+]

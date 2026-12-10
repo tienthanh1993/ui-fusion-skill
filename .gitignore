@@ -5,3 +5,5 @@ dist/
 live-tests/reports/**/*.png
 live-tests/reports/**/jumps.json
 
+
+benchmarks/results/**/*.png

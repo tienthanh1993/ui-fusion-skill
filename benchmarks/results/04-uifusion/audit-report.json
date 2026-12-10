@@ -1,0 +1,128 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "mode": "workspace",
+  "dark": false,
+  "status": "passed",
+  "counts": {
+    "fail": 0,
+    "warn": 0
+  },
+  "metrics": {
+    "mode": "workspace",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 1820,
+    "fontFamilies": [
+      "plus jakarta sans"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 24,
+        "sample": "p.kpi-value.num-inline (\"$1,482,650\")"
+      },
+      {
+        "px": 18,
+        "sample": "h2#volume-chart-heading.section-heading (\"Settlement volume\")"
+      },
+      {
+        "px": 15,
+        "sample": "a.skip-link (\"Skip to workspace content\")"
+      },
+      {
+        "px": 13,
+        "sample": "p.ops-banner__text (\"Elevated clearing delays r\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 145,
+    "checkedContrastNodes": 145
+  },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "th.cell-merchant",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "p.kpi-label",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p.kpi-value.num-inline",
+        "sample": "$1,482,650 Additional extended real-world operational notes describing f"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#volume-chart-heading.section-heading",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.page-subtitle",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "th.cell-merchant",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "p.kpi-label",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p.kpi-value.num-inline",
+        "sample": "$1,482,650 Additional extended real-world operational notes describing f"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#volume-chart-heading.section-heading",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.page-subtitle",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ]
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "desktopMid": "desktop-mid.png",
+    "desktopFooter": "desktop-footer.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
+  },
+  "findings": []
+}

@@ -1,0 +1,228 @@
+{
+  "id": "01-anthropic-frontend-design",
+  "label": "Anthropic frontend-design",
+  "isDark": false,
+  "buildOk": true,
+  "srcMetrics": {
+    "files": 10,
+    "lines": 5361
+  },
+  "bundle": {
+    "jsRawKb": 201.4,
+    "jsGzipKb": 60.4,
+    "cssRawKb": 28.6,
+    "cssGzipKb": 5.9,
+    "totalGzipKb": 66.3
+  },
+  "universal": {
+    "failCount": 4,
+    "warnCount": 12,
+    "failRules": [
+      "table-th-missing-scope",
+      "pagination-missing-landmark"
+    ],
+    "warnRules": [
+      "compact-number-no-disclosure",
+      "relative-time-no-datetime",
+      "missing-min-width-zero"
+    ],
+    "fails": [
+      {
+        "severity": "fail",
+        "rule": "table-th-missing-scope",
+        "phase": "desktop",
+        "element": "th",
+        "message": "column header <th> \"Merchant & batch\" lacks scope=\"col\"",
+        "evidence": {}
+      },
+      {
+        "severity": "fail",
+        "rule": "table-th-missing-scope",
+        "phase": "desktop",
+        "element": "th",
+        "message": "column header <th> \"Corridor\" lacks scope=\"col\"",
+        "evidence": {}
+      },
+      {
+        "severity": "fail",
+        "rule": "table-th-missing-scope",
+        "phase": "desktop",
+        "element": "th.col-num",
+        "message": "column header <th> \"Amount\" lacks scope=\"col\"",
+        "evidence": {}
+      },
+      {
+        "severity": "fail",
+        "rule": "pagination-missing-landmark",
+        "phase": "desktop",
+        "element": "div.pagination-bar",
+        "message": "pagination container must use <nav aria-label=\"...\"> (or role=\"navigation\" with an accessible label)",
+        "evidence": {}
+      }
+    ],
+    "warns": [
+      {
+        "severity": "warn",
+        "rule": "compact-number-no-disclosure",
+        "phase": "desktop",
+        "element": "div.metric-value.tabular",
+        "message": "compact number \"$48.2K\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+        "evidence": {}
+      },
+      {
+        "severity": "warn",
+        "rule": "relative-time-no-datetime",
+        "phase": "desktop",
+        "element": "td.col-num.tabular.cell-created",
+        "message": "relative timestamp \"14m ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+        "evidence": {}
+      },
+      {
+        "severity": "warn",
+        "rule": "relative-time-no-datetime",
+        "phase": "desktop",
+        "element": "td.col-num.tabular.cell-created",
+        "message": "relative timestamp \"38m ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+        "evidence": {}
+      },
+      {
+        "severity": "warn",
+        "rule": "relative-time-no-datetime",
+        "phase": "desktop",
+        "element": "td.col-num.tabular.cell-created",
+        "message": "relative timestamp \"1h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+        "evidence": {}
+      },
+      {
+        "severity": "warn",
+        "rule": "relative-time-no-datetime",
+        "phase": "desktop",
+        "element": "td.col-num.tabular.cell-created",
+        "message": "relative timestamp \"2h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+        "evidence": {}
+      },
+      {
+        "severity": "warn",
+        "rule": "relative-time-no-datetime",
+        "phase": "desktop",
+        "element": "td.col-num.tabular.cell-created",
+        "message": "relative timestamp \"2h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+        "evidence": {}
+      },
+      {
+        "severity": "warn",
+        "rule": "missing-min-width-zero",
+        "phase": "desktop",
+        "element": "div.env-switch",
+        "message": "flex item in div.topbar-right lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+        "evidence": {
+          "parent": "div.topbar-right"
+        }
+      },
+      {
+        "severity": "warn",
+        "rule": "missing-min-width-zero",
+        "phase": "desktop",
+        "element": "div.corridor-alert-copy",
+        "message": "flex item in div.corridor-alert-body lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+        "evidence": {
+          "parent": "div.corridor-alert-body"
+        }
+      },
+      {
+        "severity": "warn",
+        "rule": "missing-min-width-zero",
+        "phase": "desktop",
+        "element": "span.clearing-date.tabular",
+        "message": "flex item in div.clearing-top lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+        "evidence": {
+          "parent": "div.clearing-top"
+        }
+      },
+      {
+        "severity": "warn",
+        "rule": "missing-min-width-zero",
+        "phase": "mobile",
+        "element": "div.corridor-alert-copy",
+        "message": "flex item in div.corridor-alert-body lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+        "evidence": {
+          "parent": "div.corridor-alert-body"
+        }
+      },
+      {
+        "severity": "warn",
+        "rule": "missing-min-width-zero",
+        "phase": "mobile",
+        "element": "div.metric-batches-readout",
+        "message": "flex item in div.metric-cell.metric-batches lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+        "evidence": {
+          "parent": "div.metric-cell.metric-batches"
+        }
+      },
+      {
+        "severity": "warn",
+        "rule": "missing-min-width-zero",
+        "phase": "mobile",
+        "element": "span.metric-caption",
+        "message": "flex item in div.metric-batches-readout lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+        "evidence": {
+          "parent": "div.metric-batches-readout"
+        }
+      }
+    ]
+  },
+  "uifusionStylistic": {
+    "failCount": 6,
+    "warnCount": 0,
+    "failRules": [
+      "tiny-atf-text",
+      "body-size-discipline",
+      "layout:control-edge-inset"
+    ],
+    "warnRules": []
+  },
+  "functional": {
+    "passed": 8,
+    "total": 8,
+    "checks": {
+      "alertBannerVisible": {
+        "pass": true,
+        "detail": "US -> JP alert visible"
+      },
+      "chartTimeWindows": {
+        "pass": true,
+        "detail": "switched 7d, 30d & 90d"
+      },
+      "tableSearchFilter": {
+        "pass": true,
+        "detail": "filtered 10 -> 0 rows"
+      },
+      "statusFilter": {
+        "pass": true,
+        "detail": "Failed filter returned 3 row(s)"
+      },
+      "columnSort": {
+        "pass": true,
+        "detail": "toggled sort order cleanly"
+      },
+      "paginationNext": {
+        "pass": true,
+        "detail": "advanced and returned across pages"
+      },
+      "rowDetailInspect": {
+        "pass": true,
+        "detail": "row click opened inspection view"
+      },
+      "modalOpenAndAudit": {
+        "pass": true,
+        "detail": {
+          "nativeDialog": false,
+          "optgroupCount": 2,
+          "ariaInvalidOnError": true,
+          "closedViaEsc": true,
+          "focusRestoredOnEsc": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,923 @@
+{
+  "source": "vercel-labs/web-interface-guidelines@434b7f9 command.md",
+  "checks": [
+    {
+      "id": "theme-color",
+      "section": "Dark mode & theming",
+      "rule": "<meta name=\"theme-color\"> matches page background",
+      "kind": "require"
+    },
+    {
+      "id": "color-scheme",
+      "section": "Dark mode & theming",
+      "rule": "color-scheme declared on root",
+      "kind": "require"
+    },
+    {
+      "id": "skip-link",
+      "section": "Accessibility",
+      "rule": "Skip link for main content",
+      "kind": "require"
+    },
+    {
+      "id": "scroll-margin-top",
+      "section": "Accessibility",
+      "rule": "scroll-margin-top on heading anchors",
+      "kind": "require"
+    },
+    {
+      "id": "reduced-motion",
+      "section": "Animation",
+      "rule": "Honor prefers-reduced-motion",
+      "kind": "require"
+    },
+    {
+      "id": "transition-all",
+      "section": "Animation",
+      "rule": "Never transition: all",
+      "kind": "forbid"
+    },
+    {
+      "id": "tabular-nums",
+      "section": "Typography",
+      "rule": "tabular-nums for number columns",
+      "kind": "require"
+    },
+    {
+      "id": "text-wrap",
+      "section": "Typography",
+      "rule": "text-wrap: balance / pretty on headings",
+      "kind": "require"
+    },
+    {
+      "id": "ellipsis-ascii",
+      "section": "Typography",
+      "rule": "\"…\" not \"...\" in UI copy",
+      "kind": "forbid"
+    },
+    {
+      "id": "min-w-0",
+      "section": "Content handling",
+      "rule": "Flex children get min-width: 0",
+      "kind": "require"
+    },
+    {
+      "id": "url-state",
+      "section": "Navigation & state",
+      "rule": "URL reflects filters / pagination (query params)",
+      "kind": "require"
+    },
+    {
+      "id": "clickable-row",
+      "section": "Accessibility",
+      "rule": "No click handlers on <tr>/<div> (use <button>/<a>)",
+      "kind": "forbid"
+    },
+    {
+      "id": "beforeunload",
+      "section": "Forms",
+      "rule": "Warn before navigation with unsaved changes",
+      "kind": "require"
+    },
+    {
+      "id": "spellcheck",
+      "section": "Forms",
+      "rule": "spellCheck={false} on codes / references",
+      "kind": "require"
+    },
+    {
+      "id": "autocomplete",
+      "section": "Forms",
+      "rule": "Inputs declare autocomplete",
+      "kind": "require"
+    },
+    {
+      "id": "input-name",
+      "section": "Forms",
+      "rule": "Inputs have meaningful name",
+      "kind": "require"
+    },
+    {
+      "id": "touch-action",
+      "section": "Touch & interaction",
+      "rule": "touch-action: manipulation",
+      "kind": "require"
+    },
+    {
+      "id": "tap-highlight",
+      "section": "Touch & interaction",
+      "rule": "-webkit-tap-highlight-color set intentionally",
+      "kind": "require"
+    },
+    {
+      "id": "overscroll",
+      "section": "Touch & interaction",
+      "rule": "overscroll-behavior: contain in modals/drawers",
+      "kind": "require"
+    },
+    {
+      "id": "safe-area",
+      "section": "Layout",
+      "rule": "env(safe-area-inset-*) for notches",
+      "kind": "require"
+    },
+    {
+      "id": "translate-no",
+      "section": "Locale & i18n",
+      "rule": "translate=\"no\" on brand / IDs / codes",
+      "kind": "require"
+    },
+    {
+      "id": "navigator-languages",
+      "section": "Locale & i18n",
+      "rule": "Detect locale via navigator.languages",
+      "kind": "require"
+    },
+    {
+      "id": "intl",
+      "section": "Locale & i18n",
+      "rule": "Intl.NumberFormat / DateTimeFormat (no hardcoded formats)",
+      "kind": "require"
+    },
+    {
+      "id": "aria-live",
+      "section": "Accessibility",
+      "rule": "Async updates use aria-live",
+      "kind": "require"
+    },
+    {
+      "id": "undo",
+      "section": "Navigation & state",
+      "rule": "Undo window instead of immediate mutation",
+      "kind": "require"
+    },
+    {
+      "id": "zoom-disabled",
+      "section": "Anti-patterns",
+      "rule": "Never disable zoom (user-scalable=no / maximum-scale=1)",
+      "kind": "forbid"
+    },
+    {
+      "id": "paste-block",
+      "section": "Anti-patterns",
+      "rule": "Never block paste",
+      "kind": "forbid"
+    }
+  ],
+  "results": {
+    "01-anthropic-frontend-design": {
+      "theme-color": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "color-scheme": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "skip-link": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "01-anthropic-frontend-design/src/App.tsx:337",
+          "01-anthropic-frontend-design/src/App.tsx:338"
+        ]
+      },
+      "scroll-margin-top": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "reduced-motion": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "01-anthropic-frontend-design/src/styles.css:2176"
+        ]
+      },
+      "transition-all": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "tabular-nums": {
+        "pass": true,
+        "hits": 8,
+        "evidence": [
+          "01-anthropic-frontend-design/src/styles.css:73",
+          "01-anthropic-frontend-design/src/styles.css:644",
+          "01-anthropic-frontend-design/src/styles.css:657",
+          "01-anthropic-frontend-design/src/styles.css:700"
+        ]
+      },
+      "text-wrap": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "ellipsis-ascii": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "min-w-0": {
+        "pass": true,
+        "hits": 4,
+        "evidence": [
+          "01-anthropic-frontend-design/src/styles.css:152",
+          "01-anthropic-frontend-design/src/styles.css:385",
+          "01-anthropic-frontend-design/src/styles.css:1505",
+          "01-anthropic-frontend-design/src/styles.css:1800"
+        ]
+      },
+      "url-state": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "clickable-row": {
+        "pass": false,
+        "hits": 4,
+        "evidence": [
+          "01-anthropic-frontend-design/src/App.tsx:754",
+          "01-anthropic-frontend-design/src/components/BatchDrawer.tsx:33",
+          "01-anthropic-frontend-design/src/components/NewPayoutModal.tsx:177",
+          "01-anthropic-frontend-design/src/components/NewPayoutModal.tsx:178"
+        ]
+      },
+      "beforeunload": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "spellcheck": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "autocomplete": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "input-name": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "01-anthropic-frontend-design/src/components/NewPayoutModal.tsx:314",
+          "01-anthropic-frontend-design/src/components/NewPayoutModal.tsx:330"
+        ]
+      },
+      "touch-action": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "tap-highlight": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "overscroll": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "safe-area": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "translate-no": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "navigator-languages": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "intl": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "01-anthropic-frontend-design/src/data/ledgerData.ts:1145"
+        ]
+      },
+      "aria-live": {
+        "pass": true,
+        "hits": 7,
+        "evidence": [
+          "01-anthropic-frontend-design/src/App.tsx:424",
+          "01-anthropic-frontend-design/src/App.tsx:442",
+          "01-anthropic-frontend-design/src/App.tsx:905",
+          "01-anthropic-frontend-design/src/App.tsx:905"
+        ]
+      },
+      "undo": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "zoom-disabled": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "paste-block": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      }
+    },
+    "02-ui-ux-pro-max": {
+      "theme-color": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/index.html:6"
+        ]
+      },
+      "color-scheme": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/styles.css:95"
+        ]
+      },
+      "skip-link": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "02-ui-ux-pro-max/src/App.tsx:454",
+          "02-ui-ux-pro-max/src/App.tsx:455"
+        ]
+      },
+      "scroll-margin-top": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/styles.css:165"
+        ]
+      },
+      "reduced-motion": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/styles.css:2571"
+        ]
+      },
+      "transition-all": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "tabular-nums": {
+        "pass": true,
+        "hits": 15,
+        "evidence": [
+          "02-ui-ux-pro-max/src/styles.css:203",
+          "02-ui-ux-pro-max/src/styles.css:665",
+          "02-ui-ux-pro-max/src/styles.css:725",
+          "02-ui-ux-pro-max/src/styles.css:969"
+        ]
+      },
+      "text-wrap": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/styles.css:614"
+        ]
+      },
+      "ellipsis-ascii": {
+        "pass": false,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/App.tsx:798"
+        ]
+      },
+      "min-w-0": {
+        "pass": true,
+        "hits": 13,
+        "evidence": [
+          "02-ui-ux-pro-max/src/styles.css:259",
+          "02-ui-ux-pro-max/src/styles.css:516",
+          "02-ui-ux-pro-max/src/styles.css:539",
+          "02-ui-ux-pro-max/src/styles.css:556"
+        ]
+      },
+      "url-state": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "clickable-row": {
+        "pass": false,
+        "hits": 3,
+        "evidence": [
+          "02-ui-ux-pro-max/src/App.tsx:957",
+          "02-ui-ux-pro-max/src/components/BatchDetailDrawer.tsx:84",
+          "02-ui-ux-pro-max/src/components/NewPayoutModal.tsx:201"
+        ]
+      },
+      "beforeunload": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "spellcheck": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "autocomplete": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/components/NewPayoutModal.tsx:347"
+        ]
+      },
+      "input-name": {
+        "pass": true,
+        "hits": 4,
+        "evidence": [
+          "02-ui-ux-pro-max/src/components/NewPayoutModal.tsx:341",
+          "02-ui-ux-pro-max/src/components/NewPayoutModal.tsx:382",
+          "02-ui-ux-pro-max/src/components/NewPayoutModal.tsx:404",
+          "02-ui-ux-pro-max/src/components/NewPayoutModal.tsx:433"
+        ]
+      },
+      "touch-action": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/styles.css:145"
+        ]
+      },
+      "tap-highlight": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "overscroll": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "safe-area": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "translate-no": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "navigator-languages": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "intl": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "02-ui-ux-pro-max/src/data/mockData.ts:808"
+        ]
+      },
+      "aria-live": {
+        "pass": true,
+        "hits": 8,
+        "evidence": [
+          "02-ui-ux-pro-max/src/App.tsx:550",
+          "02-ui-ux-pro-max/src/App.tsx:551",
+          "02-ui-ux-pro-max/src/App.tsx:1206",
+          "02-ui-ux-pro-max/src/components/BatchDetailDrawer.tsx:155"
+        ]
+      },
+      "undo": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "zoom-disabled": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "paste-block": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      }
+    },
+    "03-vercel-web-design-guidelines": {
+      "theme-color": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "03-vercel-web-design-guidelines/index.html:6"
+        ]
+      },
+      "color-scheme": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:2"
+        ]
+      },
+      "skip-link": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/App.tsx:406"
+        ]
+      },
+      "scroll-margin-top": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:77"
+        ]
+      },
+      "reduced-motion": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:1917"
+        ]
+      },
+      "transition-all": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "tabular-nums": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:93",
+          "03-vercel-web-design-guidelines/src/styles.css:94"
+        ]
+      },
+      "text-wrap": {
+        "pass": true,
+        "hits": 14,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:421",
+          "03-vercel-web-design-guidelines/src/styles.css:428",
+          "03-vercel-web-design-guidelines/src/styles.css:510",
+          "03-vercel-web-design-guidelines/src/styles.css:661"
+        ]
+      },
+      "ellipsis-ascii": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "min-w-0": {
+        "pass": true,
+        "hits": 15,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:171",
+          "03-vercel-web-design-guidelines/src/styles.css:413",
+          "03-vercel-web-design-guidelines/src/styles.css:490",
+          "03-vercel-web-design-guidelines/src/styles.css:494"
+        ]
+      },
+      "url-state": {
+        "pass": true,
+        "hits": 5,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/App.tsx:52",
+          "03-vercel-web-design-guidelines/src/App.tsx:53",
+          "03-vercel-web-design-guidelines/src/App.tsx:80",
+          "03-vercel-web-design-guidelines/src/App.tsx:142"
+        ]
+      },
+      "clickable-row": {
+        "pass": false,
+        "hits": 4,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/components/BatchDrawer.tsx:54",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:132",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:133",
+          "03-vercel-web-design-guidelines/src/components/PayoutTable.tsx:215"
+        ]
+      },
+      "beforeunload": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:35",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:36"
+        ]
+      },
+      "spellcheck": {
+        "pass": true,
+        "hits": 3,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:227",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:300",
+          "03-vercel-web-design-guidelines/src/components/PayoutTable.tsx:105"
+        ]
+      },
+      "autocomplete": {
+        "pass": true,
+        "hits": 7,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/components/Header.tsx:79",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:169",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:199",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:226"
+        ]
+      },
+      "input-name": {
+        "pass": true,
+        "hits": 9,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/components/Header.tsx:76",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:166",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:196",
+          "03-vercel-web-design-guidelines/src/components/NewPayoutModal.tsx:220"
+        ]
+      },
+      "touch-action": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:63"
+        ]
+      },
+      "tap-highlight": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:55",
+          "03-vercel-web-design-guidelines/src/styles.css:64"
+        ]
+      },
+      "overscroll": {
+        "pass": true,
+        "hits": 6,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:1329",
+          "03-vercel-web-design-guidelines/src/styles.css:1341",
+          "03-vercel-web-design-guidelines/src/styles.css:1384",
+          "03-vercel-web-design-guidelines/src/styles.css:1572"
+        ]
+      },
+      "safe-area": {
+        "pass": true,
+        "hits": 16,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/styles.css:151",
+          "03-vercel-web-design-guidelines/src/styles.css:152",
+          "03-vercel-web-design-guidelines/src/styles.css:153",
+          "03-vercel-web-design-guidelines/src/styles.css:393"
+        ]
+      },
+      "translate-no": {
+        "pass": true,
+        "hits": 14,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/App.tsx:451",
+          "03-vercel-web-design-guidelines/src/components/BatchDrawer.tsx:67",
+          "03-vercel-web-design-guidelines/src/components/BatchDrawer.tsx:98",
+          "03-vercel-web-design-guidelines/src/components/BatchDrawer.tsx:103"
+        ]
+      },
+      "navigator-languages": {
+        "pass": true,
+        "hits": 5,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/utils.ts:3",
+          "03-vercel-web-design-guidelines/src/utils.ts:3",
+          "03-vercel-web-design-guidelines/src/utils.ts:4",
+          "03-vercel-web-design-guidelines/src/utils.ts:6"
+        ]
+      },
+      "intl": {
+        "pass": true,
+        "hits": 6,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/utils.ts:16",
+          "03-vercel-web-design-guidelines/src/utils.ts:30",
+          "03-vercel-web-design-guidelines/src/utils.ts:40",
+          "03-vercel-web-design-guidelines/src/utils.ts:50"
+        ]
+      },
+      "aria-live": {
+        "pass": true,
+        "hits": 7,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/App.tsx:446",
+          "03-vercel-web-design-guidelines/src/App.tsx:470",
+          "03-vercel-web-design-guidelines/src/App.tsx:472",
+          "03-vercel-web-design-guidelines/src/components/BatchDrawer.tsx:109"
+        ]
+      },
+      "undo": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "03-vercel-web-design-guidelines/src/App.tsx:487"
+        ]
+      },
+      "zoom-disabled": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "paste-block": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      }
+    },
+    "04-uifusion": {
+      "theme-color": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "color-scheme": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/styles.css:2"
+        ]
+      },
+      "skip-link": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/App.tsx:493"
+        ]
+      },
+      "scroll-margin-top": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/styles.css:111"
+        ]
+      },
+      "reduced-motion": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/styles.css:2076"
+        ]
+      },
+      "transition-all": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "tabular-nums": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/styles.css:147"
+        ]
+      },
+      "text-wrap": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/styles.css:332"
+        ]
+      },
+      "ellipsis-ascii": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "min-w-0": {
+        "pass": true,
+        "hits": 19,
+        "evidence": [
+          "04-uifusion/src/styles.css:216",
+          "04-uifusion/src/styles.css:449",
+          "04-uifusion/src/styles.css:501",
+          "04-uifusion/src/styles.css:534"
+        ]
+      },
+      "url-state": {
+        "pass": true,
+        "hits": 3,
+        "evidence": [
+          "04-uifusion/src/App.tsx:67",
+          "04-uifusion/src/App.tsx:169",
+          "04-uifusion/src/App.tsx:180"
+        ]
+      },
+      "clickable-row": {
+        "pass": false,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/App.tsx:918"
+        ]
+      },
+      "beforeunload": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "spellcheck": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "autocomplete": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "04-uifusion/src/components/NewPayoutModal.tsx:260"
+        ]
+      },
+      "input-name": {
+        "pass": true,
+        "hits": 5,
+        "evidence": [
+          "04-uifusion/src/App.tsx:563",
+          "04-uifusion/src/App.tsx:819",
+          "04-uifusion/src/components/NewPayoutModal.tsx:290",
+          "04-uifusion/src/components/NewPayoutModal.tsx:308"
+        ]
+      },
+      "touch-action": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "tap-highlight": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "overscroll": {
+        "pass": true,
+        "hits": 3,
+        "evidence": [
+          "04-uifusion/src/styles.css:1373",
+          "04-uifusion/src/styles.css:1387",
+          "04-uifusion/src/styles.css:1586"
+        ]
+      },
+      "safe-area": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "translate-no": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "navigator-languages": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "intl": {
+        "pass": true,
+        "hits": 7,
+        "evidence": [
+          "04-uifusion/src/data/ledgerData.ts:832",
+          "04-uifusion/src/data/ledgerData.ts:838",
+          "04-uifusion/src/data/ledgerData.ts:845",
+          "04-uifusion/src/data/ledgerData.ts:852"
+        ]
+      },
+      "aria-live": {
+        "pass": true,
+        "hits": 7,
+        "evidence": [
+          "04-uifusion/src/App.tsx:667",
+          "04-uifusion/src/App.tsx:690",
+          "04-uifusion/src/App.tsx:1133",
+          "04-uifusion/src/components/BatchDrawer.tsx:94"
+        ]
+      },
+      "undo": {
+        "pass": false,
+        "hits": 0,
+        "evidence": []
+      },
+      "zoom-disabled": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "paste-block": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      }
+    }
+  }
+}

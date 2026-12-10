@@ -1,0 +1,326 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "mode": "workspace",
+  "dark": false,
+  "status": "failed",
+  "counts": {
+    "fail": 10,
+    "warn": 12
+  },
+  "metrics": {
+    "mode": "workspace",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 1677,
+    "fontFamilies": [
+      "ibm plex sans",
+      "newsreader"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 37.6,
+        "sample": "div.metric-hero-value.tabular (\"$1,482,650\")"
+      },
+      {
+        "px": 27,
+        "sample": "div.metric-value.tabular (\"$48.2K\")"
+      },
+      {
+        "px": 20,
+        "sample": "h2#batches-heading.ledger-heading (\"Payout batches\")"
+      },
+      {
+        "px": 14,
+        "sample": "a.skip-link (\"Skip to main content\")"
+      },
+      {
+        "px": 13,
+        "sample": "button.corridor-filter-btn (\"Filter US -> JP\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 139,
+    "checkedContrastNodes": 139
+  },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "td.cell-merchant",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#batches-heading.ledger-heading",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.corridor-filter-btn",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "td.cell-merchant",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#batches-heading.ledger-heading",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.corridor-filter-btn",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      }
+    ]
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "desktopMid": "desktop-mid.png",
+    "desktopFooter": "desktop-footer.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
+  },
+  "findings": [
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.filter-count.tabular",
+      "message": "above-the-fold text \"14\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.filter-count.tabular",
+      "message": "above-the-fold text \"8\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.filter-count.tabular",
+      "message": "above-the-fold text \"3\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.filter-count.tabular",
+      "message": "above-the-fold text \"3\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "body-size-discipline",
+      "phase": "desktop",
+      "element": "body",
+      "message": "found 5 distinct body font sizes (37.6px, 27px, 20px, 14px, 13px); maximum is 4 for mode=\"workspace\"",
+      "evidence": {
+        "sizes": [
+          {
+            "px": 37.6,
+            "sample": "div.metric-hero-value.tabular (\"$1,482,650\")"
+          },
+          {
+            "px": 27,
+            "sample": "div.metric-value.tabular (\"$48.2K\")"
+          },
+          {
+            "px": 20,
+            "sample": "h2#batches-heading.ledger-heading (\"Payout batches\")"
+          },
+          {
+            "px": 14,
+            "sample": "a.skip-link (\"Skip to main content\")"
+          },
+          {
+            "px": 13,
+            "sample": "button.corridor-filter-btn (\"Filter US -> JP\")"
+          }
+        ]
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "table-th-missing-scope",
+      "phase": "desktop",
+      "element": "th",
+      "message": "column header <th> \"Merchant & batch\" lacks scope=\"col\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "table-th-missing-scope",
+      "phase": "desktop",
+      "element": "th",
+      "message": "column header <th> \"Corridor\" lacks scope=\"col\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "table-th-missing-scope",
+      "phase": "desktop",
+      "element": "th.col-num",
+      "message": "column header <th> \"Amount\" lacks scope=\"col\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pagination-missing-landmark",
+      "phase": "desktop",
+      "element": "div.pagination-bar",
+      "message": "pagination container must use <nav aria-label=\"...\"> (or role=\"navigation\" with an accessible label)",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "compact-number-no-disclosure",
+      "phase": "desktop",
+      "element": "div.metric-value.tabular",
+      "message": "compact number \"$48.2K\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "relative-time-no-datetime",
+      "phase": "desktop",
+      "element": "td.col-num.tabular.cell-created",
+      "message": "relative timestamp \"14m ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "relative-time-no-datetime",
+      "phase": "desktop",
+      "element": "td.col-num.tabular.cell-created",
+      "message": "relative timestamp \"38m ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "relative-time-no-datetime",
+      "phase": "desktop",
+      "element": "td.col-num.tabular.cell-created",
+      "message": "relative timestamp \"1h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "relative-time-no-datetime",
+      "phase": "desktop",
+      "element": "td.col-num.tabular.cell-created",
+      "message": "relative timestamp \"2h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "relative-time-no-datetime",
+      "phase": "desktop",
+      "element": "td.col-num.tabular.cell-created",
+      "message": "relative timestamp \"2h ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.env-switch",
+      "message": "flex item in div.topbar-right lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.topbar-right"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.corridor-alert-copy",
+      "message": "flex item in div.corridor-alert-body lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.corridor-alert-body"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span.clearing-date.tabular",
+      "message": "flex item in div.clearing-top lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.clearing-top"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "div.corridor-alert-copy",
+      "message": "flex item in div.corridor-alert-body lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.corridor-alert-body"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "div.metric-batches-readout",
+      "message": "flex item in div.metric-cell.metric-batches lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.metric-cell.metric-batches"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span.metric-caption",
+      "message": "flex item in div.metric-batches-readout lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.metric-batches-readout"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "layout:control-edge-inset",
+      "phase": "stress-mobile",
+      "element": "button.nav-link.is-active",
+      "message": "layout: button.nav-link.is-active puts content 0px from the left and 8px from the right (CSS padding 0px / 8px)",
+      "evidence": {
+        "paddingLeft": 0,
+        "paddingRight": 8,
+        "leftGap": 0,
+        "rightGap": 8
+      }
+    }
+  ]
+}

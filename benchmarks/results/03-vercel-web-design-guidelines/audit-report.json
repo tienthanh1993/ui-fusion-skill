@@ -1,0 +1,500 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "mode": "workspace",
+  "dark": false,
+  "status": "failed",
+  "counts": {
+    "fail": 15,
+    "warn": 16
+  },
+  "metrics": {
+    "mode": "workspace",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 1653,
+    "fontFamilies": [
+      "-apple-system",
+      "ui-monospace"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 26,
+        "sample": "div.metric-value.tabular-nums (\"$1,482,650\")"
+      },
+      {
+        "px": 15.5,
+        "sample": "h2#settlement-volume-heading.panel-title (\"Settlement Volume\")"
+      },
+      {
+        "px": 13.5,
+        "sample": "a.skip-link (\"Skip to Main Content\")"
+      },
+      {
+        "px": 12.5,
+        "sample": "span (\"Production ledger\")"
+      },
+      {
+        "px": 12,
+        "sample": "span.count-pill.tabular-nums (\"14\")"
+      },
+      {
+        "px": 11,
+        "sample": "span.filter-pill-count.tabular-nums (\"14\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 143,
+    "checkedContrastNodes": 143
+  },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "td",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-title",
+        "element": "h3.metric-label",
+        "sample": "Total Settled Volume across multi-region distributed production environm"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p.panel-subtitle.tabular-nums",
+        "sample": "$1,482,650 cleared across 147 batches (7d window) Additional extended re"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#operational-summary-heading.sr-only",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.segment-btn.active",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.page-subtitle",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "td",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-title",
+        "element": "h3.metric-label",
+        "sample": "Total Settled Volume across multi-region distributed production environm"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p.panel-subtitle.tabular-nums",
+        "sample": "$1,482,650 cleared across 147 batches (7d window) Additional extended re"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2#operational-summary-heading.sr-only",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.segment-btn.active",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.page-subtitle",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ]
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "desktopMid": "desktop-mid.png",
+    "desktopFooter": "desktop-footer.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
+  },
+  "findings": [
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.brand-sub",
+      "message": "above-the-fold text \"Treasury Ops\" is 11px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "decorative-badge",
+      "phase": "desktop",
+      "element": "div.env-pill",
+      "message": "non-interactive decorative badge/chip \"Production ledger\" detected; use plain typography or reserve pills for interactive controls / semantic table status",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span",
+      "message": "above-the-fold text \"Production ledger\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "div.metric-meta.tabular-nums",
+      "message": "above-the-fold text \"+8.4% vs prior 30 days\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.delta-positive",
+      "message": "above-the-fold text \"+8.4%\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "div.metric-meta.tabular-nums",
+      "message": "above-the-fold text \"Exact $48,214 · 3 in clearing\" is 12.5px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "wcag-contrast",
+      "phase": "desktop",
+      "element": "span.status-badge.status-failed",
+      "message": "contrast ratio 4.41:1 fails WCAG AA (4.5:1 required) on \"Failed\"",
+      "evidence": {
+        "ratio": 4.41,
+        "required": 4.5,
+        "color": "rgb(220, 38, 38)",
+        "bg": "rgb(254, 242, 242)"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "wcag-contrast",
+      "phase": "desktop",
+      "element": "span.status-badge.status-failed",
+      "message": "contrast ratio 4.41:1 fails WCAG AA (4.5:1 required) on \"Failed\"",
+      "evidence": {
+        "ratio": 4.41,
+        "required": 4.5,
+        "color": "rgb(220, 38, 38)",
+        "bg": "rgb(254, 242, 242)"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "body-size-discipline",
+      "phase": "desktop",
+      "element": "body",
+      "message": "found 6 distinct body font sizes (26px, 15.5px, 13.5px, 12.5px, 12px, 11px); maximum is 4 for mode=\"workspace\"",
+      "evidence": {
+        "sizes": [
+          {
+            "px": 26,
+            "sample": "div.metric-value.tabular-nums (\"$1,482,650\")"
+          },
+          {
+            "px": 15.5,
+            "sample": "h2#settlement-volume-heading.panel-title (\"Settlement Volume\")"
+          },
+          {
+            "px": 13.5,
+            "sample": "a.skip-link (\"Skip to Main Content\")"
+          },
+          {
+            "px": 12.5,
+            "sample": "span (\"Production ledger\")"
+          },
+          {
+            "px": 12,
+            "sample": "span.count-pill.tabular-nums (\"14\")"
+          },
+          {
+            "px": 11,
+            "sample": "span.filter-pill-count.tabular-nums (\"14\")"
+          }
+        ]
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "heading-level-skip",
+      "phase": "desktop",
+      "element": "h3.metric-label",
+      "message": "heading <h3> \"Total Settled Volume\" skips level(s) after <h1>; advance heading levels sequentially",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.topbar-actions",
+      "message": "flex item in div.topbar-inner lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.topbar-inner"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.env-selector",
+      "message": "flex item in div.topbar-actions lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.topbar-actions"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.env-pill",
+      "message": "flex item in div.page-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.page-header"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "h3.metric-label",
+      "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.metric-header"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "h3.metric-label",
+      "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.metric-header"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "layout:container-block-inset",
+      "phase": "desktop",
+      "element": "th",
+      "message": "layout: th leaves 8.5px below its last child inside th, short of its 11px bottom padding",
+      "evidence": {
+        "paddingBottom": 11,
+        "availableBottom": 8.5,
+        "boundary": "th",
+        "lastChild": "button.sort-btn"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "layout:container-block-inset",
+      "phase": "desktop",
+      "element": "th",
+      "message": "layout: th leaves 8.5px below its last child inside th, short of its 11px bottom padding",
+      "evidence": {
+        "paddingBottom": 11,
+        "availableBottom": 8.5,
+        "boundary": "th",
+        "lastChild": "button.sort-btn"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "layout:container-block-inset",
+      "phase": "desktop",
+      "element": "th.align-right",
+      "message": "layout: th.align-right leaves 8.5px below its last child inside th.align-right, short of its 11px bottom padding",
+      "evidence": {
+        "paddingBottom": 11,
+        "availableBottom": 8.5,
+        "boundary": "th.align-right",
+        "lastChild": "button.sort-btn.sort-btn-right"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "layout:container-block-inset",
+      "phase": "desktop",
+      "element": "th",
+      "message": "layout: th leaves 8.5px below its last child inside th, short of its 11px bottom padding",
+      "evidence": {
+        "paddingBottom": 11,
+        "availableBottom": 8.5,
+        "boundary": "th",
+        "lastChild": "button.sort-btn"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "layout:container-block-inset",
+      "phase": "desktop",
+      "element": "th.align-right",
+      "message": "layout: th.align-right leaves 8.5px below its last child inside th.align-right, short of its 11px bottom padding",
+      "evidence": {
+        "paddingBottom": 11,
+        "availableBottom": 8.5,
+        "boundary": "th.align-right",
+        "lastChild": "button.sort-btn.sort-btn-right"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "layout:container-block-inset",
+      "phase": "desktop",
+      "element": "td",
+      "message": "layout: td leaves 10.5px below its last child inside td, short of its 13px bottom padding",
+      "evidence": {
+        "paddingBottom": 13,
+        "availableBottom": 10.5,
+        "boundary": "td",
+        "lastChild": "button.row-trigger-btn"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button.sort-btn",
+      "message": "mobile interactive control renders at 161.47x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 161.47,
+        "height": 22
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button.sort-btn",
+      "message": "mobile interactive control renders at 88.84x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 88.84,
+        "height": 22
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button.sort-btn.sort-btn-right",
+      "message": "mobile interactive control renders at 80.66x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 80.66,
+        "height": 22
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button.sort-btn",
+      "message": "mobile interactive control renders at 69.25x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 69.25,
+        "height": 22
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button.sort-btn.sort-btn-right",
+      "message": "mobile interactive control renders at 78.42x22px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 78.42,
+        "height": 22
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "div.env-selector",
+      "message": "flex item in div.topbar-actions lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.topbar-actions"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "h3.metric-label",
+      "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.metric-header"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "h3.metric-label",
+      "message": "flex item in div.metric-header lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.metric-header"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "h2#settlement-volume-heading.panel-title",
+      "message": "flex item in div.panel-title-row lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.panel-title-row"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span",
+      "message": "flex item in button.sort-btn lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "button.sort-btn"
+      }
+    }
+  ]
+}
