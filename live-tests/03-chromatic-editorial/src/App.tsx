@@ -81,7 +81,7 @@ export function App() {
     <>
       <header className="fl-header" data-scrolled={scrolled}>
         <div className="fl-header__inner">
-          <a href="#" className="fl-brand" data-brand>
+          <a href="#" className="fl-brand" data-brand translate="no">
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" />
               <circle cx="10" cy="10" r="3" fill="#c43912" />

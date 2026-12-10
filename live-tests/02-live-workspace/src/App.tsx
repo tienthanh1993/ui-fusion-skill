@@ -25,9 +25,11 @@ interface ToastItem {
   id: number
   tone: 'ok' | 'info'
   message: string
+  onUndo?: () => void
 }
 
-const LOCALE = 'en-US'
+const LOCALE =
+  (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || 'en-US'
 const REFERENCE_NOW = Date.parse('2026-12-10T12:00:00Z')
 
 const intFmt = new Intl.NumberFormat(LOCALE)
@@ -424,6 +426,17 @@ export function App() {
     window.history.replaceState(null, '', nextUrl)
   }, [region, query, sortKey, sortDir, safePage, pageSize])
 
+  // Warn before navigating away with unsaved deploy modal edits
+  useEffect(() => {
+    if (!deployOpen || !deploySha.trim()) return
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [deployOpen, deploySha])
+
   const pageStartIdx = (safePage - 1) * pageSize
   const pagedRows = useMemo(
     () => sorted.slice(pageStartIdx, pageStartIdx + pageSize),
@@ -488,9 +501,9 @@ export function App() {
     setPage(1)
   }
 
-  const pushToast = (message: string, tone: 'ok' | 'info' = 'ok') => {
+  const pushToast = (message: string, tone: 'ok' | 'info' = 'ok', onUndo?: () => void) => {
     const id = nextToastId.current++
-    setToasts((list) => [...list.filter((t) => t.message !== message).slice(-2), { id, tone, message }])
+    setToasts((list) => [...list.filter((t) => t.message !== message).slice(-2), { id, tone, message, onUndo }])
   }
 
   const handleRollback = (id: string) => {
@@ -514,6 +527,10 @@ export function App() {
         tone: 'err',
         title: 'Rollback active:',
         detail: `${target.service} (${target.id}) was reverted to the last healthy revision.`,
+      })
+      pushToast(`Rolled back ${target.service} (${target.id}).`, 'info', () => {
+        setDeployments((list) => list.map((item) => (item.id === id ? target : item)))
+        setAlertBanner(null)
       })
     }
   }
@@ -567,7 +584,9 @@ export function App() {
     setDeploySha('')
     setShaError(null)
     setDeployOpen(false)
-    pushToast(`Success: Queued ${relId} (${deployService}) for ${env}.`, 'ok')
+    pushToast(`Success: Queued ${relId} (${deployService}) for ${env}.`, 'ok', () => {
+      setDeployments((list) => list.filter((item) => item.id !== relId))
+    })
     window.requestAnimationFrame(() => {
       deployTriggerRef.current?.focus()
     })
@@ -607,7 +626,7 @@ export function App() {
       <header className="mr-bar">
         <div className="mr-bar__inner">
           <div className="mr-bar__left">
-            <a href="#" className="mr-brand" data-brand>
+            <a href="#" className="mr-brand" data-brand translate="no">
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
                 <rect x="2" y="2" width="6" height="14" rx="1.5" fill="#1d9a6c" />
                 <rect x="10" y="6" width="6" height="10" rx="1.5" fill="#eef2ef" />
@@ -876,7 +895,8 @@ export function App() {
             <input
               type="search"
               className="mr-search"
-              placeholder="Filter service, commit, or author..."
+              spellCheck={false}
+              placeholder="Filter service, commit, or author…"
               aria-label="Filter deployments by service, commit, or author"
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
@@ -953,18 +973,24 @@ export function App() {
                     return (
                       <tr
                         key={item.id}
-                        onClick={() => setSelectedId(item.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            setSelectedId(item.id)
-                          }
+                        onClick={(e) => {
+                          if (window.getSelection()?.toString()) return
+                          if ((e.target as HTMLElement).closest('button, a, input, select')) return
+                          setSelectedId(item.id)
                         }}
-                        tabIndex={0}
                       >
-                        <th scope="row">{item.service}</th>
+                        <th scope="row">
+                          <button
+                            type="button"
+                            className="mr-row-btn"
+                            translate="no"
+                            onClick={() => setSelectedId(item.id)}
+                          >
+                            {item.service}
+                          </button>
+                        </th>
                         <td>
-                          <code className="mr-sha" data-code>{item.sha}</code>
+                          <code className="mr-sha" data-code translate="no">{item.sha}</code>
                         </td>
                         <td>{item.region}</td>
                         <td className="mr-num">{intFmt.format(item.p95Ms)} ms</td>
@@ -1104,6 +1130,18 @@ export function App() {
               />
             </svg>
             <span className="mr-toast__text">{toast.message}</span>
+            {toast.onUndo && (
+              <button
+                type="button"
+                className="mr-toast__undo"
+                onClick={() => {
+                  toast.onUndo?.()
+                  setToasts((list) => list.filter((t) => t.id !== toast.id))
+                }}
+              >
+                Undo
+              </button>
+            )}
             <button
               type="button"
               className="mr-toast__close"

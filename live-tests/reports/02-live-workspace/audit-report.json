@@ -53,12 +53,6 @@
       {
         "profile": "unbroken",
         "slot": "identifier-or-row",
-        "element": "th",
-        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
-      },
-      {
-        "profile": "unbroken",
-        "slot": "identifier-or-row",
         "element": "li.mr-region-row",
         "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
       },
@@ -94,12 +88,6 @@
       }
     ],
     "mobileMutations": [
-      {
-        "profile": "unbroken",
-        "slot": "identifier-or-row",
-        "element": "th",
-        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
-      },
       {
         "profile": "unbroken",
         "slot": "identifier-or-row",

@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:60879/",
+  "url": "http://127.0.0.1:52436/",
   "mode": "workspace",
   "dark": false,
   "status": "failed",
   "counts": {
-    "fail": 16,
-    "warn": 17
+    "fail": 17,
+    "warn": 18
   },
   "metrics": {
     "mode": "workspace",
@@ -136,6 +136,14 @@
       "evidence": {}
     },
     {
+      "severity": "fail",
+      "rule": "table-row-focusable-no-grid",
+      "phase": "desktop",
+      "element": "tr",
+      "message": "plain <table> row uses tabindex=\"0\" or aria-selected without role=\"grid\"; place a native <button> or <a href> inside the primary cell instead",
+      "evidence": {}
+    },
+    {
       "severity": "warn",
       "rule": "table-numeric-not-tabular",
       "phase": "desktop",
@@ -256,6 +264,22 @@
       "evidence": {}
     },
     {
+      "severity": "fail",
+      "rule": "zoom-disabled",
+      "phase": "desktop",
+      "element": "meta[name=\"viewport\"]",
+      "message": "viewport meta disables pinch-to-zoom (remove user-scalable=no and maximum-scale=1)",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-theme-color",
+      "phase": "desktop",
+      "element": "head",
+      "message": "document <head> lacks <meta name=\"theme-color\" content=\"...\"> matching the page background",
+      "evidence": {}
+    },
+    {
       "severity": "warn",
       "rule": "missing-min-width-zero",
       "phase": "desktop",
@@ -312,18 +336,6 @@
       "message": "flex item in div lacks defensive min-width: 0; long unbroken tokens can blow out the row",
       "evidence": {
         "parent": "div"
-      }
-    },
-    {
-      "severity": "fail",
-      "rule": "text-overlap",
-      "phase": "mobile",
-      "element": "span / span",
-      "message": "sibling elements visually collide by 74.22x17px inside p",
-      "evidence": {
-        "overlapW": 74.22,
-        "overlapH": 17,
-        "parent": "p"
       }
     },
     {

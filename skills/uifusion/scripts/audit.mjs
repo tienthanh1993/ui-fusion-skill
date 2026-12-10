@@ -79,11 +79,14 @@ async function openContext({ width, height, reducedMotion = false }) {
   })
   const page = await context.newPage()
   let sawFavicon404 = false
+  let sawOtherHttp404 = false
+  const pending404Console = []
   page.on('response', (res) => {
     if (res.status() >= 400) {
       if (/favicon\.ico/i.test(res.url())) {
         sawFavicon404 = true
       } else {
+        if (res.status() === 404) sawOtherHttp404 = true
         runtimeErrors.push({ type: 'http-error', status: res.status(), url: res.url() })
       }
     }
@@ -91,8 +94,8 @@ async function openContext({ width, height, reducedMotion = false }) {
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
       const txt = msg.text()
-      if (sawFavicon404 && /Failed to load resource:.*404/i.test(txt)) {
-        sawFavicon404 = false
+      if (/Failed to load resource:.*404/i.test(txt)) {
+        pending404Console.push(txt)
         return
       }
       if (!/favicon\.ico/i.test(txt)) runtimeErrors.push({ type: 'console.error', message: txt })
@@ -108,6 +111,11 @@ async function openContext({ width, height, reducedMotion = false }) {
   ])
   await page.evaluate(() => document.fonts?.ready)
   await page.waitForTimeout(settleMs)
+  if (pending404Console.length && sawOtherHttp404) {
+    for (const txt of pending404Console) {
+      if (!/favicon\.ico/i.test(txt)) runtimeErrors.push({ type: 'console.error', message: txt })
+    }
+  }
   return { context, page }
 }
 
@@ -134,6 +142,14 @@ try {
         for (const el of document.querySelectorAll(sel)) {
           if (el.closest('.ss-stage')) continue
           const cs = getComputedStyle(el)
+          const pcs = el.parentElement ? getComputedStyle(el.parentElement) : null
+          const svgShapes = el instanceof SVGElement ? [...el.querySelectorAll('rect, path, circle, polygon, line')] : []
+          const svgChildStroke = svgShapes
+            .map((sh) => {
+              const scs = getComputedStyle(sh)
+              return `${scs.stroke}|${scs.strokeWidth}|${scs.fill}`
+            })
+            .join(';')
           list.push({
             el,
             outline: `${cs.outlineStyle}|${cs.outlineWidth}|${cs.outlineColor}`,
@@ -141,6 +157,10 @@ try {
             borderColor: `${cs.borderTopColor}|${cs.borderRightColor}|${cs.borderBottomColor}|${cs.borderLeftColor}`,
             backgroundColor: cs.backgroundColor,
             textDecorationLine: cs.textDecorationLine,
+            parentBoxShadow: pcs ? pcs.boxShadow : 'none',
+            parentOutline: pcs ? `${pcs.outlineStyle}|${pcs.outlineWidth}|${pcs.outlineColor}` : 'none',
+            parentBorderColor: pcs ? `${pcs.borderTopColor}|${pcs.borderRightColor}|${pcs.borderBottomColor}|${pcs.borderLeftColor}` : '',
+            svgChildStroke,
           })
         }
         window.__ufFocusBaseline = list
@@ -240,6 +260,33 @@ try {
           const underlineChanged = baseline
             ? cs.textDecorationLine !== baseline.textDecorationLine && cs.textDecorationLine.includes('underline')
             : false
+          const pcs = el.parentElement ? getComputedStyle(el.parentElement) : null
+          const parentBorderNow = pcs ? `${pcs.borderTopColor}|${pcs.borderRightColor}|${pcs.borderBottomColor}|${pcs.borderLeftColor}` : ''
+          const parentOutlineNow = pcs ? `${pcs.outlineStyle}|${pcs.outlineWidth}|${pcs.outlineColor}` : 'none'
+          const parentFocusWithin = Boolean(
+            baseline &&
+              pcs &&
+              ((pcs.boxShadow !== baseline.parentBoxShadow && pcs.boxShadow !== 'none') ||
+                (parentOutlineNow !== baseline.parentOutline && pcs.outlineStyle !== 'none') ||
+                parentBorderNow !== baseline.parentBorderColor)
+          )
+          const svgShapes = el instanceof SVGElement ? [...el.querySelectorAll('rect, path, circle, polygon, line')] : []
+          const svgNowParts = svgShapes.map((sh) => {
+            const scs = getComputedStyle(sh)
+            return { stroke: scs.stroke, strokeWidth: parseFloat(scs.strokeWidth) || 0, fill: scs.fill, key: `${scs.stroke}|${scs.strokeWidth}|${scs.fill}` }
+          })
+          const svgChildStrokeNow = svgNowParts.map((p) => p.key).join(';')
+          const svgBaseParts = (baseline?.svgChildStroke || '').split(';')
+          const svgChildFocusChanged = Boolean(
+            baseline &&
+              svgNowParts.length > 0 &&
+              svgChildStrokeNow !== baseline.svgChildStroke &&
+              svgNowParts.some((p, idx) => {
+                const prev = svgBaseParts[idx] || ''
+                if (p.key === prev) return false
+                return (p.stroke && p.stroke !== 'none' && p.strokeWidth >= 1) || p.fill !== prev.split('|')[2]
+              })
+          )
 
           const txt = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('placeholder') || el.tagName)
             .replace(/\s+/g, ' ')
@@ -248,7 +295,16 @@ try {
           const elLabel = labelOf(el)
           const findings = []
 
-          if (!hasAutoOutline && !hasCustomOutline && !shadowChanged && !borderChanged && !bgChanged && !underlineChanged) {
+          if (
+            !hasAutoOutline &&
+            !hasCustomOutline &&
+            !shadowChanged &&
+            !borderChanged &&
+            !bgChanged &&
+            !underlineChanged &&
+            !parentFocusWithin &&
+            !svgChildFocusChanged
+          ) {
             findings.push({
               severity: 'fail',
               rule: 'focus-indicator-missing',
@@ -297,9 +353,10 @@ try {
             }
           }
 
-          // Warn if a fixed/sticky header obscures the keyboard-focused target
+          // Warn if a fixed/sticky header obscures the keyboard-focused target (skip intentional skip-to-content links)
+          const isSkipLink = el.matches('a.skip-link, a[class*="skip" i]') || /^skip to/i.test(txt)
           const header = document.querySelector('header')
-          if (header && !header.contains(el)) {
+          if (!isSkipLink && header && !header.contains(el)) {
             const hcs = getComputedStyle(header)
             if (hcs.position === 'fixed' || hcs.position === 'sticky') {
               const hr = header.getBoundingClientRect()

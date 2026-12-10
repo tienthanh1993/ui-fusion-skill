@@ -763,6 +763,26 @@ export function runPageAudit(options = {}) {
         }
       }
 
+      // Check focusable <tr> or aria-selected on plain <table> outside role="grid"/"treegrid"
+      const tableRole = (table.getAttribute('role') || '').toLowerCase()
+      if (tableRole !== 'grid' && tableRole !== 'treegrid') {
+        let focusableTrCount = 0
+        for (const tr of table.querySelectorAll('tbody tr')) {
+          if (isVisuallyHidden(tr)) continue
+          if (tr.getAttribute('tabindex') === '0' || tr.hasAttribute('aria-selected')) {
+            focusableTrCount++
+            if (focusableTrCount <= 3) {
+              add(
+                'fail',
+                'table-row-focusable-no-grid',
+                labelOf(tr),
+                'plain <table> row uses tabindex="0" or aria-selected without role="grid"; place a native <button> or <a href> inside the primary cell instead'
+              )
+            }
+          }
+        }
+      }
+
       // Check scroll wrapper when table overflows parent horizontally
       const parentW = table.parentElement?.clientWidth || window.innerWidth
       if (table.scrollWidth > parentW + 2) {
@@ -779,15 +799,23 @@ export function runPageAudit(options = {}) {
         }
       }
 
-      // Check tabular-nums on numeric tbody <td> cells
+      // Check tabular-nums on numeric tbody <td> cells (also inspect text-bearing child spans or monospace fonts)
       let nonTabularCount = 0
       const numericCellRe = /^[+\-\u2212($\u20ac\u00a3\u00a5\u20ab]?\d[\d.,\s]*(?:%|ms|s|k|m|b|req\/s|kb|mb|gb)?\)?$/i
+      const hasTabularDigits = (node) => {
+        const ncs = getComputedStyle(node)
+        if ((ncs.fontVariantNumeric || '').includes('tabular-nums')) return true
+        if (/(?:mono|fira\s*code|jetbrains|consolas|menlo|source\s*code|ibm\s*plex\s*mono|courier)/i.test(ncs.fontFamily || '')) return true
+        return false
+      }
       for (const td of table.querySelectorAll('tbody td')) {
         if (isVisuallyHidden(td) || td.querySelector('code, pre, button, a')) continue
         const txt = td.textContent.trim()
         if (!txt || !numericCellRe.test(txt)) continue
-        const fvn = getComputedStyle(td).fontVariantNumeric || ''
-        if (!fvn.includes('tabular-nums')) {
+        const isTabular =
+          hasTabularDigits(td) ||
+          [...td.querySelectorAll('span, strong, b, data, time, div')].some((ch) => ch.textContent.trim() && hasTabularDigits(ch))
+        if (!isTabular) {
           nonTabularCount++
           if (nonTabularCount <= 3) {
             add('warn', 'table-numeric-not-tabular', labelOf(td), `numeric table cell "${txt}" lacks font-variant-numeric: tabular-nums`)
@@ -819,8 +847,9 @@ export function runPageAudit(options = {}) {
       const pageControlTextRe = /^(?:\d+|prev|previous|next|first|last|trước|sau)$/i
 
       for (const item of controlCandidates) {
-        // Only inspect leaf-like items so outer containers don't get flagged
+        // Only inspect leaf-like items so outer containers or inner spans inside <button>/<a> don't get flagged
         if (item.querySelector('button, a[href], select, input, [data-page]')) continue
+        if (!item.matches('button, a[href]') && item.closest('button, a[href]')) continue
         const txt = item.textContent.trim()
         if (!txt || /^(\u2026|\.\.\.)$/.test(txt)) continue
         const isExplicitPageItem = item.matches('button, a, [data-page], [role="button"], .page-item, .page-btn')
@@ -850,9 +879,9 @@ export function runPageAudit(options = {}) {
         if (next.matches('main, section, body, html')) break
         pagBar = next
       }
-      const pagWrapperText = (pagBar.textContent || '').replace(/\s+/g, ' ').trim()
+      const pagWrapperText = (pagBar.innerText || pagBar.textContent || '').replace(/\s+/g, ' ').trim()
       const hasContext =
-        /\b\d+\s*[\u2013\u2014-]\s*\d+\s*(?:of|\/|trên)\s*\d+/i.test(pagWrapperText) ||
+        /\d+\s*[\u2013\u2014-]\s*\d+\s*(?:of|\/|trên)\s*\d+/i.test(pagWrapperText) ||
         /\bshowing\s+\d+/i.test(pagWrapperText) ||
         /\bpage\s+\d+\s*(?:of|\/)\s*\d+/i.test(pagWrapperText) ||
         /\bhiển thị\s+\d+/i.test(pagWrapperText)
@@ -944,7 +973,9 @@ export function runPageAudit(options = {}) {
       }
 
       // Warn if alert/status banner relies on color alone without icon or semantic classification cue
-      if (hasLiveRole) {
+      // (Skip bare aria-live="polite" data readouts such as chart hover tooltips or pagination summaries)
+      const isNotificationBox = box.matches('[role="alert"], [role="status"], [data-alert], [data-toast], [data-notification], .alert, .toast, .snackbar, .banner-notice')
+      if (hasLiveRole && isNotificationBox) {
         const hasIcon = Boolean(box.querySelector('svg, img, [data-icon], .icon'))
         const hasSemanticText = semanticTextRe.test(box.textContent)
         if (!hasIcon && !hasSemanticText) {
@@ -1042,6 +1073,9 @@ export function runPageAudit(options = {}) {
       const id = field.getAttribute('id')
       const explicitLabel = id ? document.querySelector(`label[for="${cssEscape(id)}"]`) : null
       const wrappingLabel = field.closest('label')
+      const hasAnyLabel =
+        (explicitLabel && explicitLabel.textContent.trim().length > 0) ||
+        (wrappingLabel && wrappingLabel.textContent.trim().length > 0)
       const hasVisibleLabel =
         (explicitLabel && !isVisuallyHidden(explicitLabel) && explicitLabel.textContent.trim().length > 0) ||
         (wrappingLabel && !isVisuallyHidden(wrappingLabel) && wrappingLabel.textContent.trim().length > 0)
@@ -1053,7 +1087,7 @@ export function runPageAudit(options = {}) {
       )
       const titleAttr = (field.getAttribute('title') || '').trim()
 
-      if (!hasVisibleLabel && !ariaLabel && !hasLabelledBy && !titleAttr) {
+      if (!hasAnyLabel && !ariaLabel && !hasLabelledBy && !titleAttr) {
         unlabeledInputCount++
         if (unlabeledInputCount <= 5) {
           add('fail', 'form-input-unlabeled', labelOf(field), `form control <${field.tagName.toLowerCase()}${type ? `[type="${type}"]` : ''}> lacks an associated <label for>, wrapping <label>, or aria-label`)
@@ -1151,6 +1185,17 @@ export function runPageAudit(options = {}) {
           add('fail', 'dropdown-trigger-missing-aria', labelOf(trig), `custom dropdown/combobox trigger lacks aria-expanded="true|false"`)
         }
       }
+    }
+    // 11l. Document Head Hygiene: pinch-zoom lock (WCAG 1.4.4) & theme-color
+    const viewportMeta = document.querySelector('meta[name="viewport"]')
+    if (viewportMeta) {
+      const vpContent = viewportMeta.getAttribute('content') || ''
+      if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/i.test(vpContent)) {
+        add('fail', 'zoom-disabled', 'meta[name="viewport"]', 'viewport meta disables pinch-to-zoom (remove user-scalable=no and maximum-scale=1)')
+      }
+    }
+    if (document.head && !document.querySelector('meta[name="theme-color"][content]')) {
+      add('warn', 'missing-theme-color', 'head', 'document <head> lacks <meta name="theme-color" content="..."> matching the page background')
     }
   }
 

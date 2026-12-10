@@ -1,8 +1,9 @@
-// Unified calibration suite proving audit.mjs --gate deterministically catches:
+// Unified calibration suite proving audit.mjs --gate and source-lint.mjs --gate deterministically catch:
 //   Suite A: 17/17 AI-slop design/copy/typography/contrast faults (slop.html)
 //   Suite B: 9/9 long/oversized content & layout-break faults (overflow-break.html)
-//   Suite C: 18/18 keyboard focus, table, pagination, Intl formatting & alert faults (interaction-data-break.html)
+//   Suite C: 21/21 keyboard focus, table/row, head, pagination, Intl formatting & alert faults (interaction-data-break.html)
 //   Suite D: 13/13 buttons/icons, forms, dialogs, nested cards & dropdown faults (controls-forms-modals-break.html)
+//   Suite E: 15/15 static source-level engineering hygiene faults (source-hygiene-break/)
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -91,6 +92,7 @@ await runFixture('live-tests/calibration/interaction-data-break.html', 'calibrat
   'table-th-missing-scope',
   'table-sort-not-interactive',
   'table-missing-default-sort',
+  'table-row-focusable-no-grid',
   'table-numeric-not-tabular',
   'pagination-missing-landmark',
   'pagination-missing-current',
@@ -102,6 +104,8 @@ await runFixture('live-tests/calibration/interaction-data-break.html', 'calibrat
   'alert-missing-live-role',
   'alert-dismiss-unlabeled',
   'alert-color-only',
+  'zoom-disabled',
+  'missing-theme-color',
 ])
 
 await runFixture('live-tests/calibration/controls-forms-modals-break.html', 'calibration-controls-forms-modals', ['--mode', 'workspace', '--no-stress'], [
@@ -120,4 +124,56 @@ await runFixture('live-tests/calibration/controls-forms-modals-break.html', 'cal
   'small-touch-target',
 ])
 
-console.log('\nCALIBRATION PASSED: audit.mjs caught 17/17 AI-slop + 9/9 overflow/stress + 18/18 data-UX + 13/13 controls/forms/modals faults (57/57)!')
+async function runSourceLintFixture(dirPath, outName, expectedRules) {
+  const outPath = resolve('live-tests/reports', outName, 'source-lint-report.json')
+  const res = await new Promise((resolveDone) => {
+    const child = spawn(
+      process.execPath,
+      [resolve('skills/uifusion/scripts/source-lint.mjs'), resolve(dirPath), '--gate', '--strict', '--out', outPath],
+      { stdio: ['ignore', 'pipe', 'pipe'] }
+    )
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', (d) => (stdout += d))
+    child.stderr.on('data', (d) => (stderr += d))
+    child.on('close', (status) => resolveDone({ status, stdout, stderr }))
+  })
+
+  console.log(`\n=== Calibration [${outName}] ===`)
+  console.log(res.stdout)
+  if (res.stderr) console.error(res.stderr)
+
+  const report = JSON.parse(readFileSync(outPath, 'utf8'))
+  const rulesFound = new Set(report.findings.map((f) => f.rule))
+  const missing = expectedRules.filter((r) => !rulesFound.has(r))
+  console.log(`Calibration rules hit [${outName}]: ${expectedRules.length - missing.length}/${expectedRules.length}`)
+  if (missing.length) {
+    console.error(`MISSING EXPECTED RULES [${outName}]:`, missing.join(', '))
+    process.exit(1)
+  }
+  if (res.status !== 1) {
+    console.error(`Expected gate exit code 1 for ${outName}, got ${res.status}`)
+    process.exit(1)
+  }
+}
+
+await runSourceLintFixture('live-tests/calibration/source-hygiene-break', 'calibration-source-hygiene', [
+  'zoom-disabled',
+  'missing-theme-color',
+  'paste-blocked',
+  'clickable-row-no-button',
+  'clickable-div-no-control',
+  'missing-touch-action',
+  'missing-tap-highlight',
+  'missing-safe-area-inset',
+  'missing-viewport-fit-cover',
+  'missing-overscroll-contain',
+  'missing-translate-no',
+  'hardcoded-intl-locale',
+  'missing-beforeunload-guard',
+  'missing-spellcheck-false',
+  'mutation-without-recovery',
+  'ascii-ellipsis-in-ui',
+])
+
+console.log('\nCALIBRATION PASSED: 17/17 AI-slop + 9/9 overflow/stress + 21/21 data-UX + 13/13 controls/forms/modals + 16/16 source-hygiene faults (76/76)!')

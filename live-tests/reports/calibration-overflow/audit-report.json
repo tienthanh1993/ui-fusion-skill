@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:57088/",
+  "url": "http://127.0.0.1:56453/",
   "mode": "hero",
   "dark": false,
   "status": "failed",
   "counts": {
     "fail": 48,
-    "warn": 10
+    "warn": 11
   },
   "metrics": {
     "mode": "hero",
@@ -76,6 +76,14 @@
       "phase": "desktop",
       "element": "main",
       "message": "hero surface starts at y=24px instead of bleeding to y=0 behind a borderless header",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-theme-color",
+      "phase": "desktop",
+      "element": "head",
+      "message": "document <head> lacks <meta name=\"theme-color\" content=\"...\"> matching the page background",
       "evidence": {}
     },
     {

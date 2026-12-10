@@ -18,6 +18,8 @@ export function injectStressContent(options = {}) {
     if (!el || el.nodeType !== 1) return true
     const r = el.getBoundingClientRect()
     if (r.width < 1 || r.height < 1) return true
+    // Exempt intentionally off-screen screen-reader skip links (e.g. left: -9999px)
+    if (r.right < -500 || r.bottom < -500) return true
     for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
       const cs = getComputedStyle(a)
       if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return true
@@ -214,6 +216,8 @@ export function runResilienceAudit(options = {}) {
     if (!el || el.nodeType !== 1) return true
     const r = el.getBoundingClientRect()
     if (r.width < 1 || r.height < 1) return true
+    // Exempt intentionally off-screen screen-reader skip links (e.g. left: -9999px)
+    if (r.right < -500 || r.bottom < -500) return true
     for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
       const cs = getComputedStyle(a)
       if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return true
@@ -608,9 +612,12 @@ export function runResilienceAudit(options = {}) {
       })
       for (let i = 0; i < flowKids.length && capped.textOverlap < 6; i++) {
         const a = flowKids[i]
+        const aDisp = getComputedStyle(a).display
         const ar = visibleInkRect(a)
         for (let j = i + 1; j < flowKids.length && capped.textOverlap < 6; j++) {
           const b = flowKids[j]
+          // Inline text siblings (e.g. <strong> + <span> inside a wrapping paragraph) share multi-line bounding boxes without colliding
+          if (aDisp === 'inline' && getComputedStyle(b).display === 'inline') continue
           const br = visibleInkRect(b)
           const ox = Math.min(ar.right, br.right) - Math.max(ar.left, br.left)
           const oy = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top)

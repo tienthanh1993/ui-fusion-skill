@@ -110,8 +110,8 @@ try {
     await page.getByRole('tab', { name: '24h' }).click()
     assert(await page.locator('.mr-panel__meta').first().textContent().then((t) => t.includes('24h')), 'Time window switched to 24h')
 
-    // Keyboard Enter activation on an active Canary row opens native <dialog>, rollback raises persistent role="alert", Esc closes drawer
-    await page.locator('tbody tr', { hasText: 'auth-gateway' }).focus()
+    // Keyboard Enter activation on a native row <button> opens native <dialog>, rollback raises persistent role="alert", Esc closes drawer
+    await page.locator('tbody tr', { hasText: 'auth-gateway' }).getByRole('button').first().focus()
     await page.keyboard.press('Enter')
     const dialogOpen = await page.locator('dialog.mr-drawer').evaluate((d) => d.open)
     assert(dialogOpen, 'Native <dialog> inspection drawer opened via keyboard Enter')
@@ -156,15 +156,27 @@ try {
     await page.getByRole('button', { name: 'Queue release' }).click()
     assert(await page.locator('dialog.mr-modal').evaluate((d) => !d.open), 'Valid submit closed deploy modal')
     assert(
-      (await page.locator('.mr-toast[role="status"]').textContent())?.includes('Queued rel-815'),
+      (await page.locator('.mr-toast[role="status"]').last().textContent())?.includes('Queued rel-815'),
       'Valid release submit triggered accessible role="status" toast'
     )
     assert(
       (await page.locator('.mr-pag-context').textContent())?.includes('of 13 deployments'),
       'New release incremented deployment count to 13'
     )
-    await page.getByRole('button', { name: 'Dismiss notification' }).click()
-    assert((await page.locator('.mr-toast[role="status"]').count()) === 0, 'Dismiss notification closed the toast')
+    // Verify Undo recovery action removes the newly queued release cleanly
+    await page.locator('.mr-toast[role="status"]').last().getByRole('button', { name: 'Undo' }).click()
+    assert(
+      (await page.locator('tbody tr', { hasText: '9a4f2c1' }).count()) === 0,
+      'Undo toast button reverted the queued release'
+    )
+    assert(
+      (await page.locator('.mr-pag-context').textContent())?.includes('of 12 deployments'),
+      'Undo decremented deployment count back to 12'
+    )
+    while ((await page.getByRole('button', { name: 'Dismiss notification' }).count()) > 0) {
+      await page.getByRole('button', { name: 'Dismiss notification' }).first().click()
+    }
+    assert((await page.locator('.mr-toast[role="status"]').count()) === 0, 'Dismiss notification closed remaining toast(s)')
 
     await page.close()
     console.log('INTERACTION PASS [02-live-workspace]: sort, pagination+URL sync, empty state, Intl disclosure, Enter drawer, modal form validation+<optgroup>+Esc restore, ARIA alert/toast')

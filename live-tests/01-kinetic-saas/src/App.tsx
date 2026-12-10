@@ -52,7 +52,7 @@ export function App() {
     <>
       <header className="ks-header" data-scrolled={scrolled}>
         <div className="ks-header__inner">
-          <a href="#" className="ks-brand" data-brand>
+          <a href="#" className="ks-brand" data-brand translate="no">
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M3 15L9.5 4H14L7.5 15H3Z" fill="#0f52ba" />
               <path d="M10.5 15L14.5 8.2H17.5L13.5 15H10.5Z" fill="#111412" />

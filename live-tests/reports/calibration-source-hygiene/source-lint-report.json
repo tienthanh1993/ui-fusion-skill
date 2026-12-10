@@ -1,0 +1,234 @@
+{
+  "rootDir": "G:\\00.Projects\\UIFusion\\live-tests\\calibration\\source-hygiene-break",
+  "fileCount": 3,
+  "fails": [
+    {
+      "severity": "fail",
+      "rule": "zoom-disabled",
+      "file": "index.html",
+      "line": 5,
+      "message": "viewport meta disables pinch zoom (remove user-scalable=no and maximum-scale=1)"
+    },
+    {
+      "severity": "fail",
+      "rule": "paste-blocked",
+      "file": "src/App.tsx",
+      "line": 34,
+      "message": "onPaste calls preventDefault(); never block users from pasting into form fields"
+    },
+    {
+      "severity": "fail",
+      "rule": "clickable-row-no-button",
+      "file": "src/App.tsx",
+      "line": 19,
+      "message": "focusable <tr tabIndex={0}> outside role=\"grid\"; place a native <button> or <a href> inside the primary cell instead"
+    },
+    {
+      "severity": "fail",
+      "rule": "clickable-div-no-control",
+      "file": "src/App.tsx",
+      "line": 15,
+      "message": "<div onClick> used for interaction without native <button>/<a href> (or explicit ARIA role + keyboard support)"
+    }
+  ],
+  "warns": [
+    {
+      "severity": "warn",
+      "rule": "missing-theme-color",
+      "file": "index.html",
+      "line": 3,
+      "message": "document <head> lacks <meta name=\"theme-color\" content=\"...\"> matching page background"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-touch-action",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "add touch-action: manipulation on interactive controls to eliminate mobile double-tap zoom delay"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-tap-highlight",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "set -webkit-tap-highlight-color intentionally so mobile taps do not flash raw system highlight boxes"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-safe-area-inset",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "fixed/sticky chrome or full-bleed layout lacks env(safe-area-inset-*) padding for notched/mobile devices"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-viewport-fit-cover",
+      "file": "index.html",
+      "line": 5,
+      "message": "add viewport-fit=cover to viewport meta so env(safe-area-inset-*) takes effect on notched screens"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-overscroll-contain",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "modal/drawer surface lacks overscroll-behavior: contain to stop scroll chaining into the background page"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-translate-no",
+      "file": "index.html",
+      "line": 1,
+      "message": "wrap brand wordmarks, batch/order IDs, and technical codes with translate=\"no\" so auto-translate does not garble them"
+    },
+    {
+      "severity": "warn",
+      "rule": "hardcoded-intl-locale",
+      "file": "src/App.tsx",
+      "line": 3,
+      "message": "Intl formatter hardcodes a fixed locale without detecting navigator.languages (derive default locale from navigator.languages?.[0] || navigator.language || fallback)"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-beforeunload-guard",
+      "file": "src/App.tsx",
+      "line": 27,
+      "message": "stateful form lacks a window beforeunload guard to warn users before navigating away with unsaved input"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-spellcheck-false",
+      "file": "src/App.tsx",
+      "line": 28,
+      "message": "code/ID/reference/email field lacks spellCheck={false} to avoid distracting red squiggles"
+    },
+    {
+      "severity": "warn",
+      "rule": "mutation-without-recovery",
+      "file": "src/App.tsx",
+      "line": 10,
+      "message": "mutating/destructive state action has no Undo toast window or explicit confirmation dialog"
+    },
+    {
+      "severity": "warn",
+      "rule": "ascii-ellipsis-in-ui",
+      "file": "src/App.tsx",
+      "line": 31,
+      "message": "use typographic ellipsis \"…\" instead of three ASCII dots \"...\" in UI copy and placeholders"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "fail",
+      "rule": "zoom-disabled",
+      "file": "index.html",
+      "line": 5,
+      "message": "viewport meta disables pinch zoom (remove user-scalable=no and maximum-scale=1)"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-theme-color",
+      "file": "index.html",
+      "line": 3,
+      "message": "document <head> lacks <meta name=\"theme-color\" content=\"...\"> matching page background"
+    },
+    {
+      "severity": "fail",
+      "rule": "paste-blocked",
+      "file": "src/App.tsx",
+      "line": 34,
+      "message": "onPaste calls preventDefault(); never block users from pasting into form fields"
+    },
+    {
+      "severity": "fail",
+      "rule": "clickable-row-no-button",
+      "file": "src/App.tsx",
+      "line": 19,
+      "message": "focusable <tr tabIndex={0}> outside role=\"grid\"; place a native <button> or <a href> inside the primary cell instead"
+    },
+    {
+      "severity": "fail",
+      "rule": "clickable-div-no-control",
+      "file": "src/App.tsx",
+      "line": 15,
+      "message": "<div onClick> used for interaction without native <button>/<a href> (or explicit ARIA role + keyboard support)"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-touch-action",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "add touch-action: manipulation on interactive controls to eliminate mobile double-tap zoom delay"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-tap-highlight",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "set -webkit-tap-highlight-color intentionally so mobile taps do not flash raw system highlight boxes"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-safe-area-inset",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "fixed/sticky chrome or full-bleed layout lacks env(safe-area-inset-*) padding for notched/mobile devices"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-viewport-fit-cover",
+      "file": "index.html",
+      "line": 5,
+      "message": "add viewport-fit=cover to viewport meta so env(safe-area-inset-*) takes effect on notched screens"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-overscroll-contain",
+      "file": "src/styles.css",
+      "line": 1,
+      "message": "modal/drawer surface lacks overscroll-behavior: contain to stop scroll chaining into the background page"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-translate-no",
+      "file": "index.html",
+      "line": 1,
+      "message": "wrap brand wordmarks, batch/order IDs, and technical codes with translate=\"no\" so auto-translate does not garble them"
+    },
+    {
+      "severity": "warn",
+      "rule": "hardcoded-intl-locale",
+      "file": "src/App.tsx",
+      "line": 3,
+      "message": "Intl formatter hardcodes a fixed locale without detecting navigator.languages (derive default locale from navigator.languages?.[0] || navigator.language || fallback)"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-beforeunload-guard",
+      "file": "src/App.tsx",
+      "line": 27,
+      "message": "stateful form lacks a window beforeunload guard to warn users before navigating away with unsaved input"
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-spellcheck-false",
+      "file": "src/App.tsx",
+      "line": 28,
+      "message": "code/ID/reference/email field lacks spellCheck={false} to avoid distracting red squiggles"
+    },
+    {
+      "severity": "warn",
+      "rule": "mutation-without-recovery",
+      "file": "src/App.tsx",
+      "line": 10,
+      "message": "mutating/destructive state action has no Undo toast window or explicit confirmation dialog"
+    },
+    {
+      "severity": "warn",
+      "rule": "ascii-ellipsis-in-ui",
+      "file": "src/App.tsx",
+      "line": 31,
+      "message": "use typographic ellipsis \"…\" instead of three ASCII dots \"...\" in UI copy and placeholders"
+    }
+  ]
+}

@@ -58,8 +58,11 @@ The difference between "generated UI" and "crafted product UI" lives in small ge
 - **Focus rings belong only to focused controls.** Never paint a permanent glowing accent border around a hero card just to draw attention — lift it through scale, elevation, and typographic contrast.
 - **Verify dark and light independently.** Passing light mode never proves dark mode; inspect every shipped color scheme explicitly (`--dark`).
 
-## 5. Chrome & Device Fidelity
+## 5. Chrome, Document Head, Touch & Safe-Area Fidelity
 
+- **Document head & browser chrome matching:** Always declare `<meta name="theme-color" content="...">` matching the page canvas ground (use `media="(prefers-color-scheme: ...)"` when supporting both schemes) and `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. **Never** disable pinch-to-zoom with `user-scalable=no` or `maximum-scale=1` (`zoom-disabled`).
+- **Touch responsiveness & safe-area insets:** Apply `touch-action: manipulation` on interactive controls (`button, a, input, select, summary`) to eliminate mobile double-tap zoom delay, set `-webkit-tap-highlight-color` intentionally (transparent or subtle accent tint), and pad fixed/sticky headers, bottom bars, modals, and drawers with `env(safe-area-inset-top|right|bottom|left)` so notched/curved screens never clip UI.
+- **Translation & typographic hygiene:** Wrap brand wordmarks, batch/order IDs, currency/corridor codes, and technical tokens in `translate="no"` so browser auto-translation never garbles identifiers. Use real typographic ellipsis (`…`), never three ASCII dots (`...`), in UI labels, loading states, and placeholders.
 - **Chrome earns its presence.** Only draw browser address bars when the browser is part of the story. Use `Window` (browser, app, sidebar, terminal, glass, card, hairline) and `Phone` (`pro`, `silver`, `bezel`, `android`, `soft`, `clay`) from `kit/` — never hand-code fake traffic lights, iOS status bars, Dynamic Islands, or home indicators.
 - **Full-height columns:** Sidebars run from top edge to bottom edge cleanly (`Window sidebar`); never leave an unaligned bottom seam.
 - **Phone invariants:** Phones are lit from frame one (never black/dimmed); nothing sits under the Dynamic Island (sheets/grabbers begin cleanly below the status bar); use `LockScreen` for lock-screen/notification stories and never invent generic home-screen icon grids.

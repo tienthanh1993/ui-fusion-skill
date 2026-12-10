@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:59472/",
+  "url": "http://127.0.0.1:59456/",
   "mode": "workspace",
   "dark": false,
   "status": "failed",
   "counts": {
     "fail": 8,
-    "warn": 11
+    "warn": 12
   },
   "metrics": {
     "mode": "workspace",
@@ -149,6 +149,14 @@
       "phase": "desktop",
       "element": "button",
       "message": "custom dropdown/combobox trigger lacks aria-expanded=\"true|false\"",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-theme-color",
+      "phase": "desktop",
+      "element": "head",
+      "message": "document <head> lacks <meta name=\"theme-color\" content=\"...\"> matching the page background",
       "evidence": {}
     },
     {

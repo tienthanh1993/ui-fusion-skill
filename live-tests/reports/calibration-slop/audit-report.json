@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:62933/",
+  "url": "http://127.0.0.1:54475/",
   "mode": "hero",
   "dark": false,
   "status": "failed",
   "counts": {
     "fail": 28,
-    "warn": 13
+    "warn": 14
   },
   "metrics": {
     "mode": "hero",
@@ -332,6 +332,14 @@
       "phase": "desktop",
       "element": "strong",
       "message": "compact number \"50k+\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-theme-color",
+      "phase": "desktop",
+      "element": "head",
+      "message": "document <head> lacks <meta name=\"theme-color\" content=\"...\"> matching the page background",
       "evidence": {}
     },
     {

@@ -71,10 +71,14 @@ dd {
 a {
   color: inherit;
   text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
   font-family: var(--uf-font-sans);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
@@ -88,6 +92,7 @@ button {
 
 /* Header: borderless at y=0, crisp surface separation on scroll */
 .ks-header {
+  padding-top: env(safe-area-inset-top, 0px);
   position: fixed;
   top: 0;
   left: 0;

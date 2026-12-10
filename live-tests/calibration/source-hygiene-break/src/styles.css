@@ -1,0 +1,11 @@
+.topbar {
+  position: sticky;
+  top: 0;
+}
+.modal {
+  position: fixed;
+  inset: 10%;
+}
+button {
+  padding: 8px 12px;
+}

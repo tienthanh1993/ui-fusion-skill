@@ -39,6 +39,18 @@ console.log(`=== Live Test [${name}] at ${url} (mode=${mode}${dark ? ', dark' : 
 
 let failed = false
 try {
+  // Stage 0: Fast static source-hygiene gate (strict)
+  const sRes = await runNode(resolve('skills/uifusion/scripts/source-lint.mjs'), [
+    appDir,
+    '--gate',
+    '--strict',
+    '--out',
+    join(outDir, 'source-lint-report.json'),
+  ])
+  console.log(sRes.out)
+  if (sRes.err) console.error(sRes.err)
+  if (sRes.code !== 0) failed = true
+
   const auditArgs = [url, '--out', outDir, '--mode', mode, '--gate']
   if (dark) auditArgs.push('--dark')
   const aRes = await runNode(resolve('skills/uifusion/scripts/audit.mjs'), auditArgs)

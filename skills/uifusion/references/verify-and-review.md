@@ -1,6 +1,34 @@
 # Unified Verification Gate, Visual Critique & Fresh-Eye Review
 
-Never ship frontend work from source code alone. Every UIFusion deliverable runs through a **4-stage closed-loop verification pipeline** combining deterministic headless Chromium gating, frame-by-frame stage rehearsal (when applicable), direct screenshot inspection, and cold Fresh-Eye Review.
+Never ship frontend work from source code alone. Every UIFusion deliverable runs through a **5-stage closed-loop verification pipeline** combining instant static source-hygiene linting, deterministic headless Chromium gating, frame-by-frame stage rehearsal (when applicable), direct screenshot inspection, and cold Fresh-Eye Review.
+
+## 0. Stage 0 — Fast Static Source-Hygiene Lint (`scripts/source-lint.mjs`)
+
+Run directly against your project directory (`< 100ms`, zero browser dependencies) to catch source-level engineering invariants that DOM audits cannot observe, outputting terse `file:line` diagnostics:
+
+```sh
+node skills/uifusion/scripts/source-lint.mjs "<project-dir>" --gate
+# Add --strict to treat warnings as gate failures too; --out report.json to persist JSON
+```
+
+| Category | Rule ID | Severity | What it catches |
+|---|---|---|---|
+| **Document & Touch** | `zoom-disabled` | FAIL | Viewport meta sets `user-scalable=no` or `maximum-scale=1` (blocks pinch zoom) |
+| | `missing-theme-color` | WARN | `<head>` lacks `<meta name="theme-color" content="...">` matching page background |
+| | `missing-touch-action` | WARN | Interactive stylesheets omit `touch-action: manipulation` (mobile tap delay) |
+| | `missing-tap-highlight` | WARN | Stylesheets omit intentional `-webkit-tap-highlight-color` |
+| | `missing-safe-area-inset` | WARN | Fixed/sticky chrome lacks `env(safe-area-inset-*)` padding for notched screens |
+| | `missing-viewport-fit-cover` | WARN | Fixed/sticky layout lacks `viewport-fit=cover` in viewport meta |
+| | `missing-overscroll-contain` | WARN | Dialog/modal/drawer styles lack `overscroll-behavior: contain` |
+| **Interactive Semantics** | `clickable-row-no-button` | FAIL | `<tr tabIndex={0}>` outside `role="grid"`, or `<tr onClick>` without a native `<button>`/`<a>` inside the row |
+| | `clickable-div-no-control` | FAIL | Non-backdrop `<div onClick>` / `<span onClick>` without native `<button>`/`<a>` or ARIA role |
+| **Forms & Recovery** | `paste-blocked` | FAIL | `onPaste` calls `preventDefault()`, blocking password managers and user copy/paste |
+| | `missing-beforeunload-guard` | WARN | Stateful `<form onSubmit>` lacks a `beforeunload` guard for unsaved edits |
+| | `missing-spellcheck-false` | WARN | Technical input (code, reference, ID, email, URL, batch) lacks `spellCheck={false}` |
+| | `mutation-without-recovery` | WARN | Mutating/destructive state handler has no `Undo` recovery toast or confirmation dialog |
+| **Locale & Copy** | `hardcoded-intl-locale` | WARN | `Intl` formatter hardcodes a fixed locale without detecting `navigator.languages` |
+| | `missing-translate-no` | WARN | Brand mark, IDs, or technical codes lack `translate="no"` protection |
+| | `ascii-ellipsis-in-ui` | WARN | UI copy or placeholders use three ASCII dots `...` instead of typographic `…` |
 
 ## 1. Stage 1 — Unified Automated Audit (`scripts/audit.mjs`)
 
@@ -33,6 +61,8 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --o
 | **Runtime & Media** | `runtime-error` | FAIL | `console.error`, uncaught `pageerror`, HTTP 4xx/5xx resource failures |
 | | `broken-image` | FAIL | Any visible `<img>` with `naturalWidth === 0` or distorted aspect ratio without `object-fit: cover` |
 | | `horizontal-overflow` | FAIL | `scrollWidth > innerWidth + 1` on Desktop (`1440`) or Mobile (`390`) |
+| | `zoom-disabled` | FAIL | `<meta name="viewport">` contains `user-scalable=no` or `maximum-scale=1` (WCAG 1.4.4) |
+| | `missing-theme-color` | WARN | Document `<head>` lacks `<meta name="theme-color" content="...">` matching page background |
 | **Typography** | `font-budget` | FAIL | More than 2 distinct rendered page font families (excluding code/terminal & `.ss-stage`) |
 | | `gratuitous-mono` | WARN | Monospace font used for prices/metrics/labels outside `<code>`/`<pre>`/`<kbd>`/terminal |
 | | `body-size-discipline` | FAIL | More than 3 distinct body font sizes below hero (`> 4` in `--mode workspace`; hero `<h1>` & nav brand exempt) |
@@ -81,6 +111,7 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --o
 | **Tables & Pagination** | `table-missing-th` | FAIL | Visible data `<table>` (`>= 2` rows, outside `.ss-stage`) lacks `<th>` header cells |
 | | `table-th-missing-scope` | FAIL | Visible `<thead> th` lacks explicit `scope="col"` |
 | | `table-sort-not-interactive` | FAIL | `<th aria-sort>` lacks an interactive `<button>` or keyboard-focusable sort trigger inside |
+| | `table-row-focusable-no-grid` | FAIL | Plain `<table>` row sets `tabindex="0"` or `aria-selected` without `role="grid"` (use a native `<button>`/`<a href>` inside the primary cell) |
 | | `table-missing-default-sort` | WARN | Operational/sortable data table (`>= 6` rows or paginated) exposes no active `aria-sort="ascending|descending"` default column |
 | | `table-missing-scroll-wrapper` | WARN | Wide overflowing `<table>` lacks a scrollable wrapper with `role="region"` / `tabIndex="0"` |
 | | `table-numeric-not-tabular` | WARN | Numeric data cell (`<td>`) lacks `font-variant-numeric: tabular-nums` |

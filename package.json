@@ -10,6 +10,7 @@
   },
   "scripts": {
     "audit": "node skills/uifusion/scripts/audit.mjs",
+    "lint:source": "node skills/uifusion/scripts/source-lint.mjs",
     "film": "node skills/uifusion/scripts/film.mjs",
     "layout": "node skills/uifusion/scripts/layout.mjs",
     "jumps": "node skills/uifusion/scripts/jumps.mjs",

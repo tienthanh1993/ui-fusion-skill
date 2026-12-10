@@ -16,7 +16,7 @@ Prefer native interactive HTML elements (`<button>`, `<a href>`, `<input>`, `<se
 | **Buttons (`<button>`, `role="button"`)** | Activates on **both `Enter` and `Space`** (call `e.preventDefault()` on `Space` for custom controls so the viewport does not scroll). | Clickable `<div>` with `onClick` only and `tabIndex` omitted (`clickable-not-keyboard-accessible`). |
 | **Links (`<a href>`)** | Activates on **`Enter` only** (`Space` preserves native page scrolling). | Attaching a `Space` click handler to `<a>` or omitting `href`. |
 | **Checkboxes, Radios & Switches** | Toggles on **`Space`** (`role="radiogroup"` navigates options via `Arrow` keys). | Forcing `Enter` to toggle checkboxes inside a form. |
-| **Interactive Table Rows / Selectable List Items** | If a whole row opens a detail drawer or selects an item, give `<tr tabIndex={0}>` (or place a primary row `<button>`/`<a>`) explicit `Enter` and `Space` activation (with `e.preventDefault()` on `Space`). | Mouse-only `onClick` on `<tr>` with no keyboard entry point. |
+| **Interactive Table Rows / Selectable List Items** | Place a native `<button type="button">` or `<a href>` inside the **primary identifier cell** as the keyboard and screen-reader entry point (never add `tabIndex={0}` or `aria-selected` directly on a plain `<table>` `<tr>` outside `role="grid"` — enforced by `table-row-focusable-no-grid` and `clickable-row-no-button`). If adding pointer convenience `onClick` on `<tr>`, ignore active text selections (`window.getSelection()?.toString()`) and clicks originating inside nested interactive controls. | Mouse-only `onClick` on `<tr>`, or focusable `<tr tabIndex={0}>` without `role="grid"`. |
 | **Composite Widgets (Tabs, Menus, Grids)** | Use roving `tabindex` (`0` on active item, `-1` on siblings) + `Arrow` keys + `Home`/`End`; `Escape` dismisses open menus/popovers/dialogs and restores focus to the trigger. | Leaving 40 individual tab/menu items in the primary `Tab` stop order. |
 
 ### Unmistakable Focus Visibility (WCAG 2.2)
@@ -60,7 +60,7 @@ Prefer native interactive HTML elements (`<button>`, `<a href>`, `<input>`, `<se
   ```
 - **Distinct empty & loading states:** Separate **truly empty data** (zero records exist -> clear onboarding/create action) from **zero filter matches** (filters/search hide all rows -> clear message + one-click `"Clear filters"` button). Keep loading skeletons height-matched to table rows to prevent layout jump.
 - **Keyboard navigation by table archetype:**
-  - **Standard browse/action table:** Natural `Tab` movement through sortable header buttons, row checkboxes, links, and action buttons (plus `Enter`/`Space` on `<tr tabIndex={0}>` if rows open a detail view). Do **not** hijack Arrow keys on standard read tables.
+  - **Standard browse/action table:** Natural `Tab` movement through sortable header buttons, **native `<button>`/`<a href>` triggers inside the primary cell** (never focusable `<tr tabIndex={0}>` on a plain `<table>`), row checkboxes, and action buttons. Keep `<thead>` sticky on tall scrolling tables when context helps, and consider showing per-status counts on status filter pills for rapid triage. Do **not** hijack Arrow keys on standard read tables.
   - **Interactive data grid / spreadsheet:** Apply `role="grid"` with roving `tabindex`, `ArrowUp/Down/Left/Right`, `Home`/`End`, and `Enter`/`Escape` for cell edit mode.
 
 ---
@@ -87,7 +87,7 @@ Prefer native interactive HTML elements (`<button>`, `<a href>`, `<input>`, `<se
 
 ## 4. International Data Formatting (`Intl`-First)
 
-Never hardcode locale-specific separators, currency symbols, or date orders (`MM/DD/YYYY` vs `DD/MM/YYYY`) by hand. Derive every formatted number, currency, percentage, and timestamp from the application's active locale via standard ECMAScript `Intl` APIs so conventions never clash within the same product.
+Never hardcode locale-specific separators, currency symbols, or date orders (`MM/DD/YYYY` vs `DD/MM/YYYY`) by hand. Derive the default locale from **`navigator.languages?.[0] || navigator.language || fallback`** (or the user's explicit workspace preference) and format every number, currency, percentage, and timestamp via standard ECMAScript `Intl` APIs so conventions never clash within the same product (`hardcoded-intl-locale`). Wrap brand names, batch/order IDs, and technical codes in **`translate="no"`** so browser auto-translation never corrupts them (`missing-translate-no`).
 
 | Data Type | Required Pattern (`Intl` API) | Invariants & Guardrails |
 |---|---|---|
@@ -97,7 +97,7 @@ Never hardcode locale-specific separators, currency symbols, or date orders (`MM
 | **Percentages** | `new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 })` | Always display the `%` unit cleanly with `white-space: nowrap` so number and `%` never split across lines. |
 | **Dates & Times** | `new Intl.DateTimeFormat(locale, { dateStyle, timeStyle })` | Respect the active locale's date order and clock convention. Surface explicit timezone (`UTC`, `CET`, etc.) whenever cross-region data is compared. |
 | **Relative Time** | `new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })` wrapped in `<time dateTime={isoString} title={fullFormattedDate}>` | Always attach machine-readable ISO-8601 `dateTime` and an accessible exact timestamp so users can inspect precise time on hover, focus, or tap. |
-| **Compact Large Numbers (`K`, `M`, `B`)** | `new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 })` | Use compact notation **only** for overview KPIs, charts, or high-level counters — **never** abbreviate exact financial totals, invoices, prices, tax, or ledger balances. Always expose the exact full value via a **hover + keyboard-focus + touch-accessible disclosure** (focusable tooltip/popover or `aria-label` + `title`). |
+| **Compact Large Numbers (`K`, `M`, `B`)** | `new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 })` | Use compact notation **only** for overview KPIs, charts, or high-level counters — **never** abbreviate exact financial totals, invoices, prices, tax, or ledger balances. Always expose the exact full value in a **touch- and keyboard-accessible way** (inline secondary caption such as `"Exact $48,214"` or a focusable/tappable disclosure button/popover plus `title`/`aria-label` — never hide primary KPI precision behind hover-only dotted underlines). |
 | **Missing / Null Data Cells** | Explicit consistent placeholder (`—` inside `<td>` or `<dd>`, with `aria-label="Not available"` or `"No data"`) | Distinguish null/missing data from numeric `0`. Standalone `—` inside `<td>`/`<dd>` is exempted from prose `copy-em-dash` checks. |
 
 ---
@@ -119,6 +119,7 @@ Never dump every system message into floating corner toasts. Match interruption 
   - Mount the live region container **before** injecting message text so screen readers reliably announce updates.
 - **Color + Icon + Clear Label (WCAG 1.4.1):** Never distinguish `success`, `warning`, `error`, and `info` by color alone. Pair semantic tokens with a matching icon from the project's single icon pack and explicit message copy. Ensure foreground text over tinted alert backgrounds meets **`>= 4.5:1` WCAG AA contrast** in both Light and Dark modes.
 - **Dismissible by Keyboard & Pointer:** Provide an explicit `<button type="button">` close control with an accessible name (`aria-label="Dismiss notification"` — never an unlabeled `×` or bare SVG icon, checked by `alert-dismiss-unlabeled`).
+- **Mutation & destructive recovery (`mutation-without-recovery`):** Never make state-mutating or destructive actions (`Delete`, `Archive`, `Rollback`, `Retry`, `Schedule`) silently irreversible. Pair immediate low-risk mutations with a toast containing an actionable **`Undo`** button (keeping the toast alive without premature auto-dismiss while Undo is active), and gate high-risk destructive actions behind an explicit confirmation `<dialog>` (`role="alertdialog"`).
 - **Auto-Dismiss Guardrails (WCAG 2.2.1):**
   - **Never auto-dismiss errors** (`error` / critical `warning`) or any notification containing an interactive action (`Undo`, `Retry`, `Inspect`). They stay visible until resolved or explicitly dismissed.
   - Non-critical `success` and `info` toasts may auto-dismiss after `4s–6s`, **provided the timer pauses on pointer hover and keyboard focus** (`onMouseEnter`/`onFocus` pause, `onMouseLeave`/`onBlur` resume).
