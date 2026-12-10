@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:56455/",
+  "url": "http://127.0.0.1:49960/",
   "mode": "hero",
   "dark": false,
   "status": "failed",
   "counts": {
-    "fail": 21,
-    "warn": 8
+    "fail": 28,
+    "warn": 9
   },
   "metrics": {
     "mode": "hero",
@@ -50,6 +50,17 @@
     "stageCount": 0,
     "checkedTextNodes": 26,
     "checkedContrastNodes": 26
+  },
+  "stress": {
+    "enabled": false,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [],
+    "mobileMutations": []
   },
   "artifacts": {
     "desktopOpening": "desktop-opening.png",
@@ -316,6 +327,14 @@
       "evidence": {}
     },
     {
+      "severity": "warn",
+      "rule": "compact-number-no-disclosure",
+      "phase": "desktop",
+      "element": "strong",
+      "message": "compact number \"50k+\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+      "evidence": {}
+    },
+    {
       "severity": "fail",
       "rule": "unseparated-sticky-nav",
       "phase": "scrolled",
@@ -335,6 +354,89 @@
       "evidence": {
         "scrollWidth": 817,
         "innerWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "strong",
+      "message": "content \"50k+\" extends outside 390px viewport edge (right=478.52px, left=436.34px)",
+      "evidence": {
+        "right": 478.52,
+        "left": 436.34,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "span",
+      "message": "content \"Users\" extends outside 390px viewport edge (right=518.73px, left=478.52px)",
+      "evidence": {
+        "right": 518.73,
+        "left": 478.52,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "strong",
+      "message": "content \"24/7\" extends outside 390px viewport edge (right=671.34px, left=634.52px)",
+      "evidence": {
+        "right": 671.34,
+        "left": 634.52,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "span",
+      "message": "content \"Support\" extends outside 390px viewport edge (right=728.52px, left=671.34px)",
+      "evidence": {
+        "right": 728.52,
+        "left": 671.34,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "h3.s2",
+      "message": "content \"Nested Cage\" extends outside 390px viewport edge (right=439px, left=61px)",
+      "evidence": {
+        "right": 439,
+        "left": 61,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "p.s3",
+      "message": "content \"Too many body sizes here.\" extends outside 390px viewport edge (right=439px, left=61px)",
+      "evidence": {
+        "right": 439,
+        "left": 61,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "mobile",
+      "element": "div.overflow-box",
+      "message": "overflows parent section#features.body-sec horizontally by 170px (\"Wide fixed element causing mobile ov\")",
+      "evidence": {
+        "overflowPx": 170,
+        "parent": "section#features.body-sec"
       }
     }
   ]

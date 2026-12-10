@@ -44,26 +44,102 @@ try {
     console.log('INTERACTION PASS [01-kinetic-saas]: pause/play, workflow tabs, in-place copy')
   })
 
-  // 2. Meridian workspace interactions (including native <dialog> slide-over drawer)
+  // 2. Meridian workspace interactions (sort, pagination + URL sync, Intl disclosure, ARIA alerts, native <dialog> drawer)
   await withVite('live-tests/02-live-workspace', async (url) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' })
     await page.goto(url, { waitUntil: 'load' })
+
+    // Verify default deterministic sort (Deployed descending) & context summary
+    assert(
+      (await page.locator('th[aria-sort="descending"]').textContent())?.includes('Deployed'),
+      'Default sort column Deployed is marked aria-sort="descending"'
+    )
+    assert(
+      (await page.locator('.mr-pag-context').textContent())?.includes('Showing 1\u20135 of 12 deployments'),
+      'Pagination displays initial context summary (Showing 1–5 of 12 deployments)'
+    )
+    assert(
+      (await page.locator('nav.mr-pagination button[aria-current="page"]').textContent())?.trim() === '1',
+      'Active page 1 marked with aria-current="page"'
+    )
+
+    // Verify Intl compact-number accessible disclosure & <time datetime>
+    const rpsFull = await page.locator('.mr-kpi__trigger').getAttribute('data-full-value')
+    assert(rpsFull === '48,214 req/s', `Expected compact-number full value 48,214 req/s, got ${rpsFull}`)
+    const timeAttrs = await page.locator('tbody time[datetime]').count()
+    assert(timeAttrs === 5, `Expected 5 <time datetime> cells on page 1, got ${timeAttrs}`)
+
+    // Pagination navigation + URL state sync + page-size reset
+    await page.locator('nav.mr-pagination').getByRole('button', { name: '2', exact: true }).click()
+    assert(
+      (await page.locator('nav.mr-pagination button[aria-current="page"]').textContent())?.trim() === '2',
+      'Page 2 became active with aria-current="page"'
+    )
+    assert(page.url().includes('page=2'), `Expected URL to sync page=2, got ${page.url()}`)
+    assert(
+      (await page.locator('.mr-pag-context').textContent())?.includes('Showing 6\u201310 of 12 deployments'),
+      'Page 2 updated context to Showing 6–10 of 12 deployments'
+    )
+
+    await page.locator('#mr-page-size').selectOption('10')
+    assert(
+      (await page.locator('nav.mr-pagination button[aria-current="page"]').textContent())?.trim() === '1',
+      'Changing page size reset pagination back to page 1'
+    )
+    assert(page.url().includes('pageSize=10'), `Expected URL to sync pageSize=10, got ${page.url()}`)
+
+    // Column sort toggle updates aria-sort & URL query
+    await page.getByRole('button', { name: 'p95 latency' }).click()
+    assert(
+      (await page.locator('th[aria-sort="descending"]').textContent())?.includes('p95 latency'),
+      'Clicking p95 latency sorted descending'
+    )
+    assert(page.url().includes('sort=p95Ms%3Adesc') || page.url().includes('sort=p95Ms:desc'), `Expected URL sort sync, got ${page.url()}`)
+
+    // Region filter + empty state + clear filters
     await page.getByRole('tab', { name: 'eu-central' }).click()
     const rowsAfterFilter = await page.locator('tbody tr').count()
-    assert(rowsAfterFilter === 2, `Expected 2 eu-central rows, got ${rowsAfterFilter}`)
+    assert(rowsAfterFilter === 4, `Expected 4 eu-central rows, got ${rowsAfterFilter}`)
+
+    await page.locator('.mr-search').fill('nonexistent-service-xyz')
+    assert(await page.getByRole('button', { name: 'Clear filters' }).isVisible(), 'Empty filter match shows Clear filters button')
+    await page.getByRole('button', { name: 'Clear filters' }).click()
+    assert((await page.locator('tbody tr').count()) === 10, 'Clear filters restored dataset rows')
+
+    // Chart time range switch
     await page.getByRole('tab', { name: '24h' }).click()
     assert(await page.locator('.mr-panel__meta').first().textContent().then((t) => t.includes('24h')), 'Time window switched to 24h')
-    await page.locator('tbody tr').first().click()
+
+    // Keyboard Enter activation on an active Canary row opens native <dialog>, rollback raises persistent role="alert", Esc closes drawer
+    await page.locator('tbody tr', { hasText: 'auth-gateway' }).focus()
+    await page.keyboard.press('Enter')
     const dialogOpen = await page.locator('dialog.mr-drawer').evaluate((d) => d.open)
-    assert(dialogOpen, 'Native <dialog> inspection drawer opened via showModal()')
+    assert(dialogOpen, 'Native <dialog> inspection drawer opened via keyboard Enter')
     await page.getByRole('button', { name: 'Rollback release' }).click()
     assert(await page.getByRole('button', { name: 'Revision rolled back' }).isVisible(), 'Rollback button mutated in place')
     await page.keyboard.press('Escape')
     await page.waitForTimeout(260)
     const dialogClosed = await page.locator('dialog.mr-drawer').evaluate((d) => !d.open)
     assert(dialogClosed, 'Native <dialog> closed cleanly via Escape')
+
+    // Verify persistent role="alert" banner after rollback & dismissible role="status" toast on New release
+    assert(
+      (await page.locator('[role="alert"]').textContent())?.includes('Rollback active:'),
+      'Rollback raised persistent role="alert" banner'
+    )
+    await page.getByRole('button', { name: 'Dismiss alert' }).click()
+    assert((await page.locator('[role="alert"]').count()) === 0, 'Dismiss alert button closed the banner')
+
+    await page.getByRole('button', { name: 'New release' }).click()
+    assert(
+      (await page.locator('.mr-toast[role="status"]').textContent())?.includes('Canary release queued'),
+      'New release triggered accessible role="status" toast'
+    )
+    await page.getByRole('button', { name: 'Dismiss notification' }).click()
+    assert((await page.locator('.mr-toast[role="status"]').count()) === 0, 'Dismiss notification closed the toast')
+
     await page.close()
-    console.log('INTERACTION PASS [02-live-workspace]: region filter, chart range, native <dialog> drawer, rollback, Esc')
+    console.log('INTERACTION PASS [02-live-workspace]: sort, pagination+URL sync, empty state, Intl disclosure, Enter drawer, ARIA alert/toast')
   })
 
   // 3. Fjordline editorial storefront interactions

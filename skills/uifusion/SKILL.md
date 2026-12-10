@@ -28,8 +28,9 @@ Before writing a line of code, classify the brief into one primary mode (or hybr
 | **Mode C: Product Stage / Bento / Demo** | Faux/mocked UI, feature-card shots, interactive walkthroughs, cursor animations, bento grids | Stage framed at 1:1 design size (`720x340` / `960x520` / `400x300`) + `compact` (`358px`) | Stageshow framing/bleed, restraint, `kit/` frames & motion parts, `film.mjs --gate` |
 
 Read only the references your mode needs (progressive disclosure):
-- Always read: [references/aesthetic-and-type.md](./references/aesthetic-and-type.md) and [references/verify-and-review.md](./references/verify-and-review.md)
+- Always read: [references/aesthetic-and-type.md](./references/aesthetic-and-type.md), [references/content-resilience.md](./references/content-resilience.md), and [references/verify-and-review.md](./references/verify-and-review.md)
 - Mode A or B: [references/opening-and-layout.md](./references/opening-and-layout.md) and [references/craft-and-tokens.md](./references/craft-and-tokens.md)
+- Mode B (and Mode A with interactive controls, tables, pagination, formatted metrics/dates, or notifications; exempt inside `.ss-stage`): [references/interaction-data-feedback.md](./references/interaction-data-feedback.md)
 - Mode C or any Mode A site with product shots / bento grids: [references/framing-and-bento.md](./references/framing-and-bento.md) and [references/motion-and-stage.md](./references/motion-and-stage.md)
 
 ## 2. Architecture & Aesthetic Invariants
@@ -59,7 +60,12 @@ Every item below is a defect. Never ship any of them:
 3. **No decorative numbering or fake telemetry:** Zero `01`/`02`/Roman prefixes unless steps are a genuine sequence; zero synthetic `"LIVE"` pulsing dots or `"SCROLL"` cues.
 4. **Direct customer-facing copy:** Benefit-led headings (not raw specs), whole headlines (no `<br><em>` italic splits), zero em-dashes (`—`) or spaced en-dashes (` – `) in generated copy, zero AI buzzwords (*"seamless"*, *"elevate"*, *"reimagined"*, *"unlock the power"*). Preserve user-supplied text verbatim.
 5. **No AI shorthand or invented marks:** Zero generic sparkle/wand/star AI icons, zero purple-gradient AI shimmer, zero single-letter-in-colored-square fake logos (use a real `BrandMark`, project SVG, or crisp wordmark), zero emoji used as UI icons.
-6. **Optical precision:** One icon pack + one stroke weight per surface (filled at `<= 14px`, opaque color only so strokes never onion-skin); nested radii obey `R_outer = R_inner + padding`; center short labels/badges/initials on letters (`text-box: trim-both cap alphabetic`); center currency amounts on digits with sign hung left; no near-tangents (align exactly or separate `>= 8px`).
+6. **Optical precision & content resilience:** One icon pack + one stroke weight per surface (filled at `<= 14px`, opaque color only so strokes never onion-skin); nested radii obey `R_outer = R_inner + padding`; center short labels/badges/initials on letters (`text-box: trim-both cap alphabetic`); center currency amounts on digits with sign hung left; no near-tangents (align exactly or separate `>= 8px`). Protect every dynamic layout against oversized real data: `min-width: 0` on flex/grid text children, `flex: none` on sibling icons/buttons, `overflow-wrap: anywhere` or intentional `ellipsis`/`line-clamp` with disclosure (never silent clipping), `line-height >= 1.35` on clipped UI labels so Vietnamese/multi-script diacritics never clip, and never use fixed pixel heights on variable-copy cards ([references/content-resilience.md](./references/content-resilience.md)).
+
+### Interactive Data, Keyboard, Formatting & Feedback Discipline (Mode B & Real UI)
+- **Keyboard & visible focus:** Use native interactive elements (`<button>`, `<a href>`, `<input>`, `<select>`) with exact WAI-ARIA key mapping (`Enter`+`Space` for buttons/interactive rows with `Space` `preventDefault`; `Enter` only for links; `Space` for checkboxes/switches). Never suppress `:focus-visible` without a `>= 3:1` contrast indicator, and apply `scroll-margin-top` so sticky headers never obscure focused targets.
+- **Semantic tables & pagination:** Use `<table>` + `<thead>`/`<tbody>` + `<th scope="col">` + accessible `<caption>`/`aria-labelledby`. Operational tables expose a deterministic default sort via `<th aria-sort="..."><button>` and distinct empty vs. zero-match states. Wrap pagination in `<nav aria-label="...">` with `aria-current="page"`, range context (`Showing X–Y of Z`), Prev/Next, page-size control, smooth non-reload updates synced to URL query params, and automatic reset to page 1 on filter/sort/page-size changes. (Mode C `.ss-stage` mockups are exempt.)
+- **International (`Intl`) formatting & accessible alerts:** Format all numbers, currencies, percentages, dates, and relative times via `Intl` matching the active locale (never hardcode regional date orders or mix separators); wrap relative times in `<time dateTime="...">`, and give compact KPI numbers (`K/M/B`, never on exact invoices/balances) hover + keyboard-focus + touch full-value disclosure. Route feedback across 4 tiers (inline validation, inline banner, toast, modal `<dialog>`) using `role="alert"` (errors/urgent — never auto-dismissed) or `role="status"` (success/info — pause auto-dismiss on hover/focus), icon + color + accessible dismiss button ([references/interaction-data-feedback.md](./references/interaction-data-feedback.md)).
 
 ### Two-Tier Causal Motion System
 - **Tier 1 — Interactive UI Feedback:** `140ms–240ms`, smooth ease-out `cubic-bezier(0.22, 1, 0.36, 1)`. Animate only explicit GPU-friendly properties (`transform`, `opacity`, `clip-path`). Never `ease-in`, never `transition: all` / `transition-all`, no idle bobbing loops.
@@ -77,14 +83,17 @@ Every item below is a defect. Never ship any of them:
 
 Never declare a frontend task complete from source code alone. Always run the live server and execute:
 
-1. **Automated Unified Audit Gate (all modes):**
+1. **Automated Unified Audit & Stress-Test Gate (all modes):**
    ```sh
    node scripts/audit.mjs "<url>" --out shots/<name> --gate
+   # Runs Passive checks + Active Content Stress-Test (unbroken tokens, 2.5x-3x long copy,
+   # extreme numbers/currencies, Vietnamese diacritics) on Desktop 1440 and Mobile 390.
    # Add --mode workspace for Mode B dense dashboards/tools (allows 4th compact table step)
-   # Add --mode stage for standalone Mode C stage captures
+   # Add --mode stage for standalone Mode C stage captures (auto-skips DOM stress injection)
    # Add --dark to verify dark color-scheme adaptation
+   # Add --no-stress only if explicitly running a quick non-stress pass
    ```
-   Fix every `FAIL` finding until exit code is `0` (`audit passed`). Never mask a finding by hiding text or hacking selectors.
+   Fix every `FAIL` finding until exit code is `0` (`audit passed`). Never mask a finding by hiding text, applying `overflow-x: clip` to hide blowout, or hacking selectors.
 2. **Stage Motion Rehearsal Gate (whenever `.ss-stage` is present):**
    ```sh
    node scripts/film.mjs "<url>" --out shots/<name>/wide-loop.png --gate
@@ -92,5 +101,5 @@ Never declare a frontend task complete from source code alone. Always run the li
    node scripts/film.mjs "<url>" --out shots/<name>/states.png --states --gate
    ```
    Every run must end `rehearsal passed`.
-3. **Direct Visual Inspection:** Read the captured PNGs (`desktop-opening.png`, `desktop-mid.png`, `desktop-footer.png`, `mobile-opening.png`, `reduced-motion.png`, and any contact sheets) with your image-reading tool. Judge composition, rhythm, typography hierarchy, contrast, imagery fit, and craft from pixels — not code.
+3. **Direct Visual Inspection:** Read the captured PNGs (`desktop-opening.png`, `desktop-mid.png`, `desktop-footer.png`, `mobile-opening.png`, `reduced-motion.png`, `desktop-stress.png`, `mobile-stress.png`, and any contact sheets) with your image-reading tool. Judge composition, rhythm, typography hierarchy, contrast, imagery fit, long-content resilience, and craft from pixels — not code.
 4. **Fresh-Eye Review:** For major builds or launches, pass ONLY the rendered screenshots, live URL, and a one-line brief (never your plan or excuses) to a fresh reviewer (`references/verify-and-review.md`). Fix the highest-impact visual faults first, re-run the gates, and record outcomes in `REHEARSAL.md`.

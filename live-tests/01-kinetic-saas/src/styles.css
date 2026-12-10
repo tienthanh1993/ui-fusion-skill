@@ -57,6 +57,17 @@ body {
   overflow-x: clip;
 }
 
+h1,
+h2,
+h3,
+p,
+li,
+dt,
+dd {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -69,6 +80,10 @@ button {
 :focus-visible {
   outline: 2px solid var(--uf-accent);
   outline-offset: 2px;
+}
+
+.ks-closing :focus-visible {
+  outline-color: #7ab0ff;
 }
 
 /* Header: borderless at y=0, crisp surface separation on scroll */
@@ -201,18 +216,26 @@ button {
 .ks-btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  height: 44px;
-  padding: 0 22px;
+  min-height: 44px;
+  padding: 10px 22px;
+  max-width: 100%;
   border: none;
   border-radius: var(--uf-radius-md);
   background: var(--uf-accent);
   color: var(--uf-accent-ink);
   font-size: var(--text-body);
   font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
   cursor: pointer;
   transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ks-btn-primary svg {
+  flex: none;
 }
 
 .ks-btn-primary:hover {
@@ -333,6 +356,10 @@ button {
   color: rgba(255, 255, 255, 0.86);
 }
 
+.ks-tile__copy {
+  min-width: 0;
+}
+
 .ks-tile__copy h3 {
   margin: 0;
   font-size: var(--text-body);
@@ -429,9 +456,9 @@ button {
 }
 
 .ks-stat-figure {
-  font-size: 56px;
+  font-size: clamp(32px, 4.2vw, 52px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.04em;
   color: var(--uf-accent);
   font-variant-numeric: tabular-nums;
@@ -462,6 +489,7 @@ button {
 .ks-control-row strong {
   font-weight: 600;
   color: var(--uf-ink);
+  min-width: 0;
 }
 
 .ks-control-val {
@@ -532,9 +560,9 @@ button {
 
 .ks-segmented {
   margin-top: 28px;
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 4px;
   border-radius: var(--uf-radius-md);
   background: var(--uf-surface-subtle);
@@ -547,10 +575,12 @@ button {
   color: var(--uf-ink-muted);
   font-size: var(--text-sm);
   font-weight: 600;
-  padding: 9px 16px;
+  line-height: 1.35;
+  padding: 9px 14px;
   border-radius: var(--uf-radius-sm);
   cursor: pointer;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -582,6 +612,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--uf-line-faint);
   font-size: var(--text-sm);
@@ -593,6 +625,7 @@ button {
   font-weight: 500;
   color: var(--uf-ink-muted);
   font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .ks-workflow__body {
@@ -622,12 +655,15 @@ button {
 .ks-pr-route {
   font-weight: 600;
   color: var(--uf-ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ks-pr-delta {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   text-align: right;
+  white-space: nowrap;
 }
 
 .ks-pr-delta--ok {
@@ -642,6 +678,7 @@ button {
   font-variant-numeric: tabular-nums;
   color: var(--uf-ink-muted);
   text-align: right;
+  white-space: nowrap;
 }
 
 .ks-code-block {
@@ -693,6 +730,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 14px;
+  max-width: 100%;
   padding: 12px 18px;
   border-radius: var(--uf-radius-md);
   background: var(--uf-dark-raised);
@@ -703,9 +741,12 @@ button {
   font-family: var(--uf-font-mono);
   font-size: var(--text-sm);
   color: var(--uf-dark-ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ks-copy-btn {
+  flex: none;
   border: none;
   border-radius: var(--uf-radius-sm);
   background: #ffffff;
@@ -730,14 +771,20 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 16px 24px;
   font-size: var(--text-sm);
   color: var(--uf-ink-muted);
 }
 
+.ks-footer > * {
+  min-width: 0;
+}
+
 .ks-footer__links {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 16px 24px;
 }
 
 .ks-footer__links a:hover {
@@ -787,8 +834,15 @@ button {
     grid-template-columns: 112px 1fr;
   }
   .ks-segmented {
-    display: grid;
+    display: flex;
     width: 100%;
+  }
+  .ks-segmented__btn {
+    flex: 1 1 auto;
+  }
+  .ks-pr-item {
+    grid-template-columns: minmax(0, 1fr) 64px 74px;
+    gap: 10px;
   }
   .ks-closing {
     padding: 56px 16px;

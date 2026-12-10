@@ -438,7 +438,7 @@ export function runPageAudit(options = {}) {
     // Decorative non-interactive badge/chip check
     if (
       el.matches('span, div, p') &&
-      !el.closest('button, a, label, table, [role="status"], [data-semantic-status], [role="tablist"], [role="radiogroup"], input, select') &&
+      !el.closest('button, a, label, table, [role="status"], [role="alert"], [data-semantic-status], [role="tablist"], [role="radiogroup"], input, select') &&
       el.children.length <= 2
     ) {
       const txt = el.textContent.trim()
@@ -569,12 +569,14 @@ export function runPageAudit(options = {}) {
       }
     }
 
-    // Em-dash / spaced en-dash scan in direct text nodes
+    // Em-dash / spaced en-dash scan in direct text nodes (exempt standalone null cells inside <td>/<dd>)
     if (!isCodeElement(el) && !el.closest('[data-user-verbatim]')) {
+      const dataCell = el.closest('td, dd')
+      const isNullCell = Boolean(dataCell && /^[\u2014\u2013]$/.test(dataCell.textContent.trim()))
       for (const node of el.childNodes) {
         if (node.nodeType === Node.TEXT_NODE) {
           const val = node.textContent
-          if (/\u2014|\s\u2013\s/.test(val)) {
+          if (!isNullCell && /\u2014|\s\u2013\s/.test(val)) {
             emDashFailures++
             if (emDashFailures <= 5) {
               add('fail', 'copy-em-dash', labelOf(el), `generated copy contains em-dash or spaced en-dash: "${val.trim().slice(0, 60)}"`)
@@ -644,6 +646,281 @@ export function runPageAudit(options = {}) {
       for (const [parent, ctas] of actionGroups.entries()) {
         if (ctas.length >= 2 && !parent.matches('[role="tablist"], [role="radiogroup"], .segmented')) {
           add('warn', 'button-wall', labelOf(parent), `${ctas.length} bordered/filled CTA buttons grouped together; prefer 1 primary CTA or use segmented/radio controls for choices`)
+        }
+      }
+    }
+  }
+
+  // 11. Keyboard Accessibility, Data Tables, Pagination, Formatting & Notifications (outside .ss-stage)
+  if (mode !== 'stage') {
+    const isNativeFocusable = (el) =>
+      el.matches('a[href], button, input, select, textarea, summary, area[href]')
+    const isDisabledEl = (el) =>
+      el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true'
+
+    // 11a. Non-native interactive roles must be keyboard-reachable (respecting roving tabindex composites)
+    let nonKeyboardFails = 0
+    const rovingCompositeSel = '[role="tablist"], [role="radiogroup"], [role="menu"], [role="menubar"], [role="listbox"], [role="grid"], [role="tree"]'
+    const interactiveRoleSel = '[role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="switch"], [role="option"], [role="menuitem"], [role="radio"]'
+    for (const el of document.querySelectorAll(`${interactiveRoleSel}, [onclick]`)) {
+      if (inStage(el) || isVisuallyHidden(el) || isNativeFocusable(el) || isDisabledEl(el)) continue
+      // Skip clickable table rows or containers that already contain a native focusable control unless they explicitly declare an ARIA widget role
+      if (!el.matches(interactiveRoleSel) && el.querySelector('a[href], button, input, select, textarea, [tabindex="0"]')) continue
+      if (el.tabIndex < 0) {
+        const compositeParent = el.closest(rovingCompositeSel)
+        if (compositeParent) {
+          const hasActiveTabStop = [...compositeParent.querySelectorAll(interactiveRoleSel)].some(
+            (sib) => !isVisuallyHidden(sib) && !isDisabledEl(sib) && (isNativeFocusable(sib) || sib.tabIndex >= 0)
+          )
+          if (hasActiveTabStop) continue
+        }
+        nonKeyboardFails++
+        if (nonKeyboardFails <= 5) {
+          add(
+            'fail',
+            'clickable-not-keyboard-accessible',
+            labelOf(el),
+            `interactive ${el.getAttribute('role') ? `role="${el.getAttribute('role')}"` : '[onclick]'} element is unreachable by keyboard (tabIndex=${el.tabIndex}); use a native <button>/<a href> or tabindex="0" with Enter/Space handling`
+          )
+        }
+      }
+    }
+
+    // 11b. Data tables: semantic <th>, scope="col", interactive sort buttons, default sort, scroll wrapper, tabular-nums
+    const visibleTables = [...document.querySelectorAll('table')].filter((t) => {
+      if (inStage(t) || isVisuallyHidden(t)) return false
+      const role = t.getAttribute('role')
+      return role !== 'presentation' && role !== 'none'
+    })
+    for (const table of visibleTables) {
+      const rows = [...table.querySelectorAll('tr')].filter((tr) => !isVisuallyHidden(tr))
+      if (rows.length < 2) continue
+
+      const allTh = [...table.querySelectorAll('th')]
+      if (allTh.length === 0) {
+        add('fail', 'table-missing-th', labelOf(table), `data table with ${rows.length} rows has no <th> column headers; use <thead> and <th scope="col">`)
+      } else {
+        const headThs = [...table.querySelectorAll('thead th')]
+        let scopeMissing = 0
+        for (const th of headThs) {
+          if (isVisuallyHidden(th)) continue
+          if (!th.getAttribute('scope')) {
+            scopeMissing++
+            if (scopeMissing <= 3) {
+              add('fail', 'table-th-missing-scope', labelOf(th), `column header <th> "${th.textContent.trim().slice(0, 32)}" lacks scope="col"`)
+            }
+          }
+        }
+        const sortThs = [...table.querySelectorAll('th[aria-sort]')]
+        for (const th of sortThs) {
+          if (isVisuallyHidden(th)) continue
+          const hasInteractiveSortTrigger = Boolean(
+            th.querySelector('button, a[href], select, [role="button"][tabindex="0"]')
+          )
+          if (!hasInteractiveSortTrigger) {
+            add('fail', 'table-sort-not-interactive', labelOf(th), `sortable <th aria-sort="${th.getAttribute('aria-sort')}"> "${th.textContent.trim().slice(0, 32)}" must contain a keyboard-focusable <button>`)
+          }
+        }
+        const bodyRows = [...table.querySelectorAll('tbody tr')].filter((tr) => !isVisuallyHidden(tr))
+        const containerSec = table.closest('section, main') || table.parentElement
+        const hasPaginationNearby = Boolean(
+          containerSec?.querySelector('nav[aria-label*="pag" i], [role="navigation"][aria-label*="pag" i], [data-pagination], .pagination')
+        )
+        const hasActiveDefaultSort = sortThs.some((th) => {
+          const v = th.getAttribute('aria-sort')
+          return v === 'ascending' || v === 'descending'
+        })
+        if (!hasActiveDefaultSort && (sortThs.length > 0 || hasPaginationNearby || (mode === 'workspace' && bodyRows.length >= 6))) {
+          add('warn', 'table-missing-default-sort', labelOf(table), 'operational/sortable table does not expose an active default sort column via aria-sort="ascending|descending"')
+        }
+      }
+
+      // Check scroll wrapper when table overflows parent horizontally
+      const parentW = table.parentElement?.clientWidth || window.innerWidth
+      if (table.scrollWidth > parentW + 2) {
+        let hasScrollRegion = false
+        for (let a = table.parentElement; a && a !== document.body; a = a.parentElement) {
+          const acs = getComputedStyle(a)
+          if (['auto', 'scroll'].includes(acs.overflowX) && (a.getAttribute('role') === 'region' || a.tabIndex >= 0)) {
+            hasScrollRegion = true
+            break
+          }
+        }
+        if (!hasScrollRegion) {
+          add('warn', 'table-missing-scroll-wrapper', labelOf(table), `wide table (${table.scrollWidth}px) overflows container (${parentW}px) without an overflow-x: auto wrapper with role="region" and tabindex="0"`)
+        }
+      }
+
+      // Check tabular-nums on numeric tbody <td> cells
+      let nonTabularCount = 0
+      const numericCellRe = /^[+\-\u2212($\u20ac\u00a3\u00a5\u20ab]?\d[\d.,\s]*(?:%|ms|s|k|m|b|req\/s|kb|mb|gb)?\)?$/i
+      for (const td of table.querySelectorAll('tbody td')) {
+        if (isVisuallyHidden(td) || td.querySelector('code, pre, button, a')) continue
+        const txt = td.textContent.trim()
+        if (!txt || !numericCellRe.test(txt)) continue
+        const fvn = getComputedStyle(td).fontVariantNumeric || ''
+        if (!fvn.includes('tabular-nums')) {
+          nonTabularCount++
+          if (nonTabularCount <= 3) {
+            add('warn', 'table-numeric-not-tabular', labelOf(td), `numeric table cell "${txt}" lacks font-variant-numeric: tabular-nums`)
+          }
+        }
+      }
+    }
+
+    // 11c. Pagination: landmark <nav>, aria-current="page", keyboard controls, context summary, default sort
+    const pagCandidates = [
+      ...document.querySelectorAll('nav[aria-label*="pag" i], [role="navigation"][aria-label*="pag" i], [data-pagination], .pagination, [class*="pagination" i]'),
+    ].filter((el) => !inStage(el) && !isVisuallyHidden(el))
+    const pagRoots = pagCandidates.filter((el) => !pagCandidates.some((other) => other !== el && other.contains(el)))
+
+    for (const pag of pagRoots) {
+      const hasLandmark =
+        (pag.matches('nav, [role="navigation"]') && Boolean(pag.getAttribute('aria-label') || pag.getAttribute('aria-labelledby'))) ||
+        Boolean(pag.querySelector('nav[aria-label], nav[aria-labelledby], [role="navigation"][aria-label], [role="navigation"][aria-labelledby]')) ||
+        Boolean(pag.closest('nav[aria-label], nav[aria-labelledby], [role="navigation"][aria-label], [role="navigation"][aria-labelledby]'))
+      if (!hasLandmark) {
+        add('fail', 'pagination-missing-landmark', labelOf(pag), 'pagination container must use <nav aria-label="..."> (or role="navigation" with an accessible label)')
+      }
+
+      const controlCandidates = [...pag.querySelectorAll('button, a, [data-page], [role="button"], .page-item, .page-btn, span, div, li')].filter(
+        (el) => !isVisuallyHidden(el)
+      )
+      const numberedControls = []
+      let nonKbPagControls = 0
+      const pageControlTextRe = /^(?:\d+|prev|previous|next|first|last|trước|sau)$/i
+
+      for (const item of controlCandidates) {
+        // Only inspect leaf-like items so outer containers don't get flagged
+        if (item.querySelector('button, a[href], select, input, [data-page]')) continue
+        const txt = item.textContent.trim()
+        if (!txt || /^(\u2026|\.\.\.)$/.test(txt)) continue
+        const isExplicitPageItem = item.matches('button, a, [data-page], [role="button"], .page-item, .page-btn')
+        if (!isExplicitPageItem && !pageControlTextRe.test(txt)) continue
+        if (/^\d+$/.test(txt)) numberedControls.push(item)
+
+        const isNativeOrFocusable = isNativeFocusable(item) || item.tabIndex >= 0
+        if (!isNativeOrFocusable && !isDisabledEl(item)) {
+          nonKbPagControls++
+          if (nonKbPagControls <= 3) {
+            add('fail', 'pagination-non-keyboard-control', labelOf(item), `pagination control "${txt}" is not keyboard-focusable; render as <button> or <a href>`)
+          }
+        }
+      }
+
+      if (numberedControls.length >= 2) {
+        const hasCurrent = Boolean(pag.querySelector('[aria-current="page"]'))
+        if (!hasCurrent) {
+          add('fail', 'pagination-missing-current', labelOf(pag), 'numbered pagination has no active page marked with aria-current="page"')
+        }
+      }
+
+      // Context summary ("Showing 1–20 of 150", "1-20 of 150", "Page 1 of 4")
+      let pagBar = pag
+      for (let depth = 0; depth < 2 && pagBar.parentElement; depth++) {
+        const next = pagBar.parentElement
+        if (next.matches('main, section, body, html')) break
+        pagBar = next
+      }
+      const pagWrapperText = (pagBar.textContent || '').replace(/\s+/g, ' ').trim()
+      const hasContext =
+        /\b\d+\s*[\u2013\u2014-]\s*\d+\s*(?:of|\/|trên)\s*\d+/i.test(pagWrapperText) ||
+        /\bshowing\s+\d+/i.test(pagWrapperText) ||
+        /\bpage\s+\d+\s*(?:of|\/)\s*\d+/i.test(pagWrapperText) ||
+        /\bhiển thị\s+\d+/i.test(pagWrapperText)
+      if (numberedControls.length >= 2 && !hasContext) {
+        add('warn', 'pagination-missing-context', labelOf(pag), 'offset/numbered pagination lacks range context text (e.g., "Showing 1–20 of 150 results")')
+      }
+
+      const listScope = pag.closest('section, main') || document.body
+      const hasSortCriterion = Boolean(
+        listScope.querySelector('th[aria-sort="ascending"], th[aria-sort="descending"], select[aria-label*="sort" i], button[aria-label*="sort" i], [data-sort-active]')
+      )
+      if (!hasSortCriterion) {
+        add('warn', 'pagination-missing-default-sort', labelOf(pag), 'paginated list/table does not expose a deterministic default sort indicator (aria-sort or active sort control)')
+      }
+    }
+
+    // 11d. International Data Formatting & Disclosure (compact K/M/B numbers & relative time)
+    let compactWarnCount = 0
+    let relTimeWarnCount = 0
+    const compactNumRe = /(?:[$\u20ac\u00a3\u00a5\u20ab]\s*\d+(?:[.,]\d+)?[kKmMbB]\b|\b\d+(?:[.,]\d+)?[KMB]\b|\b\d+(?:[.,]\d+)?k\+?(?=\s|$|\/)|\b\d+[.,]\d+m(?=\s|$|\/))/
+    const relTimeRe = /\b(?:\d+\s*(?:s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks|mo|month|months|y|yr|yrs|year|years)\s+ago|just now|\d+\s*(?:giây|phút|giờ|ngày|tuần|tháng|năm)\s+trước)\b/i
+
+    for (const el of all) {
+      if (inStage(el) || isVisuallyHidden(el) || !hasDirectText(el) || isCodeElement(el) || el.closest('svg')) continue
+      // Inspect only this element's own direct text nodes so parent wrappers (e.g. <p>Updated <time>...</time></p>)
+      // are not falsely warned for text already handled by a semantic child element.
+      let ownText = ''
+      for (const n of el.childNodes) {
+        if (n.nodeType === Node.TEXT_NODE) ownText += n.textContent
+      }
+      const txt = ownText.replace(/\s+/g, ' ').trim()
+      if (!txt || txt.length > 80) continue
+
+      if (compactNumRe.test(txt)) {
+        const disclosureEl = el.closest('[title], [aria-label], [aria-describedby], [data-full-value]') || el
+        const title = disclosureEl.getAttribute('title') || ''
+        const ariaLabel = disclosureEl.getAttribute('aria-label') || ''
+        const fullVal = disclosureEl.getAttribute('data-full-value') || ''
+        const describedBy = disclosureEl.getAttribute('aria-describedby') || ''
+        const hasExpandedDigits = /\d{1,3}(?:[.,\s]\d{3})+|\d{4,}/.test(`${title} ${ariaLabel} ${fullVal}`)
+        const hasTooltipTarget = Boolean(describedBy && document.getElementById(describedBy))
+        if (!hasExpandedDigits && !hasTooltipTarget) {
+          compactWarnCount++
+          if (compactWarnCount <= 5) {
+            add('warn', 'compact-number-no-disclosure', labelOf(el), `compact number "${txt}" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip`)
+          }
+        }
+      }
+
+      if (relTimeRe.test(txt) && !el.closest('time[datetime]')) {
+        relTimeWarnCount++
+        if (relTimeWarnCount <= 5) {
+          add('warn', 'relative-time-no-datetime', labelOf(el), `relative timestamp "${txt}" is not wrapped in <time datetime="ISO-8601"> with exact date disclosure`)
+        }
+      }
+    }
+
+    // 11e. Alerts & Notifications: live region roles, accessible dismiss button, icon/text classification
+    const alertSel = '[role="alert"], [role="status"], [aria-live="assertive"], [aria-live="polite"], [data-alert], [data-toast], [data-notification], .alert, .toast, .snackbar, .banner-notice'
+    const alertCandidates = [...document.querySelectorAll(alertSel)].filter((el) => {
+      if (inStage(el) || isVisuallyHidden(el)) return false
+      if (el.closest('table, [data-semantic-status]')) return false
+      const r = el.getBoundingClientRect()
+      if (r.height < 24 || r.height > 260 || r.width < 80) return false
+      return el.textContent.trim().length >= 4
+    })
+    const alertRoots = alertCandidates.filter((el) => !alertCandidates.some((other) => other !== el && other.contains(el)))
+    const semanticTextRe = /\b(error|failed|failure|warning|warn|caution|degraded|critical|success|succeeded|saved|queued|updated|info|notice|note|rolled back|alert|lỗi|cảnh báo|thành công|thông tin)\b/i
+
+    for (const box of alertRoots) {
+      const hasLiveRole =
+        box.matches('[role="alert"], [role="status"], [aria-live="assertive"], [aria-live="polite"]') ||
+        Boolean(box.closest('[role="alert"], [role="status"], [aria-live="assertive"], [aria-live="polite"]')) ||
+        Boolean(box.querySelector('[role="alert"], [role="status"], [aria-live="assertive"], [aria-live="polite"]'))
+      if (!hasLiveRole) {
+        add('fail', 'alert-missing-live-role', labelOf(box), `visible alert/notification "${box.textContent.trim().slice(0, 42)}" lacks role="alert", role="status", or aria-live`)
+      }
+
+      // Check dismiss/close buttons inside alert/toast
+      for (const btn of box.querySelectorAll('button')) {
+        if (isVisuallyHidden(btn)) continue
+        const labelAttr = (btn.getAttribute('aria-label') || btn.getAttribute('title') || '').trim()
+        const labelledBy = btn.getAttribute('aria-labelledby')
+        const visibleText = btn.textContent.trim()
+        const isBareSymbol = visibleText === '' || /^[\u00d7\u2715\u2716xX\-]$/.test(visibleText)
+        if (isBareSymbol && !labelAttr && !labelledBy) {
+          add('fail', 'alert-dismiss-unlabeled', labelOf(btn), 'notification dismiss button uses an unlabeled icon or "×" symbol; add aria-label (e.g., "Dismiss notification")')
+        }
+      }
+
+      // Warn if alert/status banner relies on color alone without icon or semantic classification cue
+      if (hasLiveRole) {
+        const hasIcon = Boolean(box.querySelector('svg, img, [data-icon], .icon'))
+        const hasSemanticText = semanticTextRe.test(box.textContent)
+        if (!hasIcon && !hasSemanticText) {
+          add('warn', 'alert-color-only', labelOf(box), `notification "${box.textContent.trim().slice(0, 42)}" lacks an icon and explicit severity label; do not convey alert type by color alone`)
         }
       }
     }

@@ -15,7 +15,7 @@
       "height": 900
     },
     "scrollWidth": 1440,
-    "scrollHeight": 2720,
+    "scrollHeight": 2721,
     "fontFamilies": [
       "plus jakarta sans"
     ],
@@ -37,13 +37,136 @@
     "checkedTextNodes": 61,
     "checkedContrastNodes": 53
   },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "li.ks-pr-item",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "p",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-title",
+        "element": "h3",
+        "sample": "Diff spans directly against main. across multi-region distributed produc"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p",
+        "sample": "Inspect database queries, memory allocations, and render spans against y"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "tab-label",
+        "element": "button.ks-segmented__btn",
+        "sample": "Flamegraph & Extended Diagnostics"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "div.ks-stat-figure",
+        "sample": "12,480 ms"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "a.ks-btn-primary",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.ks-hero__lead",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "li.ks-pr-item",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "p",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-title",
+        "element": "h3",
+        "sample": "Diff spans directly against main. across multi-region distributed produc"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p",
+        "sample": "Inspect database queries, memory allocations, and render spans against y"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "tab-label",
+        "element": "button.ks-segmented__btn",
+        "sample": "Flamegraph & Extended Diagnostics"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "div.ks-stat-figure",
+        "sample": "12,480 ms"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "a.ks-btn-primary",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.ks-hero__lead",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ]
+  },
   "artifacts": {
     "desktopOpening": "desktop-opening.png",
     "desktopMid": "desktop-mid.png",
     "desktopFooter": "desktop-footer.png",
     "mobileOpening": "mobile-opening.png",
     "mobileFull": "mobile-full.png",
-    "reducedMotion": "reduced-motion.png"
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
   },
   "findings": []
 }

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interaction, Data Table, Pagination, Formatting & Alert Calibration Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      background: #ffffff;
+      color: #14171a;
+    }
+    main { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    h1 { margin: 0; font-size: 28px; }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    .btn-no-focus {
+      padding: 10px 16px;
+      background: #14171a;
+      color: #ffffff;
+      border: 1px solid #14171a;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-no-focus:focus,
+    .btn-no-focus:focus-visible {
+      outline: none;
+    }
+    .btn-low-contrast-focus {
+      padding: 10px 16px;
+      background: #ffffff;
+      color: #14171a;
+      border: 1px solid #444444;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-low-contrast-focus:focus,
+    .btn-low-contrast-focus:focus-visible {
+      outline: 2px solid #ececec;
+      outline-offset: 2px;
+    }
+    .fake-btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid #444;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #d4d8dd;
+      text-align: left;
+    }
+    .pagination {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .page-btn {
+      padding: 6px 10px;
+      border: 1px solid #888;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .alert {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #dc2626;
+      color: #7f1d1d;
+    }
+    .color-only-status {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #2563eb;
+      color: #1e3a8a;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Operational Data & Accessibility Fault Fixture</h1>
+
+    <section>
+      <h2>Focus & Keyboard Faults</h2>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <button type="button" class="btn-no-focus">Zero Focus Ring</button>
+        <button type="button" class="btn-low-contrast-focus">Faint Focus Ring</button>
+        <div role="button" class="fake-btn">Mouse-Only ARIA Button</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Table & Formatting Faults</h2>
+      <p>
+        Throughput: <span data-stat>48.2k req/s</span> · Last synced <span>5 minutes ago</span>
+      </p>
+
+      <!-- Table 1: No <th> at all -->
+      <table>
+        <tbody>
+          <tr><td>Service</td><td>Requests</td><td>Latency</td></tr>
+          <tr><td>edge-router</td><td>1420</td><td>18 ms</td></tr>
+          <tr><td>auth-gateway</td><td>980</td><td>42 ms</td></tr>
+        </tbody>
+      </table>
+
+      <!-- Table 2: <th> missing scope="col", non-interactive aria-sort, no default active sort, non-tabular numbers -->
+      <table>
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th aria-sort="none">Latency</th>
+            <th>Volume</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>billing-worker</td>
+            <td>24 ms</td>
+            <td>1,240</td>
+          </tr>
+          <tr>
+            <td>media-proxy</td>
+            <td>31 ms</td>
+            <td>3,890</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination missing <nav> landmark, missing aria-current, non-keyboard <span> controls, no context, no default sort -->
+      <div class="pagination">
+        <span class="page-btn">Prev</span>
+        <span class="page-btn">1</span>
+        <span class="page-btn">2</span>
+        <span class="page-btn">3</span>
+        <span class="page-btn">Next</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Alert & Notification Faults</h2>
+      <!-- Missing role="alert" / aria-live AND dismiss button with bare symbol and no aria-label -->
+      <div class="alert">
+        <span>Error: Failed to synchronize cluster state.</span>
+        <button type="button">×</button>
+      </div>
+
+      <!-- Color-only status banner: has role="status" but no icon and no semantic label -->
+      <div role="status" class="color-only-status">
+        Monthly capacity reached 80% of allocated seats.
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+

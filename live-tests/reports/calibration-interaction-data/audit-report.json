@@ -1,0 +1,329 @@
+{
+  "url": "http://127.0.0.1:60962/",
+  "mode": "workspace",
+  "dark": false,
+  "status": "failed",
+  "counts": {
+    "fail": 16,
+    "warn": 16
+  },
+  "metrics": {
+    "mode": "workspace",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "fontFamilies": [
+      "arial"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 18,
+        "sample": "h2 (\"Focus & Keyboard Faults\")"
+      },
+      {
+        "px": 15,
+        "sample": "div.fake-btn (\"Mouse-Only ARIA Button\")"
+      },
+      {
+        "px": 13.33,
+        "sample": "button.btn-no-focus (\"Zero Focus Ring\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 36,
+    "checkedContrastNodes": 36
+  },
+  "stress": {
+    "enabled": false,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [],
+    "mobileMutations": []
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png"
+  },
+  "findings": [
+    {
+      "severity": "fail",
+      "rule": "clickable-not-keyboard-accessible",
+      "phase": "desktop",
+      "element": "div.fake-btn",
+      "message": "interactive role=\"button\" element is unreachable by keyboard (tabIndex=-1); use a native <button>/<a href> or tabindex=\"0\" with Enter/Space handling",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "table-missing-th",
+      "phase": "desktop",
+      "element": "table",
+      "message": "data table with 3 rows has no <th> column headers; use <thead> and <th scope=\"col\">",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "table-numeric-not-tabular",
+      "phase": "desktop",
+      "element": "td",
+      "message": "numeric table cell \"1420\" lacks font-variant-numeric: tabular-nums",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "table-numeric-not-tabular",
+      "phase": "desktop",
+      "element": "td",
+      "message": "numeric table cell \"18 ms\" lacks font-variant-numeric: tabular-nums",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "table-numeric-not-tabular",
+      "phase": "desktop",
+      "element": "td",
+      "message": "numeric table cell \"980\" lacks font-variant-numeric: tabular-nums",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "table-th-missing-scope",
+      "phase": "desktop",
+      "element": "th",
+      "message": "column header <th> \"Service\" lacks scope=\"col\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "table-th-missing-scope",
+      "phase": "desktop",
+      "element": "th",
+      "message": "column header <th> \"Latency\" lacks scope=\"col\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "table-th-missing-scope",
+      "phase": "desktop",
+      "element": "th",
+      "message": "column header <th> \"Volume\" lacks scope=\"col\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "table-sort-not-interactive",
+      "phase": "desktop",
+      "element": "th",
+      "message": "sortable <th aria-sort=\"none\"> \"Latency\" must contain a keyboard-focusable <button>",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "table-missing-default-sort",
+      "phase": "desktop",
+      "element": "table",
+      "message": "operational/sortable table does not expose an active default sort column via aria-sort=\"ascending|descending\"",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "table-numeric-not-tabular",
+      "phase": "desktop",
+      "element": "td",
+      "message": "numeric table cell \"24 ms\" lacks font-variant-numeric: tabular-nums",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "table-numeric-not-tabular",
+      "phase": "desktop",
+      "element": "td",
+      "message": "numeric table cell \"1,240\" lacks font-variant-numeric: tabular-nums",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "table-numeric-not-tabular",
+      "phase": "desktop",
+      "element": "td",
+      "message": "numeric table cell \"31 ms\" lacks font-variant-numeric: tabular-nums",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pagination-missing-landmark",
+      "phase": "desktop",
+      "element": "div.pagination",
+      "message": "pagination container must use <nav aria-label=\"...\"> (or role=\"navigation\" with an accessible label)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pagination-non-keyboard-control",
+      "phase": "desktop",
+      "element": "span.page-btn",
+      "message": "pagination control \"Prev\" is not keyboard-focusable; render as <button> or <a href>",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pagination-non-keyboard-control",
+      "phase": "desktop",
+      "element": "span.page-btn",
+      "message": "pagination control \"1\" is not keyboard-focusable; render as <button> or <a href>",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pagination-non-keyboard-control",
+      "phase": "desktop",
+      "element": "span.page-btn",
+      "message": "pagination control \"2\" is not keyboard-focusable; render as <button> or <a href>",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pagination-missing-current",
+      "phase": "desktop",
+      "element": "div.pagination",
+      "message": "numbered pagination has no active page marked with aria-current=\"page\"",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "pagination-missing-context",
+      "phase": "desktop",
+      "element": "div.pagination",
+      "message": "offset/numbered pagination lacks range context text (e.g., \"Showing 1–20 of 150 results\")",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "pagination-missing-default-sort",
+      "phase": "desktop",
+      "element": "div.pagination",
+      "message": "paginated list/table does not expose a deterministic default sort indicator (aria-sort or active sort control)",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "compact-number-no-disclosure",
+      "phase": "desktop",
+      "element": "span",
+      "message": "compact number \"48.2k req/s\" lacks full-value disclosure via title, expanded aria-label, or accessible tooltip",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "relative-time-no-datetime",
+      "phase": "desktop",
+      "element": "span",
+      "message": "relative timestamp \"5 minutes ago\" is not wrapped in <time datetime=\"ISO-8601\"> with exact date disclosure",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "alert-missing-live-role",
+      "phase": "desktop",
+      "element": "div.alert",
+      "message": "visible alert/notification \"Error: Failed to synchronize cluster state\" lacks role=\"alert\", role=\"status\", or aria-live",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "alert-dismiss-unlabeled",
+      "phase": "desktop",
+      "element": "button",
+      "message": "notification dismiss button uses an unlabeled icon or \"×\" symbol; add aria-label (e.g., \"Dismiss notification\")",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "alert-color-only",
+      "phase": "desktop",
+      "element": "div.color-only-status",
+      "message": "notification \"Monthly capacity reached 80% of allocated \" lacks an icon and explicit severity label; do not convey alert type by color alone",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.fake-btn",
+      "message": "flex item in div lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span",
+      "message": "flex item in div.alert lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.alert"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "focus-indicator-missing",
+      "phase": "desktop",
+      "element": "button.btn-no-focus",
+      "message": "keyboard-focused control \"Zero Focus Ring\" has no visible focus indicator (outline: none 3px); preserve :focus-visible outline or ring"
+    },
+    {
+      "severity": "fail",
+      "rule": "focus-indicator-low-contrast",
+      "phase": "desktop",
+      "element": "button.btn-low-contrast-focus",
+      "message": "focus ring on \"Faint Focus Ring\" has contrast 1.18:1 (minimum 3.0:1 required against adjacent background)",
+      "evidence": {
+        "outlineColor": "rgb(236, 236, 236)",
+        "contrast": 1.18
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "div.fake-btn",
+      "message": "flex item in div lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "mobile",
+      "element": "span / span",
+      "message": "sibling elements visually collide by 74.22x17px inside p",
+      "evidence": {
+        "overlapW": 74.22,
+        "overlapH": 17,
+        "parent": "p"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span",
+      "message": "flex item in div.alert lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.alert"
+      }
+    }
+  ]
+}

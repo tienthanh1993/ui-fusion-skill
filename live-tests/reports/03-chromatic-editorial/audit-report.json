@@ -38,13 +38,112 @@
     "checkedTextNodes": 52,
     "checkedContrastNodes": 47
   },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p",
+        "sample": "A knurled single-axis bezel cycles pressure history, gust maxima, and st"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "tab-label",
+        "element": "button",
+        "sample": "Baltic Slate & Extended Diagnostics"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.fl-dial-pressure",
+        "sample": "10,248 hPa"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.fl-total",
+        "sample": "$1,248,930"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "a.fl-btn-primary",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.fl-hero__lead",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "long-copy",
+        "slot": "card-description",
+        "element": "p",
+        "sample": "A knurled single-axis bezel cycles pressure history, gust maxima, and st"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "tab-label",
+        "element": "button",
+        "sample": "Baltic Slate & Extended Diagnostics"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.fl-dial-pressure",
+        "sample": "10,248 hPa"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.fl-total",
+        "sample": "$1,248,930"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "a.fl-btn-primary",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "localized-prose",
+        "element": "p.fl-hero__lead",
+        "sample": "Hệ thống tự động đối chiếu dữ liệu đường truyền, phát hiện nghẽn cổ chai"
+      }
+    ]
+  },
   "artifacts": {
     "desktopOpening": "desktop-opening.png",
     "desktopMid": "desktop-mid.png",
     "desktopFooter": "desktop-footer.png",
     "mobileOpening": "mobile-opening.png",
     "mobileFull": "mobile-full.png",
-    "reducedMotion": "reduced-motion.png"
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
   },
   "findings": []
 }

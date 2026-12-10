@@ -1,0 +1,733 @@
+{
+  "url": "http://127.0.0.1:56209/",
+  "mode": "hero",
+  "dark": false,
+  "status": "failed",
+  "counts": {
+    "fail": 48,
+    "warn": 9
+  },
+  "metrics": {
+    "mode": "hero",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1840,
+    "scrollHeight": 900,
+    "fontFamilies": [
+      "system-ui",
+      "arial"
+    ],
+    "bodyFontSizes": [],
+    "stageCount": 0,
+    "checkedTextNodes": 11,
+    "checkedContrastNodes": 11
+  },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.crush-btn",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "vi-i18n",
+        "slot": "action-button",
+        "element": "button.crush-btn",
+        "sample": "Xác nhận triển khai hệ thống mới"
+      }
+    ]
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
+  },
+  "findings": [
+    {
+      "severity": "fail",
+      "rule": "horizontal-overflow",
+      "phase": "desktop",
+      "element": "html",
+      "message": "page overflows viewport horizontally by 400px at 1440px",
+      "evidence": {
+        "scrollWidth": 1840,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "hero-top-gap",
+      "phase": "desktop",
+      "element": "main",
+      "message": "hero surface starts at y=24px instead of bleeding to y=0 behind a borderless header",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "desktop",
+      "element": "h1",
+      "message": "critical element (h1) truncates \"This primary headline is truncated hard in\" (280x48 vs scroll 1008x48)",
+      "evidence": {
+        "clientWidth": 280,
+        "scrollWidth": 1008,
+        "clientHeight": 48,
+        "scrollHeight": 48
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "silent-text-clip",
+      "phase": "desktop",
+      "element": "div.silent-box",
+      "message": "text \"Line one of a fixed height container that \" is silently clipped (y: 67px > 36px) without ellipsis, line-clamp, or scroll",
+      "evidence": {
+        "clipX": false,
+        "clipY": true,
+        "clientWidth": 306,
+        "scrollWidth": 306,
+        "clientHeight": 36,
+        "scrollHeight": 67
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span.crush-text",
+      "message": "flex item in div.crush-row lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "sibling-crushed",
+      "phase": "desktop",
+      "element": "button.crush-btn",
+      "message": "button \"Confirm deployment now\" crushed to 16px (needs 171px) inside flex row div.crush-row; add flex: none or allow wrapping",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 171
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "desktop",
+      "element": "span.crush-text",
+      "message": "overflows parent div.crush-row horizontally by 46.3px (\"ExtremelyWideUnwrappedTextPushingSib\")",
+      "evidence": {
+        "overflowPx": 46.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "desktop",
+      "element": "button.crush-btn",
+      "message": "overflows parent div.crush-row horizontally by 72.3px (\"Confirm deployment now\")",
+      "evidence": {
+        "overflowPx": 72.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "desktop",
+      "element": "button.crush-btn",
+      "message": "critical element (button) truncates \"Confirm deployment now\" (16x28 vs scroll 171x28)",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 171,
+        "clientHeight": 28,
+        "scrollHeight": 28
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "diacritic-clip",
+      "phase": "desktop",
+      "element": "div.vi-clip",
+      "message": "stacked diacritics in \"Kiểm thử độ trễ đường dẫn hệ thống ở n\" risk top/bottom clipping inside overflow:hidden box (line-height ratio 1, box 17px for 16px font)",
+      "evidence": {
+        "fontSize": 16,
+        "lineHeight": 16,
+        "boxHeight": 17
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "desktop",
+      "element": "span.overlap-left / span.overlap-right",
+      "message": "sibling elements visually collide by 95.98x21px inside div.overlap-grid",
+      "evidence": {
+        "overlapW": 95.98,
+        "overlapH": 21,
+        "parent": "div.overlap-grid"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "div.warn-text",
+      "message": "flex item in div.warn-row lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.warn-row"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "ellipsis-no-disclosure",
+      "phase": "desktop",
+      "element": "div.ellipsis-only",
+      "message": "truncated text \"Truncated string without any title o\" uses ellipsis/line-clamp without title attribute or full-text disclosure",
+      "evidence": {
+        "text": "Truncated string without any title or disclosure mechanism"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "desktop",
+      "element": "div.offscreen-token",
+      "message": "content \"Wide fixed content extending past 1440\" extends outside 1440px viewport edge (right=1840px, left=240px)",
+      "evidence": {
+        "right": 1840,
+        "left": 240,
+        "viewportWidth": 1440
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "desktop",
+      "element": "div.offscreen-token",
+      "message": "overflows parent main horizontally by 640px (\"Wide fixed content extending past 14\")",
+      "evidence": {
+        "overflowPx": 640,
+        "parent": "main"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "horizontal-overflow",
+      "phase": "mobile",
+      "element": "html",
+      "message": "page overflows viewport horizontally by 1234px at 390px",
+      "evidence": {
+        "scrollWidth": 1624,
+        "innerWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "mobile",
+      "element": "h1",
+      "message": "critical element (h1) truncates \"This primary headline is truncated hard in\" (280x48 vs scroll 1008x48)",
+      "evidence": {
+        "clientWidth": 280,
+        "scrollWidth": 1008,
+        "clientHeight": 48,
+        "scrollHeight": 48
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "silent-text-clip",
+      "phase": "mobile",
+      "element": "div.silent-box",
+      "message": "text \"Line one of a fixed height container that \" is silently clipped (y: 67px > 36px) without ellipsis, line-clamp, or scroll",
+      "evidence": {
+        "clipX": false,
+        "clipY": true,
+        "clientWidth": 306,
+        "scrollWidth": 306,
+        "clientHeight": 36,
+        "scrollHeight": 67
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "div",
+      "message": "content \"superlong_unbroken_token_without_any_s\" extends outside 390px viewport edge (right=651.67px, left=41px)",
+      "evidence": {
+        "right": 651.67,
+        "left": 41,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span.crush-text",
+      "message": "flex item in div.crush-row lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "sibling-crushed",
+      "phase": "mobile",
+      "element": "button.crush-btn",
+      "message": "button \"Confirm deployment now\" crushed to 16px (needs 171px) inside flex row div.crush-row; add flex: none or allow wrapping",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 171
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "mobile",
+      "element": "span.crush-text",
+      "message": "overflows parent div.crush-row horizontally by 46.3px (\"ExtremelyWideUnwrappedTextPushingSib\")",
+      "evidence": {
+        "overflowPx": 46.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "mobile",
+      "element": "button.crush-btn",
+      "message": "overflows parent div.crush-row horizontally by 72.3px (\"Confirm deployment now\")",
+      "evidence": {
+        "overflowPx": 72.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "mobile",
+      "element": "button.crush-btn",
+      "message": "critical element (button) truncates \"Confirm deployment now\" (16x28 vs scroll 171x28)",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 171,
+        "clientHeight": 28,
+        "scrollHeight": 28
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "silent-text-clip",
+      "phase": "mobile",
+      "element": "div.vi-clip",
+      "message": "text \"Kiểm thử độ trễ đường dẫn hệ thống ở ngưỡn\" is silently clipped (x: 391px > 342px) without ellipsis, line-clamp, or scroll",
+      "evidence": {
+        "clipX": true,
+        "clipY": false,
+        "clientWidth": 342,
+        "scrollWidth": 391,
+        "clientHeight": 17,
+        "scrollHeight": 18
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "diacritic-clip",
+      "phase": "mobile",
+      "element": "div.vi-clip",
+      "message": "stacked diacritics in \"Kiểm thử độ trễ đường dẫn hệ thống ở n\" risk top/bottom clipping inside overflow:hidden box (line-height ratio 1, box 17px for 16px font)",
+      "evidence": {
+        "fontSize": 16,
+        "lineHeight": 16,
+        "boxHeight": 17
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "mobile",
+      "element": "span.overlap-left / span.overlap-right",
+      "message": "sibling elements visually collide by 95.98x21px inside div.overlap-grid",
+      "evidence": {
+        "overlapW": 95.98,
+        "overlapH": 21,
+        "parent": "div.overlap-grid"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "div.warn-text",
+      "message": "flex item in div.warn-row lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "div.warn-row"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "ellipsis-no-disclosure",
+      "phase": "mobile",
+      "element": "div.ellipsis-only",
+      "message": "truncated text \"Truncated string without any title o\" uses ellipsis/line-clamp without title attribute or full-text disclosure",
+      "evidence": {
+        "text": "Truncated string without any title or disclosure mechanism"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "mobile",
+      "element": "div.offscreen-token",
+      "message": "content \"Wide fixed content extending past 1440\" extends outside 390px viewport edge (right=1624px, left=24px)",
+      "evidence": {
+        "right": 1624,
+        "left": 24,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "mobile",
+      "element": "div.offscreen-token",
+      "message": "overflows parent main horizontally by 1258px (\"Wide fixed content extending past 14\")",
+      "evidence": {
+        "overflowPx": 1258,
+        "parent": "main"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "horizontal-overflow",
+      "phase": "stress-desktop",
+      "element": "html",
+      "message": "page overflows viewport horizontally by 400px at 1440px under content stress",
+      "evidence": {
+        "scrollWidth": 1840,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "stress-desktop",
+      "element": "h1",
+      "message": "critical element (h1) truncates \"This primary headline is truncated hard in\" (280x48 vs scroll 1008x48)",
+      "evidence": {
+        "clientWidth": 280,
+        "scrollWidth": 1008,
+        "clientHeight": 48,
+        "scrollHeight": 48
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "silent-text-clip",
+      "phase": "stress-desktop",
+      "element": "div.silent-box",
+      "message": "text \"Line one of a fixed height container that \" is silently clipped (y: 67px > 36px) without ellipsis, line-clamp, or scroll",
+      "evidence": {
+        "clipX": false,
+        "clipY": true,
+        "clientWidth": 306,
+        "scrollWidth": 306,
+        "clientHeight": 36,
+        "scrollHeight": 67
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "sibling-crushed",
+      "phase": "stress-desktop",
+      "element": "button.crush-btn",
+      "message": "button \"Xác nhận triển khai hệ thống\" crushed to 16px (needs 222px) inside flex row div.crush-row; add flex: none or allow wrapping",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 222
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-desktop",
+      "element": "span.crush-text",
+      "message": "overflows parent div.crush-row horizontally by 46.3px (\"ExtremelyWideUnwrappedTextPushingSib\")",
+      "evidence": {
+        "overflowPx": 46.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-desktop",
+      "element": "button.crush-btn",
+      "message": "overflows parent div.crush-row horizontally by 72.3px (\"Xác nhận triển khai hệ thống mới\")",
+      "evidence": {
+        "overflowPx": 72.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "stress-desktop",
+      "element": "button.crush-btn",
+      "message": "critical element (button) truncates \"Xác nhận triển khai hệ thống mới\" (16x28 vs scroll 222x28)",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 222,
+        "clientHeight": 28,
+        "scrollHeight": 28
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "diacritic-clip",
+      "phase": "stress-desktop",
+      "element": "div.vi-clip",
+      "message": "stacked diacritics in \"Kiểm thử độ trễ đường dẫn hệ thống ở n\" risk top/bottom clipping inside overflow:hidden box (line-height ratio 1, box 17px for 16px font)",
+      "evidence": {
+        "fontSize": 16,
+        "lineHeight": 16,
+        "boxHeight": 17
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "stress-desktop",
+      "element": "span.overlap-left / span.overlap-right",
+      "message": "sibling elements visually collide by 95.98x21px inside div.overlap-grid",
+      "evidence": {
+        "overlapW": 95.98,
+        "overlapH": 21,
+        "parent": "div.overlap-grid"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "ellipsis-no-disclosure",
+      "phase": "stress-desktop",
+      "element": "div.ellipsis-only",
+      "message": "truncated text \"Truncated string without any title o\" uses ellipsis/line-clamp without title attribute or full-text disclosure",
+      "evidence": {
+        "text": "Truncated string without any title or disclosure mechanism"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "stress-desktop",
+      "element": "div.offscreen-token",
+      "message": "content \"Wide fixed content extending past 1440\" extends outside 1440px viewport edge (right=1840px, left=240px)",
+      "evidence": {
+        "right": 1840,
+        "left": 240,
+        "viewportWidth": 1440
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-desktop",
+      "element": "div.offscreen-token",
+      "message": "overflows parent main horizontally by 640px (\"Wide fixed content extending past 14\")",
+      "evidence": {
+        "overflowPx": 640,
+        "parent": "main"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "horizontal-overflow",
+      "phase": "stress-mobile",
+      "element": "html",
+      "message": "page overflows viewport horizontally by 1234px at 390px under content stress",
+      "evidence": {
+        "scrollWidth": 1624,
+        "innerWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "stress-mobile",
+      "element": "h1",
+      "message": "critical element (h1) truncates \"This primary headline is truncated hard in\" (280x48 vs scroll 1008x48)",
+      "evidence": {
+        "clientWidth": 280,
+        "scrollWidth": 1008,
+        "clientHeight": 48,
+        "scrollHeight": 48
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "silent-text-clip",
+      "phase": "stress-mobile",
+      "element": "div.silent-box",
+      "message": "text \"Line one of a fixed height container that \" is silently clipped (y: 67px > 36px) without ellipsis, line-clamp, or scroll",
+      "evidence": {
+        "clipX": false,
+        "clipY": true,
+        "clientWidth": 306,
+        "scrollWidth": 306,
+        "clientHeight": 36,
+        "scrollHeight": 67
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "stress-mobile",
+      "element": "div",
+      "message": "content \"superlong_unbroken_token_without_any_s\" extends outside 390px viewport edge (right=651.67px, left=41px)",
+      "evidence": {
+        "right": 651.67,
+        "left": 41,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "sibling-crushed",
+      "phase": "stress-mobile",
+      "element": "button.crush-btn",
+      "message": "button \"Xác nhận triển khai hệ thống\" crushed to 16px (needs 222px) inside flex row div.crush-row; add flex: none or allow wrapping",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 222
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-mobile",
+      "element": "span.crush-text",
+      "message": "overflows parent div.crush-row horizontally by 46.3px (\"ExtremelyWideUnwrappedTextPushingSib\")",
+      "evidence": {
+        "overflowPx": 46.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-mobile",
+      "element": "button.crush-btn",
+      "message": "overflows parent div.crush-row horizontally by 72.3px (\"Xác nhận triển khai hệ thống mới\")",
+      "evidence": {
+        "overflowPx": 72.3,
+        "parent": "div.crush-row"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "critical-text-truncated",
+      "phase": "stress-mobile",
+      "element": "button.crush-btn",
+      "message": "critical element (button) truncates \"Xác nhận triển khai hệ thống mới\" (16x28 vs scroll 222x28)",
+      "evidence": {
+        "clientWidth": 16,
+        "scrollWidth": 222,
+        "clientHeight": 28,
+        "scrollHeight": 28
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "silent-text-clip",
+      "phase": "stress-mobile",
+      "element": "div.vi-clip",
+      "message": "text \"Kiểm thử độ trễ đường dẫn hệ thống ở ngưỡn\" is silently clipped (x: 391px > 342px) without ellipsis, line-clamp, or scroll",
+      "evidence": {
+        "clipX": true,
+        "clipY": false,
+        "clientWidth": 342,
+        "scrollWidth": 391,
+        "clientHeight": 17,
+        "scrollHeight": 18
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "diacritic-clip",
+      "phase": "stress-mobile",
+      "element": "div.vi-clip",
+      "message": "stacked diacritics in \"Kiểm thử độ trễ đường dẫn hệ thống ở n\" risk top/bottom clipping inside overflow:hidden box (line-height ratio 1, box 17px for 16px font)",
+      "evidence": {
+        "fontSize": 16,
+        "lineHeight": 16,
+        "boxHeight": 17
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "text-overlap",
+      "phase": "stress-mobile",
+      "element": "span.overlap-left / span.overlap-right",
+      "message": "sibling elements visually collide by 95.98x21px inside div.overlap-grid",
+      "evidence": {
+        "overlapW": 95.98,
+        "overlapH": 21,
+        "parent": "div.overlap-grid"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "ellipsis-no-disclosure",
+      "phase": "stress-mobile",
+      "element": "div.ellipsis-only",
+      "message": "truncated text \"Truncated string without any title o\" uses ellipsis/line-clamp without title attribute or full-text disclosure",
+      "evidence": {
+        "text": "Truncated string without any title or disclosure mechanism"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "viewport-edge-bleed",
+      "phase": "stress-mobile",
+      "element": "div.offscreen-token",
+      "message": "content \"Wide fixed content extending past 1440\" extends outside 390px viewport edge (right=1624px, left=24px)",
+      "evidence": {
+        "right": 1624,
+        "left": 24,
+        "viewportWidth": 390
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "container-overflow",
+      "phase": "stress-mobile",
+      "element": "div.offscreen-token",
+      "message": "overflows parent main horizontally by 1258px (\"Wide fixed content extending past 14\")",
+      "evidence": {
+        "overflowPx": 1258,
+        "parent": "main"
+      }
+    }
+  ]
+}

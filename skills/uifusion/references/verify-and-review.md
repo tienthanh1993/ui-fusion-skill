@@ -21,8 +21,9 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --o
 #   --width 1440      Desktop viewport width (default 1440)
 #   --height 900      Desktop viewport height (default 900)
 #   --mobile 390      Mobile viewport width (default 390, height 844)
+#   --no-stress       Skip active long/oversized content stress-test (enabled by default in hero/workspace modes)
+#   --stress-profile  Comma list: unbroken,long-copy,numbers,vi-i18n (default: all four)
 #   --strict          Treat warnings as gate failures too
-#   --skip-film       Skip automatic film.mjs delegation on detected .ss-stage elements
 ```
 
 ### What `audit.mjs --gate` Enforces Deterministically
@@ -60,6 +61,35 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --o
 | **Box Fit & Stage** | `layout:*` | FAIL | Stageshow `auditLayout` findings: `control-block-fit`, `control-edge-inset`, `container-block-inset`, `nested-composition-crop` |
 | | `stage-heading-leak` | FAIL | `<h1>`–`<h6>` used inside `.ss-stage` (use `<div>` to preserve host page outline) |
 | | `unit-wrapped` | FAIL | Stat number and its unit wrapping onto separate lines |
+| **Keyboard & Focus** | `focus-indicator-missing` | FAIL | Interactive control tested via live `Tab` removes outline without any visible replacement focus style |
+| | `focus-indicator-low-contrast` | FAIL | Live `:focus-visible` outline or ring contrast `< 3.0:1` against adjacent effective background |
+| | `clickable-not-keyboard-accessible` | FAIL | Non-native interactive role (`button`, `tab`, `checkbox`, `switch`, `option`, `link`) is not disabled yet unreachable (`tabIndex < 0`) |
+| | `focus-obscured-by-sticky` | WARN | Live `Tab`-focused element sits underneath a fixed/sticky `<header>` without `scroll-margin-top` clearance |
+| **Tables & Pagination** | `table-missing-th` | FAIL | Visible data `<table>` (`>= 2` rows, outside `.ss-stage`) lacks `<th>` header cells |
+| | `table-th-missing-scope` | FAIL | Visible `<thead> th` lacks explicit `scope="col"` |
+| | `table-sort-not-interactive` | FAIL | `<th aria-sort>` lacks an interactive `<button>` or keyboard-focusable sort trigger inside |
+| | `table-missing-default-sort` | WARN | Operational/sortable data table (`>= 6` rows or paginated) exposes no active `aria-sort="ascending|descending"` default column |
+| | `table-missing-scroll-wrapper` | WARN | Wide overflowing `<table>` lacks a scrollable wrapper with `role="region"` / `tabIndex="0"` |
+| | `table-numeric-not-tabular` | WARN | Numeric data cell (`<td>`) lacks `font-variant-numeric: tabular-nums` |
+| | `pagination-missing-landmark` | FAIL | Pagination container lacks `<nav aria-label="...">` / `role="navigation"` landmark |
+| | `pagination-missing-current` | FAIL | Numbered pagination controls exist with no `aria-current="page"` indicator |
+| | `pagination-non-keyboard-control` | FAIL | Pagination item is rendered as a non-focusable `<span>`/`<div>` instead of `<button>` or `<a href>` |
+| | `pagination-missing-context` | WARN | Offset/numbered pagination lacks a visible range context summary (e.g., `Showing 1–20 of 150`) |
+| | `pagination-missing-default-sort` | WARN | Paginated table/list lacks a visible default sort indicator (`aria-sort` or sort selector) |
+| **Data Formatting & Alerts** | `compact-number-no-disclosure` | WARN | Abbreviated compact number (`48.2k`, `$1.4M`) lacks `title`, expanded `aria-label`, or tooltip disclosure |
+| | `relative-time-no-datetime` | WARN | Relative time string (`5m ago`, `2 hours ago`) is not wrapped in `<time dateTime="...">` |
+| | `alert-missing-live-role` | FAIL | Visible alert/banner/toast lacks `role="alert"`, `role="status"`, or `aria-live` |
+| | `alert-dismiss-unlabeled` | FAIL | Alert/toast dismiss button (`×` or icon-only) lacks an accessible `aria-label` / visible name |
+| | `alert-color-only` | WARN | Visible `[role="alert"]`/`[role="status"]` conveys state by color alone without icon or clear text classification |
+| **Content Resilience (Passive & Active Stress)** | `viewport-edge-bleed` | FAIL | Visible text or control bleeds outside viewport edge (even if hidden by `body { overflow-x: clip }`) |
+| | `container-overflow` | FAIL | Child element overflows its non-scrollable parent container horizontally |
+| | `silent-text-clip` | FAIL | Text overflows an `overflow: hidden/clip` box without intentional `ellipsis`, `-webkit-line-clamp`, or mask |
+| | `critical-text-truncated` | FAIL | Primary `<h1>`, CTA button, or stat/price is clipped or truncated even with ellipsis |
+| | `text-overlap` | FAIL | Sibling text or interactive control bounding boxes visually collide (`> 3px` overlap on both axes) |
+| | `sibling-crushed` | FAIL | Flex-row icon, avatar, switch, or button is squeezed smaller than its authored/intrinsic width |
+| | `diacritic-clip` | FAIL | Vietnamese/multi-script stacked diacritics sit inside `overflow-y: hidden/clip` with too-tight line-height/height |
+| | `missing-min-width-zero` | WARN | Flex/grid text child sharing a row with siblings lacks defensive `min-width: 0` |
+| | `ellipsis-no-disclosure` | WARN | Truncated `ellipsis` / `line-clamp` text lacks `title`, full `aria-label`, or expand control |
 
 ### Captured Artifacts Produced by `audit.mjs`
 Every run writes clean 2× PNGs plus `audit-report.json` into `--out`:
@@ -69,6 +99,8 @@ Every run writes clean 2× PNGs plus `audit-report.json` into `--out`:
 - `mobile-opening.png` (`390×844` mobile opening viewport)
 - `mobile-full.png` (`390×844` full scrolled mobile page)
 - `reduced-motion.png` (`1440×900` under `prefers-reduced-motion: reduce`)
+- `desktop-stress.png` (`1440×900` full-page under active long/oversized content stress injection)
+- `mobile-stress.png` (`390×844` full-page under active long/oversized content stress injection)
 
 ## 2. Stage 2 — Stage Rehearsal Gate (`scripts/film.mjs`)
 
@@ -101,6 +133,7 @@ Inspect every captured PNG directly with your image-reading tool. Fix the **larg
 | Muted text fading into ground or muddy dark scrim | Darken/lighten ink to hit `>= 4.5:1` WCAG AA; compose clean figure-ground space |
 | Two competing CTA buttons or bordered badge noise | Keep 1 primary CTA; replace choice buttons with segmented controls; delete decorative pills |
 | Elements popping in/out or shifting neighbors abruptly | Keep mounted through exit; animate height/width tracks (`Collapse`, `Roll`, `Follow`) |
+| Missing focus ring, unaligned table numbers, raw `<div>` tables, or toast blocking CTAs | Add `:focus-visible` (`>= 3:1`) + `scroll-margin-top`; use semantic `<table>`/`<th scope="col">` with `aria-sort` & `tabular-nums`; wrap pagination in `<nav>` with context & `aria-current="page"`; classify alerts with icon + `role="alert"`/`role="status"` |
 
 ## 4. Stage 4 — Independent Fresh-Eye Review & `REHEARSAL.md`
 

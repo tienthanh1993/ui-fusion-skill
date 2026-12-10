@@ -1,5 +1,5 @@
 {
-  "url": "http://127.0.0.1:5173/",
+  "url": "http://127.0.0.1:5174/",
   "mode": "workspace",
   "dark": true,
   "status": "passed",
@@ -15,14 +15,14 @@
       "height": 900
     },
     "scrollWidth": 1440,
-    "scrollHeight": 1056,
+    "scrollHeight": 1188,
     "fontFamilies": [
       "inter"
     ],
     "bodyFontSizes": [
       {
         "px": 24,
-        "sample": "span.mr-kpi__val.mr-kpi__val--warn (\"41 ms\")"
+        "sample": "span.mr-kpi__val (\"31 ms\")"
       },
       {
         "px": 16,
@@ -30,7 +30,7 @@
       },
       {
         "px": 14,
-        "sample": "span (\"us-east (Virginia)\")"
+        "sample": "div.mr-alert__body (\"Warning: eu-central tail l\")"
       },
       {
         "px": 13,
@@ -38,8 +38,105 @@
       }
     ],
     "stageCount": 0,
-    "checkedTextNodes": 90,
-    "checkedContrastNodes": 90
+    "checkedTextNodes": 105,
+    "checkedContrastNodes": 105
+  },
+  "stress": {
+    "enabled": true,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "th",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "li.mr-region-row",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "tab-label",
+        "element": "button",
+        "sample": "us-east & Extended Diagnostics"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.mr-kpi__val",
+        "sample": "12,480 ms"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "button.mr-kpi__val.mr-kpi__trigger",
+        "sample": "99,482,190 req/s"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.mr-kpi__val",
+        "sample": "99.998%"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      }
+    ],
+    "mobileMutations": [
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "th",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "unbroken",
+        "slot": "identifier-or-row",
+        "element": "li.mr-region-row",
+        "sample": "edge_checkout_verification_pipeline_eu_central_v2026_production_shard_09"
+      },
+      {
+        "profile": "long-copy",
+        "slot": "tab-label",
+        "element": "button",
+        "sample": "us-east & Extended Diagnostics"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.mr-kpi__val",
+        "sample": "12,480 ms"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "button.mr-kpi__val.mr-kpi__trigger",
+        "sample": "99,482,190 req/s"
+      },
+      {
+        "profile": "numbers",
+        "slot": "stat-figure",
+        "element": "span.mr-kpi__val",
+        "sample": "99.998%"
+      },
+      {
+        "profile": "vi-i18n",
+        "slot": "section-heading",
+        "element": "h2",
+        "sample": "Kiểm thử đường dẫn hiệu năng ở ngưỡng chịu tải cực đại (Überprüfungsprot"
+      }
+    ]
   },
   "artifacts": {
     "desktopOpening": "desktop-opening.png",
@@ -47,7 +144,9 @@
     "desktopFooter": "desktop-footer.png",
     "mobileOpening": "mobile-opening.png",
     "mobileFull": "mobile-full.png",
-    "reducedMotion": "reduced-motion.png"
+    "reducedMotion": "reduced-motion.png",
+    "desktopStress": "desktop-stress.png",
+    "mobileStress": "mobile-stress.png"
   },
   "findings": []
 }

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Overflow & Oversized Content Calibration Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f6f8;
+      color: #111;
+      overflow-x: clip; /* Deliberately masks page scrollbar to test viewport-edge-bleed! */
+    }
+    main { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    h1 { font-size: 36px; margin: 0; white-space: nowrap; overflow: hidden; width: 280px; }
+    .card {
+      background: #fff;
+      border: 1px solid #d5d8de;
+      border-radius: 10px;
+      padding: 16px;
+      width: 340px;
+    }
+    /* 1. Silent vertical & horizontal clipping without ellipsis/line-clamp */
+    .silent-box {
+      height: 36px;
+      overflow: hidden;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    /* 2. Container overflow (unbroken string poking outside visible card edge) */
+    .bleed-card {
+      background: #fff;
+      border: 1px solid #d5d8de;
+      padding: 16px;
+      width: 240px;
+      font-size: 16px;
+    }
+    /* 3. Crushed flex sibling (icon without flex:none + button squeezed) */
+    .crush-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      width: 260px;
+      background: #fff;
+      padding: 12px;
+      border: 1px solid #d5d8de;
+    }
+    .crush-text {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .crush-btn {
+      white-space: nowrap;
+      overflow: hidden;
+      width: 72px;
+      padding: 6px 8px;
+      font-size: 14px;
+      border: 1px solid #111;
+      background: #111;
+      color: #fff;
+    }
+    /* 4. Vietnamese diacritic clip (tight line-height inside overflow:hidden) */
+    .vi-clip {
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 16px;
+      line-height: 1.0;
+      height: 17px;
+      background: #fff;
+    }
+    /* 5. Sibling text overlap (narrow fixed column forcing text to collide) */
+    .overlap-grid {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      width: 320px;
+      background: #fff;
+      padding: 12px;
+    }
+    .overlap-left {
+      white-space: nowrap;
+      font-size: 16px;
+    }
+    .overlap-right {
+      font-size: 16px;
+    }
+    /* 6. Ellipsis without disclosure (title/tooltip) + missing min-width: 0 */
+    .warn-row {
+      display: flex;
+      gap: 12px;
+      width: 320px;
+      background: #fff;
+      padding: 12px;
+    }
+    .warn-text {
+      flex: 1;
+      font-size: 14px;
+    }
+    .ellipsis-only {
+      width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 14px;
+    }
+    /* 7. Viewport edge bleed (hidden by body overflow-x: clip) */
+    .offscreen-token {
+      white-space: nowrap;
+      width: 1600px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>This primary headline is truncated hard inside a narrow box</h1>
+
+    <div class="card">
+      <div class="silent-box">
+        Line one of a fixed height container that silently cuts off line two and line three without any line-clamp or scroll.
+      </div>
+    </div>
+
+    <div class="bleed-card">
+      <div>superlong_unbroken_token_without_any_spaces_poking_straight_past_card_edge_2026</div>
+    </div>
+
+    <div class="crush-row">
+      <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#111" /></svg>
+      <span class="crush-text">ExtremelyWideUnwrappedTextPushingSiblings</span>
+      <button type="button" class="crush-btn">Confirm deployment now</button>
+    </div>
+
+    <div class="vi-clip">Kiểm thử độ trễ đường dẫn hệ thống ở ngưỡng chịu tải</div>
+
+    <div class="overlap-grid">
+      <span class="overlap-left">VeryLongLabelColliding</span>
+      <span class="overlap-right">Adjacent column text</span>
+    </div>
+
+    <div class="warn-row">
+      <div class="warn-text">Flex item with substantial content lacking min-width zero protection</div>
+      <div class="ellipsis-only">Truncated string without any title or disclosure mechanism</div>
+    </div>
+
+    <div class="offscreen-token">Wide fixed content extending past 1440px viewport edge even though body uses overflow-x clip to hide scrollbars</div>
+  </main>
+</body>
+</html>
+

@@ -120,7 +120,7 @@ export function App() {
               </div>
               <div className="ks-flame-crop" aria-label="Flamegraph span comparison">
                 <div className="ks-flame-row">
-                  <span className="ks-flame-name" data-code>resolveCart()</span>
+                  <span className="ks-flame-name" data-code title="resolveCart()">resolveCart()</span>
                   <div className="ks-flame-track">
                     <div className="ks-flame-bar ks-flame-bar--base" style={{ left: '0%', width: '48%' }}>
                       19 ms
@@ -128,7 +128,7 @@ export function App() {
                   </div>
                 </div>
                 <div className="ks-flame-row">
-                  <span className="ks-flame-name" data-code>loadTaxRate()</span>
+                  <span className="ks-flame-name" data-code title="loadTaxRate()">loadTaxRate()</span>
                   <div className="ks-flame-track">
                     <div className="ks-flame-bar ks-flame-bar--hot" style={{ left: '14%', width: '74%' }}>
                       +68 ms (14 queries)
@@ -136,7 +136,7 @@ export function App() {
                   </div>
                 </div>
                 <div className="ks-flame-row">
-                  <span className="ks-flame-name" data-code>batchTaxCache()</span>
+                  <span className="ks-flame-name" data-code title="batchTaxCache()">batchTaxCache()</span>
                   <div className="ks-flame-track">
                     <div className="ks-flame-bar ks-flame-bar--fixed" style={{ left: '14%', width: '18%' }}>
                       7 ms
