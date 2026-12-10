@@ -122,6 +122,122 @@ Copy `skills/uifusion/` into your agent's skill directory:
 - **Workspace-scoped (Antigravity / Codex / Agent Skills standard):** `.agents/skills/uifusion/`
 - **Global user-scoped:** `~/.agents/skills/uifusion/`
 
+## Usage Examples
+
+### 1. Prompting an AI Agent with UIFusion
+
+Once installed, invoke UIFusion naturally by naming the format and verification bar — UIFusion routes automatically to Mode A, B, or C:
+
+- **Mode A — Hero-Led Site or Storefront (with embedded stage):**
+  > Use `uifusion` to build the launch site for **Kestrel**, a local latency-replay CLI for backend teams. Cool architectural stone palette, crisp single-line header, monumental centered opening, an embedded animated product stage showing a PR trace diff, and a contrasting bento grid below the fold. Run `source-lint.mjs --gate --strict`, `audit.mjs --gate`, and `film.mjs --gate` before handing off.
+- **Mode B — Live Web App / Operations Dashboard:**
+  > Use `uifusion` (Mode B) to build a dark-mode deployment and payout operations console in React + TypeScript. Open directly into the live workspace (no marketing hero) with a sortable/paginated table synced to URL params, native `<dialog>` creation modal with blur/submit validation and `beforeunload` guard, `Intl` formatting from `navigator.languages`, and `Undo` toasts. Verify with `source-lint.mjs --gate --strict` and `audit.mjs --mode workspace --dark --gate`.
+- **Mode C — Standalone Animated Product Demo / Feature Card:**
+  > Use `uifusion` (Mode C) and its React `kit/` to build a `920×420` animated cursor walkthrough (plus `358px` compact mobile layout) showing a user selecting an invoice anomaly, opening a popover, and applying a fix. Sync colors via `uifusion-bridge.css` and gate with `film.mjs --gate` (wide, `390`, `--states`).
+- **Auditing & Fixing an Existing Frontend Repo:**
+  > Run UIFusion's `source-lint.mjs` and `audit.mjs --gate` against our running app at `http://127.0.0.1:5173/`, inspect the captured desktop/mobile/stress screenshots, fix every accessibility, contrast, mobile overflow, and source-hygiene failure, then re-run both gates until clean.
+
+### 2. Running the Verification CLIs on Any Local Frontend
+
+You can run UIFusion's verification scripts on **any** web project (React, Next.js, Vue, Svelte, plain HTML), regardless of which agent or skill authored it:
+
+```sh
+# Stage 0: Instant static source-hygiene lint (< 100ms, zero browser)
+node skills/uifusion/scripts/source-lint.mjs ./my-app --gate --strict
+
+# Stage 1 (Mode A): Full-page headless Chromium audit + 4-profile active stress-test
+node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --out shots/site --gate
+
+# Stage 1 (Mode B): Dense dark dashboard/workspace audit (permits 4th compact table type step)
+node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode workspace --dark --out shots/app --gate
+
+# Optional stress controls (run a subset of profiles or skip active stress during quick iteration)
+node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --stress-profile unbroken,vi-i18n --out shots/i18n --gate
+node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --no-stress --out shots/quick --gate
+
+# Stage 2 (Mode C / embedded .ss-stage): Motion rehearsal, mobile 390, states & rAF jump scan
+node skills/uifusion/scripts/film.mjs "http://127.0.0.1:5173/" --out shots/wide-loop.png --gate
+node skills/uifusion/scripts/film.mjs "http://127.0.0.1:5173/" --out shots/mobile-loop.png --width 390 --gate
+node skills/uifusion/scripts/film.mjs "http://127.0.0.1:5173/" --out shots/states.png --states --gate
+node skills/uifusion/scripts/jumps.mjs "http://127.0.0.1:5173/" --ms 15000 --report shots/jumps.json
+node skills/uifusion/scripts/class-clash.mjs ./my-app/src
+```
+
+### 3. Embedding a Token-Synced React Product Stage (`kit/`)
+
+Copy `skills/uifusion/kit/` into your React project (requires only `react`, `react-dom`, `lucide-react`), import `uifusion-bridge.css` once so `--uf-*` page tokens flow automatically into `--ss-*` stage tokens, and compose a choreographed `<Stage>`:
+
+```tsx
+import './kit/uifusion-bridge.css'
+import { Badge, Button, Count, Roll, Stage, Window, type Act } from './kit'
+
+type S = { fixed: boolean; p95: number }
+const initial: S = { fixed: false, p95: 94 }
+const poster: S = { fixed: true, p95: 26 }
+const REST = { wide: { x: 560, y: 120 }, compact: { x: 250, y: 108 } }
+
+async function script(a: Act<S>) {
+  await a.wait(1200)
+  a.mark('apply-fix')
+  await a.move({ at: 'apply-btn', x: 0.5, y: 0.5 })
+  await a.wait(220)
+  await a.click()
+  await a.set({ fixed: true, p95: 26 })
+  await a.move(REST[a.layout])
+  await a.wait(2200)
+
+  // Visible-cause reset on the same button
+  await a.move({ at: 'apply-btn', x: 0.5, y: 0.5 })
+  await a.click()
+  await a.set({ fixed: false, p95: 94 })
+  await a.move(REST[a.layout])
+  await a.wait(800)
+}
+
+export function LatencyDemo() {
+  return (
+    <div className="uf-bridge">
+      <Stage
+        width={920}
+        height={420}
+        compact={{ below: 620, width: 358, height: 340 }}
+        initial={initial}
+        poster={poster}
+        script={script}
+        cursor={{ at: REST, ripple: true }}
+        greys="cool"
+        accent="#0f52ba"
+      >
+        {(s) => (
+          <Window
+            title="PR #418 Trace Diff"
+            toolbar={
+              <Button data-target="apply-btn" size="small" variant="primary">
+                {s.fixed ? 'Applied' : 'Apply fix'}
+              </Button>
+            }
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 16 }}>
+              <Count value={s.p95} format={(v) => `${Math.round(v)} ms`} />
+              <Badge tone={s.fixed ? 'success' : 'danger'} dot>
+                <Roll>{s.fixed ? 'Within cap' : 'Over cap'}</Roll>
+              </Badge>
+            </div>
+          </Window>
+        )}
+      </Stage>
+    </div>
+  )
+}
+```
+
+### 4. Working Reference Builds in This Repo
+
+- **Mode A + C (SaaS Hero + Animated Stage + Bento):** [`live-tests/01-kinetic-saas/`](live-tests/01-kinetic-saas/)
+- **Mode B (Dark Ops Console with Table, Pagination, Dialog & Undo):** [`live-tests/02-live-workspace/`](live-tests/02-live-workspace/)
+- **Mode A (Full-Bleed Editorial Storefront + Interactive Dial):** [`live-tests/03-chromatic-editorial/`](live-tests/03-chromatic-editorial/)
+- **4-Skill Benchmark App (`LedgerPulse`):** [`benchmarks/04-uifusion/`](benchmarks/04-uifusion/) (and [`benchmarks/REPORT.md`](benchmarks/REPORT.md))
+
 ### Running Verification & Live Tests Locally
 
 ```sh
@@ -132,13 +248,4 @@ npm run test:interactions    # Run live Playwright interactive, keyboard & Undo 
 npm run lint:source -- <dir> # Run instant zero-browser source-hygiene lint on any project directory
 node benchmarks/evaluate.mjs          # Re-run the 4-skill benchmark (Tier 1 + functional journeys)
 node benchmarks/vercel-crossaudit.mjs # Re-run the Vercel rulebook cross-audit (Tier 2)
-```
-
-Run `audit.mjs` on any live local frontend URL:
-
-```sh
-node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --out shots/site --gate
-node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode workspace --dark --out shots/app --gate
-# Disable active stress injection if needed: --no-stress
-# Run specific stress profiles: --stress-profile unbroken,long-copy,numbers,vi-i18n
 ```
