@@ -1,0 +1,49 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "mode": "hero",
+  "dark": false,
+  "status": "passed",
+  "counts": {
+    "fail": 0,
+    "warn": 0
+  },
+  "metrics": {
+    "mode": "hero",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 2720,
+    "fontFamilies": [
+      "plus jakarta sans"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 36,
+        "sample": "h2 (\"Built for speed budgets yo\")"
+      },
+      {
+        "px": 16,
+        "sample": "p (\"Inspect database queries, \")"
+      },
+      {
+        "px": 14,
+        "sample": "p (\"Added round trips surface \")"
+      }
+    ],
+    "stageCount": 1,
+    "checkedTextNodes": 61,
+    "checkedContrastNodes": 53
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "desktopMid": "desktop-mid.png",
+    "desktopFooter": "desktop-footer.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png"
+  },
+  "findings": []
+}

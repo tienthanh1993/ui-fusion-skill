@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vite/
+*.log
+live-tests/reports/**/*.png
+live-tests/reports/**/jumps.json
+

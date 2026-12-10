@@ -1,0 +1,132 @@
+# Unified Verification Gate, Visual Critique & Fresh-Eye Review
+
+Never ship frontend work from source code alone. Every UIFusion deliverable runs through a **4-stage closed-loop verification pipeline** combining deterministic headless Chromium gating, frame-by-frame stage rehearsal (when applicable), direct screenshot inspection, and cold Fresh-Eye Review.
+
+## 1. Stage 1 — Unified Automated Audit (`scripts/audit.mjs`)
+
+Run against your live local server (Vite, Next.js, or HTTP server so web fonts and assets load cleanly):
+
+```sh
+# Mode A (Hero-led website / storefront / editorial):
+node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --out shots/site --gate
+
+# Mode B (Workspace / dashboard / console — permits 4th compact data-table type step):
+node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode workspace --out shots/app --gate
+
+# Mode C (Standalone stage / product illustration):
+node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --out shots/stage --gate
+
+# Optional flags:
+#   --dark            Emulate prefers-color-scheme: dark
+#   --width 1440      Desktop viewport width (default 1440)
+#   --height 900      Desktop viewport height (default 900)
+#   --mobile 390      Mobile viewport width (default 390, height 844)
+#   --strict          Treat warnings as gate failures too
+#   --skip-film       Skip automatic film.mjs delegation on detected .ss-stage elements
+```
+
+### What `audit.mjs --gate` Enforces Deterministically
+
+| Category | Rule ID | Severity | What it catches |
+|---|---|---|---|
+| **Runtime & Media** | `runtime-error` | FAIL | `console.error`, uncaught `pageerror`, HTTP 4xx/5xx resource failures |
+| | `broken-image` | FAIL | Any visible `<img>` with `naturalWidth === 0` or distorted aspect ratio without `object-fit: cover` |
+| | `horizontal-overflow` | FAIL | `scrollWidth > innerWidth + 1` on Desktop (`1440`) or Mobile (`390`) |
+| **Typography** | `font-budget` | FAIL | More than 2 distinct rendered page font families (excluding code/terminal & `.ss-stage`) |
+| | `gratuitous-mono` | WARN | Monospace font used for prices/metrics/labels outside `<code>`/`<pre>`/`<kbd>`/terminal |
+| | `body-size-discipline` | FAIL | More than 3 distinct body font sizes below hero (`> 4` in `--mode workspace`; hero `<h1>` & nav brand exempt) |
+| | `tiny-atf-text` | FAIL | Any visible page text `< 13px` in opening desktop viewport |
+| | `tiny-mobile-text` | FAIL | Any visible text `< 10px` at `390px` mobile |
+| | `tracked-caps-label` | FAIL | Tracked-out `ALL CAPS` micro-label (`uppercase`, `letter-spacing >= 0.08em`, `<= 13px`) |
+| **Nav & Opening** | `nav-wrap` | FAIL | Desktop navigation links wrapping onto multiple lines |
+| | `weak-brand-mark` | WARN | Navbar brand wordmark not visually stronger (size or weight) than nav links |
+| | `unseparated-sticky-nav` | FAIL | Fixed/sticky header remains fully transparent with zero border/backdrop when scrolled |
+| | `hero-top-gap` | WARN | Hero-led opening surface fails to bleed to `y = 0` |
+| | `hero-copy-bloat` | FAIL | Hero supporting copy exceeds 30 words (`> 25` warns) |
+| | `split-hero-cliche` | WARN | Cliché `50/50` left-column trapped `<h1>` with bottom stat strip beside boxed media |
+| | `hero-kpi-strip` | FAIL | 3–4 column KPI/spec strip bolted to hero bottom |
+| **Anti-Clutter & Copy** | `pre-heading-eyebrow` | FAIL | Eyebrow/kicker label perched immediately above `<h1>` or `<h2>` |
+| | `decorative-badge` | FAIL | Non-interactive decorative pill/chip/tag above headings, over images, or inside marketing cards |
+| | `decorative-numbering` | FAIL | Heading prefixed with `01 `, `[ 01 / 04 ]`, or Roman numeral outside a true ordered sequence |
+| | `fake-telemetry` | FAIL | Synthetic `"LIVE"` pulsing badge or `"SCROLL"` cue |
+| | `button-wall` | WARN | Marketing section displaying 2+ competing bordered/filled CTA buttons side by side |
+| | `nested-card-cage` | FAIL | Bordered card nested directly inside another bordered card |
+| | `copy-em-dash` | FAIL | Em-dash (`—`) or spaced en-dash (` – `) in generated page copy |
+| | `headline-italic-split` | FAIL | `<br><em>` italic split inside `<h1>` or `<h2>` |
+| | `copy-ai-cliche` | WARN | Buzzword slop (*seamless*, *elevate your*, *reimagined*, *unlock the power*, *supercharge*) |
+| **Color & Motion** | `wcag-contrast` | FAIL | Foreground/effective-background contrast `< 4.5:1` normal text or `< 3.0:1` large text |
+| | `transition-all` | FAIL | Computed `transition-property: all` on any visible element |
+| | `reduced-motion-hidden` | FAIL | Visible section/headline stuck at `opacity: 0` under `prefers-reduced-motion: reduce` |
+| **Box Fit & Stage** | `layout:*` | FAIL | Stageshow `auditLayout` findings: `control-block-fit`, `control-edge-inset`, `container-block-inset`, `nested-composition-crop` |
+| | `stage-heading-leak` | FAIL | `<h1>`–`<h6>` used inside `.ss-stage` (use `<div>` to preserve host page outline) |
+| | `unit-wrapped` | FAIL | Stat number and its unit wrapping onto separate lines |
+
+### Captured Artifacts Produced by `audit.mjs`
+Every run writes clean 2× PNGs plus `audit-report.json` into `--out`:
+- `desktop-opening.png` (`1440×900` opening viewport)
+- `desktop-mid.png` (`1440×900` scrolled ~45% down, verifying scrolled sticky header & mid-page rhythm)
+- `desktop-footer.png` (`1440×900` scrolled to bottom, verifying sustained craft & footer)
+- `mobile-opening.png` (`390×844` mobile opening viewport)
+- `mobile-full.png` (`390×844` full scrolled mobile page)
+- `reduced-motion.png` (`1440×900` under `prefers-reduced-motion: reduce`)
+
+## 2. Stage 2 — Stage Rehearsal Gate (`scripts/film.mjs`)
+
+Whenever the page contains one or more `.ss-stage` product illustrations or animated demos:
+```sh
+node skills/uifusion/scripts/film.mjs "<url>" --out shots/wide-loop.png --gate
+node skills/uifusion/scripts/film.mjs "<url>" --out shots/mobile-loop.png --width 390 --gate
+node skills/uifusion/scripts/film.mjs "<url>" --out shots/states.png --states --gate
+# For a specific beat marked via act.mark('drop'):
+node skills/uifusion/scripts/film.mjs "<url>" --out shots/drop.png --at drop --every 50 --count 20
+# Long rAF jump scan & CSS clash audit:
+node skills/uifusion/scripts/jumps.mjs "<url>" --ms 20000 --report shots/jumps.json
+node skills/uifusion/scripts/class-clash.mjs <demo-dir>
+```
+**Gate rule:** Do not hand over until `film.mjs --gate` prints `rehearsal passed` on wide, `390`, and `--states`. Clearing a finding by hiding the element or slapping `data-snap`/`data-crop` on a real fault is forbidden.
+
+## 3. Stage 3 — Direct Visual Critique (What You See -> What You Do)
+
+Inspect every captured PNG directly with your image-reading tool. Fix the **largest structural failure first** (opening/framing -> hierarchy/contrast -> motion -> optical polish):
+
+| You see in the screenshot | You do |
+|---|---|
+| Cliché 50/50 split hero or cramped `<h1>` | Recompose to full-width centered monumental type, full-bleed takeover, or layered depth |
+| Marketing banner hiding a dashboard/tool/docs | Remove the hero completely; open straight into live workspace/content |
+| Floating whole window with even margins in a product shot | Bleed 15–35% off one or two edges with one consistent gutter, or fill cleanly |
+| Generic 3-column card grid below the fold | Replace with asymmetric editorial spread, contrasting Bento grid, or live workbench |
+| Empty void under a list/pane or stretched rows | Add real content rows running cleanly to the crop edge, tighten row pitch (`8–12px`) |
+| Tiny unreadable text or shrunk desktop UI on `390px` mobile | Ship a real responsive reflow / `compact` (`358px`) Stage redesign |
+| Stat number and unit stacked across two lines | Set `white-space: nowrap` and size cleanly, or move unit into the lead text |
+| Muted text fading into ground or muddy dark scrim | Darken/lighten ink to hit `>= 4.5:1` WCAG AA; compose clean figure-ground space |
+| Two competing CTA buttons or bordered badge noise | Keep 1 primary CTA; replace choice buttons with segmented controls; delete decorative pills |
+| Elements popping in/out or shifting neighbors abruptly | Keep mounted through exit; animate height/width tracks (`Collapse`, `Roll`, `Follow`) |
+
+## 4. Stage 4 — Independent Fresh-Eye Review & `REHEARSAL.md`
+
+After all automated gates pass (`audit passed` + `rehearsal passed`), run a **cold visual review** (ideally using a separate reviewer subagent who has NOT seen your planning rationale):
+
+### Fresh-Eye Reviewer Brief
+> You are reviewing a live frontend build someone else created. You receive **only** the rendered PNGs (`desktop-opening`, `desktop-mid`, `desktop-footer`, `mobile-opening`, `mobile-full`, `reduced-motion`, plus any contact sheets), the live URL, and a one-line product brief. Do NOT read the builder's plan or excuses.
+>
+> Judge like the most exacting design director you know — the one who screenshots the single awkward detail and asks "what is this?":
+> 1. **First impression & format fit:** Does the opening screen immediately fit this exact subject and format, or does it look like an AI template?
+> 2. **Framing, rhythm & below-the-fold craft:** Is the visual conviction sustained to the footer? Are product shots deliberately framed (never boxed/floating) and bento tiles varied?
+> 3. **Typography, copy & restraint:** Clean hierarchy, zero eyebrows/decorative pills/em-dashes/button walls, crisp contrast, zero mobile crowding?
+> 4. **Motion & polish:** Any awkward crops, alignment slips, uneven padding, icon mismatches, or broken reduced-motion states?
+>
+> Return a **ranked list** (framing/layout -> hierarchy/copy -> motion -> optical polish). Every finding MUST cite the exact screenshot file and a one-line concrete fix. Do not soften findings. If spotless, return `"nothing"` and list every frame inspected.
+
+### Handover Log (`REHEARSAL.md`)
+Record every verified deliverable beside the project or in `reports/`:
+```md
+# Rehearsal: <project-name>
+Mode: <Mode A / Mode B / Mode C / Hybrid>
+Direction: <palette, typography pairing, opening archetype>
+Captured: desktop-opening (1440x900), desktop-mid, desktop-footer, mobile (390x844), reduced-motion[, wide-loop, mobile-loop, states]
+Audit Gate: <exact final line of audit.mjs --gate>
+Film Gate: <exact final line of film.mjs --gate, or N/A>
+Fresh-Eye Findings -> Fixes:
+- <finding + screenshot> -> <fix applied + re-verified>
+Not Checked: <explicit list of anything not live-tested, e.g. real touch hardware>
+```

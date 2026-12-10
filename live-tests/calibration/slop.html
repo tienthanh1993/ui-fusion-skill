@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Slop Calibration Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Georgia, serif; background: #fff; color: #111; }
+    header { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: transparent; }
+    header nav { display: flex; gap: 18px; }
+    header a { color: #111; text-decoration: none; font-family: Arial, sans-serif; font-size: 14px; }
+    .brand { font-size: 14px; font-weight: 400; font-family: Arial, sans-serif; }
+    .hero { margin-top: 60px; padding: 48px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; background: #f6f4ef; }
+    .eyebrow { font-family: Arial, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #aaa; margin: 0 0 8px; }
+    h1 { font-size: 46px; margin: 0 0 12px; line-height: 1.05; }
+    .hero p.desc { font-family: Arial, sans-serif; font-size: 16px; line-height: 1.5; }
+    .btns { display: flex; gap: 12px; margin-top: 16px; }
+    .btn { padding: 10px 16px; border: 1px solid #111; background: #111; color: #fff; border-radius: 8px; transition: all 0.2s ease-in; font-family: Verdana, sans-serif; font-size: 14px; }
+    .btn.ghost { background: transparent; color: #111; }
+    .kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding-top: 16px; border-top: 1px solid #ddd; }
+    .media { background: #ddd; height: 280px; border-radius: 12px; width: 460px; }
+    section.body-sec { padding: 48px 40px; }
+    .badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; border: 1px solid #ccc; background: #f0f0f0; font-family: Arial, sans-serif; font-size: 12px; }
+    .outer-card { border: 1px solid #ccc; border-radius: 12px; padding: 20px; width: 420px; }
+    .inner-card { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-top: 12px; }
+    .s1 { font-size: 32px; }
+    .s2 { font-size: 24px; }
+    .s3 { font-size: 19px; }
+    .s4 { font-size: 15px; }
+    .s5 { font-size: 12px; color: #bbb; }
+    .overflow-box { width: 520px; height: 40px; background: #eee; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#">GenericAI</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#docs">Docs</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow">NEXT GEN PLATFORM</span>
+        <h1>Reimagined workflows<br><em>for modern teams</em></h1>
+        <p class="desc">Unlock the power of seamless AI automation — elevate your entire organization with next-generation observability, rapid scaling, collaborative pipelines, and instant deployment tooling built effortlessly for enterprise engineering groups worldwide.</p>
+        <div class="btns">
+          <button class="btn">Start free trial</button>
+          <button class="btn ghost">Book a demo</button>
+        </div>
+      </div>
+      <div class="media"></div>
+      <div class="kpis">
+        <div><strong>10x</strong><span>Faster</span></div>
+        <div><strong>99.9%</strong><span>Uptime</span></div>
+        <div><strong>50k+</strong><span>Users</span></div>
+        <div><strong>24/7</strong><span>Support</span></div>
+      </div>
+    </section>
+    <section class="body-sec" id="features">
+      <span>LIVE</span>
+      <div class="badge">Enterprise Ready</div>
+      <h2 class="s1">01 Seamless Platform</h2>
+      <div class="outer-card">
+        <h3 class="s2">Nested Cage</h3>
+        <p class="s3">Too many body sizes here.</p>
+        <div class="inner-card">
+          <p class="s4">Inner bordered card inside outer bordered card.</p>
+          <p class="s5">Low contrast tiny footer text.</p>
+        </div>
+      </div>
+      <div class="overflow-box">Wide fixed element causing mobile overflow</div>
+      <div style="height: 1100px;"></div>
+    </section>
+  </main>
+</body>
+</html>

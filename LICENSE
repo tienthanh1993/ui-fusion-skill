@@ -1,0 +1,12 @@
+Apache License 2.0 / MIT Dual-Attribution Notice
+
+Original UIFusion code, skill specifications, documentation, and verification scripts
+are licensed under the Apache License, Version 2.0 (see https://www.apache.org/licenses/LICENSE-2.0)
+OR the MIT License, at your option.
+
+Upstream components included or fused in this repository retain their original licenses:
+- Google Gemini `gemini-frontend-design`: Apache-2.0
+- Benji Taylor `stageshow`: MIT License (see `skills/uifusion/STAGESHOW_LICENSE.txt`)
+- Third-party brand marks in `skills/uifusion/kit/brands/`: see `skills/uifusion/kit/brands/SOURCES.md`
+
+See `NOTICE.md` for full attribution details.

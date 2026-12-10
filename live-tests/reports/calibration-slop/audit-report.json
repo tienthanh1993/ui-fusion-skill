@@ -1,0 +1,341 @@
+{
+  "url": "http://127.0.0.1:56455/",
+  "mode": "hero",
+  "dark": false,
+  "status": "failed",
+  "counts": {
+    "fail": 21,
+    "warn": 8
+  },
+  "metrics": {
+    "mode": "hero",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 2117,
+    "fontFamilies": [
+      "arial",
+      "georgia",
+      "verdana"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 32,
+        "sample": "h2.s1 (\"01 Seamless Platform\")"
+      },
+      {
+        "px": 24,
+        "sample": "h3.s2 (\"Nested Cage\")"
+      },
+      {
+        "px": 19,
+        "sample": "p.s3 (\"Too many body sizes here.\")"
+      },
+      {
+        "px": 16,
+        "sample": "span (\"LIVE\")"
+      },
+      {
+        "px": 15,
+        "sample": "p.s4 (\"Inner bordered card inside\")"
+      },
+      {
+        "px": 12,
+        "sample": "div.badge (\"Enterprise Ready\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 26,
+    "checkedContrastNodes": 26
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "desktopMid": "desktop-mid.png",
+    "desktopFooter": "desktop-footer.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png"
+  },
+  "findings": [
+    {
+      "severity": "warn",
+      "rule": "weak-brand-mark",
+      "phase": "desktop",
+      "element": "a.brand",
+      "message": "brand wordmark (14px / 400) lacks stronger visual presence than nav links (14px / 400)",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "hero-top-gap",
+      "phase": "desktop",
+      "element": "section.hero",
+      "message": "hero surface starts at y=60px instead of bleeding to y=0 behind a borderless header",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "hero-copy-bloat",
+      "phase": "desktop",
+      "element": "section.hero",
+      "message": "hero supporting copy has 30 words (target <= 25 words)",
+      "evidence": {
+        "copyWords": 30
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "hero-kpi-strip",
+      "phase": "desktop",
+      "element": "div.kpis",
+      "message": "found 4-column KPI/spec strip bolted inside hero; remove bottom hero stat bars",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "split-hero-cliche",
+      "phase": "desktop",
+      "element": "section.hero",
+      "message": "cliché 50/50 left-column H1 split hero detected; let headline command full width, center, or depth",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tracked-caps-label",
+      "phase": "desktop",
+      "element": "span.eyebrow",
+      "message": "tracked ALL CAPS micro-label \"NEXT GEN PLATFORM\" (11px, letter-spacing 1.54px); use sentence case",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "span.eyebrow",
+      "message": "above-the-fold text \"NEXT GEN PLATFORM\" is 11px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "wcag-contrast",
+      "phase": "desktop",
+      "element": "span.eyebrow",
+      "message": "contrast ratio 2.11:1 fails WCAG AA (4.5:1 required) on \"NEXT GEN PLATFORM\"",
+      "evidence": {
+        "ratio": 2.11,
+        "required": 4.5,
+        "color": "rgb(170, 170, 170)",
+        "bg": "rgb(246, 244, 239)"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "headline-italic-split",
+      "phase": "desktop",
+      "element": "h1",
+      "message": "headline uses <br><em> italic split (\"Reimagined workflowsfor modern teams\")",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pre-heading-eyebrow",
+      "phase": "desktop",
+      "element": "span.eyebrow",
+      "message": "pre-heading eyebrow/kicker \"NEXT GEN PLATFORM\" sits above <h1>; start section directly with the heading",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "copy-ai-cliche",
+      "phase": "desktop",
+      "element": "h1",
+      "message": "AI cliché phrase \"Reimagined\" found in \"Reimagined workflows\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "copy-em-dash",
+      "phase": "desktop",
+      "element": "p.desc",
+      "message": "generated copy contains em-dash or spaced en-dash: \"Unlock the power of seamless AI automation — elevate your en\"",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "copy-ai-cliche",
+      "phase": "desktop",
+      "element": "p.desc",
+      "message": "AI cliché phrase \"Unlock the power\" found in \"Unlock the power of seamless AI automation — elevate your en\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "transition-all",
+      "phase": "desktop",
+      "element": "button.btn",
+      "message": "uses transition: all; transition explicit properties (transform, opacity, color, border-color)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "transition-all",
+      "phase": "desktop",
+      "element": "button.btn.ghost",
+      "message": "uses transition: all; transition explicit properties (transform, opacity, color, border-color)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "fake-telemetry",
+      "phase": "desktop",
+      "element": "span",
+      "message": "synthetic \"LIVE\" cue/telemetry detected; omit decorative LIVE/SCROLL indicators",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "decorative-badge",
+      "phase": "desktop",
+      "element": "div.badge",
+      "message": "non-interactive decorative badge/chip \"Enterprise Ready\" detected; use plain typography or reserve pills for interactive controls / semantic table status",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "div.badge",
+      "message": "above-the-fold text \"Enterprise Ready\" is 12px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "pre-heading-eyebrow",
+      "phase": "desktop",
+      "element": "div.badge",
+      "message": "pre-heading eyebrow/kicker \"Enterprise Ready\" sits above <h2>; start section directly with the heading",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "decorative-numbering",
+      "phase": "desktop",
+      "element": "h2.s1",
+      "message": "heading \"01 Seamless Platform\" uses decorative numeric/Roman prefix",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "copy-ai-cliche",
+      "phase": "desktop",
+      "element": "h2.s1",
+      "message": "AI cliché phrase \"Seamless\" found in \"01 Seamless Platform\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "nested-card-cage",
+      "phase": "desktop",
+      "element": "div.inner-card",
+      "message": "bordered card is nested inside bordered card div.outer-card; group with spacing, 1px dividers, or surface tint",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "tiny-atf-text",
+      "phase": "desktop",
+      "element": "p.s5",
+      "message": "above-the-fold text \"Low contrast tiny footer text.\" is 12px (must be >= 13px)",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "wcag-contrast",
+      "phase": "desktop",
+      "element": "p.s5",
+      "message": "contrast ratio 1.92:1 fails WCAG AA (4.5:1 required) on \"Low contrast tiny footer text.\"",
+      "evidence": {
+        "ratio": 1.92,
+        "required": 4.5,
+        "color": "rgb(187, 187, 187)",
+        "bg": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "font-budget",
+      "phase": "desktop",
+      "element": "body",
+      "message": "uses 3 font families (arial, georgia, verdana); maximum is 2",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "body-size-discipline",
+      "phase": "desktop",
+      "element": "body",
+      "message": "found 6 distinct body font sizes (32px, 24px, 19px, 16px, 15px, 12px); maximum is 3 for mode=\"hero\"",
+      "evidence": {
+        "sizes": [
+          {
+            "px": 32,
+            "sample": "h2.s1 (\"01 Seamless Platform\")"
+          },
+          {
+            "px": 24,
+            "sample": "h3.s2 (\"Nested Cage\")"
+          },
+          {
+            "px": 19,
+            "sample": "p.s3 (\"Too many body sizes here.\")"
+          },
+          {
+            "px": 16,
+            "sample": "span (\"LIVE\")"
+          },
+          {
+            "px": 15,
+            "sample": "p.s4 (\"Inner bordered card inside\")"
+          },
+          {
+            "px": 12,
+            "sample": "div.badge (\"Enterprise Ready\")"
+          }
+        ]
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "button-wall",
+      "phase": "desktop",
+      "element": "div.btns",
+      "message": "2 bordered/filled CTA buttons grouped together; prefer 1 primary CTA or use segmented/radio controls for choices",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "unseparated-sticky-nav",
+      "phase": "scrolled",
+      "element": "header",
+      "message": "fixed/sticky header has no surface background, blur, or hairline border when scrolled",
+      "evidence": {
+        "position": "fixed",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "severity": "fail",
+      "rule": "horizontal-overflow",
+      "phase": "mobile",
+      "element": "html",
+      "message": "page overflows viewport horizontally by 427px at 390px",
+      "evidence": {
+        "scrollWidth": 817,
+        "innerWidth": 390
+      }
+    }
+  ]
+}

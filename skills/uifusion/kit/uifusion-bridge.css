@@ -1,0 +1,62 @@
+/* UIFusion Token Bridge
+   Connects host-page semantic design tokens (--uf-*) directly into Stageshow
+   kit tokens (--ss-*) so embedded product stages, bentos, and walkthroughs
+   automatically inherit the host page's exact palette, typography, and radii
+   without visual drift. Load after kit/stageshow.css (or kit components). */
+
+@layer stageshow {
+  .uf-bridge .ss-stage,
+  .ss-stage[data-uf-bridge] {
+    --ss-canvas: var(--uf-surface-subtle, #f6f5f4);
+    --ss-surface: var(--uf-surface, #ffffff);
+    --ss-chrome: var(--uf-surface, #ffffff);
+    --ss-raised: var(--uf-surface-raised, var(--uf-surface, #ffffff));
+    --ss-well: var(--uf-well, var(--uf-surface-subtle, #efeeec));
+
+    --ss-text-strong: var(--uf-ink, #171717);
+    --ss-text: var(--uf-ink-muted, #57575a);
+    --ss-text-faint: var(--uf-ink-faint, #85858a);
+
+    --ss-icon: var(--uf-ink-muted, #57575a);
+    --ss-icon-faint: var(--uf-ink-faint, #a1a1a6);
+
+    --ss-line: var(--uf-line, rgba(0, 0, 0, 0.08));
+    --ss-line-faint: var(--uf-line-faint, rgba(0, 0, 0, 0.05));
+
+    --ss-accent: var(--uf-accent, #2563eb);
+    --ss-accent-soft: var(--uf-accent-soft, color-mix(in srgb, var(--uf-accent, #2563eb) 12%, transparent));
+    --ss-accent-text: var(--uf-accent-text, color-mix(in srgb, var(--uf-accent, #2563eb) 84%, #000));
+
+    --ss-font: var(--uf-font-sans, system-ui, -apple-system, sans-serif);
+    --ss-mono: var(--uf-font-mono, "SF Mono", "SFMono-Regular", ui-monospace, Consolas, monospace);
+
+    --ss-radius-sm: var(--uf-radius-sm, 6px);
+    --ss-radius-md: var(--uf-radius-md, 8px);
+    --ss-radius-lg: var(--uf-radius-lg, 10px);
+    --ss-radius-window: var(--uf-radius-window, 12px);
+  }
+
+  .uf-bridge .ss-stage[data-theme="dark"],
+  .ss-stage[data-uf-bridge][data-theme="dark"] {
+    --ss-canvas: var(--uf-dark-canvas, #121514);
+    --ss-surface: var(--uf-dark-surface, #181c1a);
+    --ss-chrome: var(--uf-dark-surface, #181c1a);
+    --ss-raised: var(--uf-dark-raised, #212724);
+    --ss-well: var(--uf-dark-well, #0c0e0d);
+    --ss-text-strong: var(--uf-dark-ink, #f2f4f3);
+    --ss-text: var(--uf-dark-ink-muted, #a1a8a5);
+    --ss-text-faint: var(--uf-dark-ink-faint, #707874);
+    --ss-line: var(--uf-dark-line, rgba(255, 255, 255, 0.09));
+    --ss-line-faint: var(--uf-dark-line-faint, rgba(255, 255, 255, 0.05));
+  }
+}
+
+/* Guard: keep host prose rules from leaking into embedded product stages.
+   Host stylesheets should scope prose selectors with :not(:where(.ss-stage *)). */
+.uf-opt-center {
+  text-box: trim-both cap alphabetic;
+}
+
+.uf-tabular {
+  font-variant-numeric: tabular-nums;
+}

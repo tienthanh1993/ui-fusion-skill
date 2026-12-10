@@ -1,0 +1,53 @@
+{
+  "url": "http://127.0.0.1:5173/",
+  "mode": "workspace",
+  "dark": true,
+  "status": "passed",
+  "counts": {
+    "fail": 0,
+    "warn": 0
+  },
+  "metrics": {
+    "mode": "workspace",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 1056,
+    "fontFamilies": [
+      "inter"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 24,
+        "sample": "span.mr-kpi__val.mr-kpi__val--warn (\"41 ms\")"
+      },
+      {
+        "px": 16,
+        "sample": "h2 (\"Edge p95 latency timeline\")"
+      },
+      {
+        "px": 14,
+        "sample": "span (\"us-east (Virginia)\")"
+      },
+      {
+        "px": 13,
+        "sample": "button (\"All regions\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 90,
+    "checkedContrastNodes": 90
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "desktopMid": "desktop-mid.png",
+    "desktopFooter": "desktop-footer.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png"
+  },
+  "findings": []
+}
