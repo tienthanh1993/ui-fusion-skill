@@ -787,6 +787,13 @@ button {
   gap: 16px 24px;
 }
 
+.ks-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 0;
+}
+
 .ks-footer__links a:hover {
   color: var(--uf-ink);
 }

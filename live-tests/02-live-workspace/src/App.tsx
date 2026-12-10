@@ -316,7 +316,12 @@ export function App() {
   const [pageSize, setPageSize] = useState(initial.pageSize)
   const [env, setEnv] = useState('production')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [deployNotice, setDeployNotice] = useState(false)
+  const [deployOpen, setDeployOpen] = useState(false)
+  const [deployService, setDeployService] = useState('edge-router')
+  const [deployRegion, setDeployRegion] = useState<Exclude<Region, 'all'>>('us-east')
+  const [deploySha, setDeploySha] = useState('')
+  const [deployStrategy, setDeployStrategy] = useState<'canary' | 'full'>('canary')
+  const [shaError, setShaError] = useState<string | null>(null)
   const [rpsOpen, setRpsOpen] = useState(false)
   const [alertBanner, setAlertBanner] = useState<{
     tone: 'warn' | 'err'
@@ -331,7 +336,11 @@ export function App() {
   const [toastPaused, setToastPaused] = useState(false)
   const [pageAnnouncement, setPageAnnouncement] = useState('')
   const nextToastId = useRef(1)
+  const nextReleaseNum = useRef(815)
   const drawerRef = useRef<HTMLDialogElement>(null)
+  const deployDialogRef = useRef<HTMLDialogElement>(null)
+  const deployTriggerRef = useRef<HTMLButtonElement>(null)
+  const shaInputRef = useRef<HTMLInputElement>(null)
 
   const selected = deployments.find((d) => d.id === selectedId) || null
 
@@ -344,6 +353,16 @@ export function App() {
       dialog.close()
     }
   }, [selected])
+
+  useEffect(() => {
+    const dlg = deployDialogRef.current
+    if (!dlg) return
+    if (deployOpen && !dlg.open) {
+      dlg.showModal()
+    } else if (!deployOpen && dlg.open) {
+      dlg.close()
+    }
+  }, [deployOpen])
 
   // Auto-dismiss non-critical success/info toasts after 5s, pausing on pointer hover or keyboard focus
   useEffect(() => {
@@ -499,10 +518,59 @@ export function App() {
     }
   }
 
-  const handleTriggerDeploy = () => {
-    setDeployNotice(true)
-    pushToast(`Success: Canary release queued for ${env}.`, 'ok')
-    window.setTimeout(() => setDeployNotice(false), 2000)
+  const validateSha = (val: string): string | null => {
+    const trimmed = val.trim()
+    if (!trimmed) return 'Enter a 7 to 40 character hexadecimal commit SHA (for example, 9a4f2c1).'
+    if (!/^[0-9a-f]{7,40}$/i.test(trimmed)) {
+      return 'Use 7 to 40 hexadecimal characters (0-9, a-f) with no spaces.'
+    }
+    return null
+  }
+
+  const handleCloseDeployModal = () => {
+    setDeployOpen(false)
+    setShaError(null)
+    window.requestAnimationFrame(() => {
+      deployTriggerRef.current?.focus()
+    })
+  }
+
+  const handleDeploySubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const err = validateSha(deploySha)
+    if (err) {
+      setShaError(err)
+      shaInputRef.current?.focus()
+      return
+    }
+    const relNum = nextReleaseNum.current++
+    const relId = `rel-${relNum}`
+    const cleanSha = deploySha.trim().slice(0, 7).toLowerCase()
+    const isCanary = deployStrategy === 'canary'
+    const created: Deployment = {
+      id: relId,
+      service: deployService,
+      sha: cleanSha,
+      region: deployRegion,
+      p95Ms: isCanary ? 26 : 20,
+      latencyDeltaMs: isCanary ? 2 : -1,
+      errorRate: 0.0001,
+      status: isCanary ? 'Canary' : 'Healthy',
+      tone: isCanary ? 'warn' : 'ok',
+      deployedAt: new Date(REFERENCE_NOW).toISOString(),
+      deployedOffsetMin: 1,
+      author: 'You',
+      log: `12:00:00  queued ${relId} (${cleanSha}) to ${deployRegion} (${deployStrategy})\n12:00:04  health probes nominal across edge nodes`,
+    }
+    setDeployments((list) => [created, ...list])
+    setPage(1)
+    setDeploySha('')
+    setShaError(null)
+    setDeployOpen(false)
+    pushToast(`Success: Queued ${relId} (${deployService}) for ${env}.`, 'ok')
+    window.requestAnimationFrame(() => {
+      deployTriggerRef.current?.focus()
+    })
   }
 
   const ariaSortFor = (key: SortKey): 'ascending' | 'descending' | 'none' => {
@@ -567,11 +635,12 @@ export function App() {
               <option value="staging">Staging</option>
             </select>
             <button
+              ref={deployTriggerRef}
               type="button"
               className="mr-btn-primary"
-              onClick={handleTriggerDeploy}
+              onClick={() => setDeployOpen(true)}
             >
-              {deployNotice ? 'Canary queued' : 'New release'}
+              New release
             </button>
           </div>
         </div>
@@ -1053,6 +1122,140 @@ export function App() {
           </div>
         ))}
       </div>
+
+      <dialog
+        ref={deployDialogRef}
+        className="mr-modal"
+        aria-labelledby="deploy-modal-title"
+        onClose={handleCloseDeployModal}
+      >
+        <div className="mr-drawer__head">
+          <h2 id="deploy-modal-title">Queue new release</h2>
+          <button
+            type="button"
+            className="mr-alert__close"
+            aria-label="Close deploy dialog"
+            onClick={() => deployDialogRef.current?.close()}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path
+                d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <form className="mr-modal__form" onSubmit={handleDeploySubmit} noValidate>
+          <div className="mr-form-field">
+            <label htmlFor="deploy-service">Target service</label>
+            <select
+              id="deploy-service"
+              className="mr-input"
+              value={deployService}
+              onChange={(e) => setDeployService(e.target.value)}
+            >
+              <optgroup label="Core routing">
+                <option value="edge-router">edge-router</option>
+                <option value="auth-gateway">auth-gateway</option>
+                <option value="tls-terminator">tls-terminator</option>
+              </optgroup>
+              <optgroup label="Data and media">
+                <option value="billing-worker">billing-worker</option>
+                <option value="media-proxy">media-proxy</option>
+                <option value="search-ranker">search-ranker</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div className="mr-form-field">
+            <label htmlFor="deploy-region">Edge region</label>
+            <select
+              id="deploy-region"
+              className="mr-input"
+              value={deployRegion}
+              onChange={(e) => setDeployRegion(e.target.value as Exclude<Region, 'all'>)}
+            >
+              <option value="us-east">us-east (Virginia)</option>
+              <option value="eu-central">eu-central (Frankfurt)</option>
+              <option value="ap-northeast">ap-northeast (Tokyo)</option>
+            </select>
+          </div>
+
+          <div className="mr-form-field">
+            <label htmlFor="deploy-sha">Commit SHA</label>
+            <input
+              ref={shaInputRef}
+              id="deploy-sha"
+              type="text"
+              className="mr-input mr-input--mono"
+              autoComplete="off"
+              spellCheck={false}
+              required
+              placeholder="e.g. 9a4f2c1"
+              value={deploySha}
+              aria-invalid={shaError ? 'true' : undefined}
+              aria-describedby={shaError ? 'deploy-sha-err' : 'deploy-sha-hint'}
+              onChange={(e) => {
+                const next = e.target.value
+                setDeploySha(next)
+                if (shaError) setShaError(validateSha(next))
+              }}
+              onBlur={() => setShaError(validateSha(deploySha))}
+            />
+            {shaError ? (
+              <span id="deploy-sha-err" className="mr-field-error" role="alert">
+                {shaError}
+              </span>
+            ) : (
+              <span id="deploy-sha-hint" className="mr-field-hint">
+                7 to 40 hexadecimal characters from the verified build commit.
+              </span>
+            )}
+          </div>
+
+          <fieldset className="mr-fieldset">
+            <legend>Rollout strategy</legend>
+            <div className="mr-radio-row">
+              <label className="mr-radio-opt">
+                <input
+                  type="radio"
+                  name="rollout-strategy"
+                  value="canary"
+                  checked={deployStrategy === 'canary'}
+                  onChange={() => setDeployStrategy('canary')}
+                />
+                <span>Canary (15% traffic)</span>
+              </label>
+              <label className="mr-radio-opt">
+                <input
+                  type="radio"
+                  name="rollout-strategy"
+                  value="full"
+                  checked={deployStrategy === 'full'}
+                  onChange={() => setDeployStrategy('full')}
+                />
+                <span>Full rollout (100%)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div className="mr-modal__foot">
+            <button
+              type="button"
+              className="mr-close-btn"
+              onClick={() => deployDialogRef.current?.close()}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="mr-btn-primary">
+              Queue release
+            </button>
+          </div>
+        </form>
+      </dialog>
 
       <dialog
         ref={drawerRef}

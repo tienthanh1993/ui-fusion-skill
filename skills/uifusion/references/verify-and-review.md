@@ -65,6 +65,19 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --o
 | | `focus-indicator-low-contrast` | FAIL | Live `:focus-visible` outline or ring contrast `< 3.0:1` against adjacent effective background |
 | | `clickable-not-keyboard-accessible` | FAIL | Non-native interactive role (`button`, `tab`, `checkbox`, `switch`, `option`, `link`) is not disabled yet unreachable (`tabIndex < 0`) |
 | | `focus-obscured-by-sticky` | WARN | Live `Tab`-focused element sits underneath a fixed/sticky `<header>` without `scroll-margin-top` clearance |
+| **Controls, Forms & Modals** | `icon-button-unlabeled` | FAIL | Standalone icon-only `<button>` or `<a href>` lacks `aria-label`, `aria-labelledby`, or accessible text |
+| | `form-input-unlabeled` | FAIL | Visible `<input>`, `<select>`, or `<textarea>` lacks `<label for>`, wrapping `<label>`, `aria-label`, or `aria-labelledby` |
+| | `form-label-orphan` | FAIL | Visible `<label for="id">` points to a non-existent element ID |
+| | `dialog-missing-accessible-name` | FAIL | Open `<dialog[open]>` or visible `[role="dialog"]`/`[role="alertdialog"]` lacks `aria-labelledby` or `aria-label` |
+| | `dialog-missing-close` | FAIL | Open `<dialog[open]>` or visible `[role="dialog"]` lacks a keyboard-focusable close/dismiss `<button>` |
+| | `dialog-close-unlabeled` | FAIL | Close button (`×` or icon-only) inside an open dialog lacks an accessible name |
+| | `nested-interactive` | FAIL | Interactive control (`<button>`, `<a href>`, `<input>`, `<select>`) is nested inside another `<button>` or `<a href>` |
+| | `dropdown-trigger-missing-aria` | FAIL | Custom `[role="combobox"]` or `[aria-haspopup="listbox"|"menu"]` trigger lacks `aria-expanded` |
+| | `heading-level-skip` | WARN | Host page skips a semantic heading level (e.g., `<h1>` straight to `<h3>`) outside `.ss-stage` |
+| | `form-invalid-no-describedby` | WARN | Visible `[aria-invalid="true"]` input lacks `aria-describedby` or `aria-errormessage` linking to its error message |
+| | `form-placeholder-only` | WARN | Non-search form input uses `placeholder` without a visible `<label>` element |
+| | `fieldset-missing-legend` | WARN | Visible `<fieldset>` containing form inputs lacks a `<legend>` |
+| | `small-touch-target` | WARN | Standalone interactive button/control on `390px` mobile renders smaller than `24×24px` (WCAG 2.2 SC 2.5.8) |
 | **Tables & Pagination** | `table-missing-th` | FAIL | Visible data `<table>` (`>= 2` rows, outside `.ss-stage`) lacks `<th>` header cells |
 | | `table-th-missing-scope` | FAIL | Visible `<thead> th` lacks explicit `scope="col"` |
 | | `table-sort-not-interactive` | FAIL | `<th aria-sort>` lacks an interactive `<button>` or keyboard-focusable sort trigger inside |
@@ -134,6 +147,7 @@ Inspect every captured PNG directly with your image-reading tool. Fix the **larg
 | Two competing CTA buttons or bordered badge noise | Keep 1 primary CTA; replace choice buttons with segmented controls; delete decorative pills |
 | Elements popping in/out or shifting neighbors abruptly | Keep mounted through exit; animate height/width tracks (`Collapse`, `Roll`, `Follow`) |
 | Missing focus ring, unaligned table numbers, raw `<div>` tables, or toast blocking CTAs | Add `:focus-visible` (`>= 3:1`) + `scroll-margin-top`; use semantic `<table>`/`<th scope="col">` with `aria-sort` & `tabular-nums`; wrap pagination in `<nav>` with context & `aria-current="page"`; classify alerts with icon + `role="alert"`/`role="status"` |
+| Placeholder-only form inputs, unlabeled icon buttons, nested card links, or trapped custom modals | Add visible `<label for>` + `aria-invalid`/`aria-describedby` + `<fieldset>`/`<legend>`; label icon buttons (`aria-label`) & hide decorative SVGs (`aria-hidden="true"`); use CSS stretched-link titles on clickable cards; switch modals to native `<dialog>.showModal()` |
 
 ## 4. Stage 4 — Independent Fresh-Eye Review & `REHEARSAL.md`
 

@@ -1129,6 +1129,122 @@ dialog.mr-drawer[open]::backdrop {
   background: rgba(248, 113, 113, 0.24);
 }
 
+/* Native <dialog> centered modal form (Queue new release) */
+dialog.mr-modal {
+  margin: auto;
+  padding: 0;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--uf-line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--uf-surface-raised);
+  color: var(--uf-ink);
+  overflow: hidden;
+}
+
+dialog.mr-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.mr-modal:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.mr-modal::backdrop {
+  background: rgba(4, 7, 6, 0.72);
+  overscroll-behavior: contain;
+}
+
+.mr-modal__form {
+  padding: 20px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.mr-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mr-form-field label,
+.mr-fieldset legend {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--uf-ink);
+}
+
+.mr-input {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--uf-line-strong);
+  background: var(--uf-bg);
+  color: var(--uf-ink);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+
+.mr-input--mono {
+  font-family: var(--uf-font-mono);
+}
+
+.mr-input[aria-invalid='true'] {
+  border-color: var(--uf-status-err);
+}
+
+.mr-field-hint {
+  font-size: var(--text-sm);
+  color: var(--uf-ink-muted);
+}
+
+.mr-field-error {
+  font-size: var(--text-sm);
+  color: var(--uf-status-err);
+}
+
+.mr-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mr-fieldset legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.mr-radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.mr-radio-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-base);
+  color: var(--uf-ink);
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.mr-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--uf-line);
+}
+
 @media (max-width: 1024px) {
   .mr-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1160,12 +1276,16 @@ dialog.mr-drawer[open]::backdrop {
     display: flex;
     align-items: center;
     gap: 18px;
-    padding: 10px 16px;
+    padding: 4px 16px;
     background: var(--uf-surface);
     border-bottom: 1px solid var(--uf-line);
     overflow-x: auto;
   }
   .mr-mobile-subnav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 2px;
     font-size: var(--text-sm);
     font-weight: 500;
     color: var(--uf-ink-muted);

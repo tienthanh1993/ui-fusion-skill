@@ -24,6 +24,11 @@ Strong frontend work commits to an unmistakable visual point of view drawn from 
     --uf-line-faint: rgba(18, 20, 19, 0.06);
     --uf-accent: #c93b1d;
     --uf-accent-ink: #ffffff;
+    /* Explicit 4-role semantic palette (pair with icons/text — never color alone) */
+    --uf-status-success: #15803d;
+    --uf-status-warning: #b45309;
+    --uf-status-error: #b91c1c;
+    --uf-status-info: #1d4ed8;
     --uf-font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
     --uf-font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     --uf-font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -35,7 +40,7 @@ Strong frontend work commits to an unmistakable visual point of view drawn from 
   ```
 - **Respect existing codebases.** Inside an existing repo, map its established CSS variables or Tailwind `@theme` tokens instead of introducing a parallel system.
 - **Token bridge for product stages.** Import `kit/uifusion-bridge.css` and wrap embedded Stageshow demos in `.uf-bridge` (or `<Stage data-uf-bridge>`). Every window, field, menu, and badge inside the stage automatically reflects the host page's exact grays, accent, font, and radius scale.
-- **Purposeful contrast and grounds.** Keep quiet text legible (`>= 4.5:1` WCAG AA normal, `>= 3.0:1` large text `>= 24px` or `>= 18.66px` bold). On dark surfaces, separate elevation with lighter surface steps rather than heavy black shadows. A gradient or glow earns its place or gets deleted; a vivid ground never pairs with vivid controls, colored shadows, and glow all at once.
+- **Purposeful contrast and grounds.** Keep quiet text legible (`>= 4.5:1` WCAG AA normal, `>= 3.0:1` large text `>= 24px` or `>= 18.66px` bold) AND keep **non-text UI components** (input borders, checkboxes, interactive icons, focus rings) at **`>= 3.0:1` WCAG 1.4.11 contrast** against adjacent surfaces. Keep one focal `--uf-accent` rather than competing multi-accent palettes; reserve `--uf-status-success`, `--uf-status-warning`, `--uf-status-error`, and `--uf-status-info` strictly for genuine semantic states (always paired with icon or text per WCAG 1.4.1). On dark surfaces, separate elevation with lighter surface steps rather than heavy black shadows. A gradient or glow earns its place or gets deleted; a vivid ground never pairs with vivid controls, colored shadows, and glow all at once.
 
 ## 2. Strict Typography System
 
@@ -53,6 +58,7 @@ Strong frontend work commits to an unmistakable visual point of view drawn from 
   2. `--text-body` (all paragraphs, body lists, primary UI text, `1rem`–`1.0625rem` / `16px–17px`)
   3. `--text-sm` (secondary metadata, table headers, compact labels, `0.875rem` / `14px`)
 - Differentiate `<h3>` subheadings, card titles, buttons, and captions using **font weight, font family, and text color** rather than creating random `19px`, `21px`, `24px`, `12px`, `11px` steps.
+- **Sequential heading outline:** Keep one primary `<h1>` per page and advance heading levels sequentially (`<h1>` -> `<h2>` -> `<h3>`) without skipping levels (`heading-level-skip`) outside `.ss-stage`.
 - **Allowed exemptions:**
   - Opening hero `<h1>` and navbar brand wordmark are exempt from the 3-size count so they can carry bold architectural scale.
   - Mode B dense dashboards or multi-column data consoles may add a **4th compact step** (`0.8125rem` / `13px`) for dense table/inspector rows.

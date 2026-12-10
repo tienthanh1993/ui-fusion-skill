@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:60962/",
+  "url": "http://127.0.0.1:60879/",
   "mode": "workspace",
   "dark": false,
   "status": "failed",
   "counts": {
     "fail": 16,
-    "warn": 16
+    "warn": 17
   },
   "metrics": {
     "mode": "workspace",
@@ -291,6 +291,17 @@
       "evidence": {
         "outlineColor": "rgb(236, 236, 236)",
         "contrast": 1.18
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button",
+      "message": "mobile interactive control renders at 23.8x21px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 23.8,
+        "height": 21
       }
     },
     {

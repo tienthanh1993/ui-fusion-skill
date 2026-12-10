@@ -1,7 +1,7 @@
 # UIFusion Live-Test Rehearsal & Verification Log
 
 Date: 2026-12-10
-Skill package: `skills/uifusion/` (`SKILL.md`, 8 fused `references/*.md`, portable React/CSS `kit/` + `uifusion-bridge.css`, headless Chromium `scripts/audit.mjs` + `audit-core.mjs` + `stress-core.mjs` + Stageshow `film.mjs`/`layout.mjs`/`jumps.mjs`/`class-clash.mjs`)
+Skill package: `skills/uifusion/` (`SKILL.md`, 9 fused `references/*.md`, portable React/CSS `kit/` + `uifusion-bridge.css`, headless Chromium `scripts/audit.mjs` + `audit-core.mjs` + `stress-core.mjs` + Stageshow `film.mjs`/`layout.mjs`/`jumps.mjs`/`class-clash.mjs`)
 
 ---
 
@@ -13,6 +13,8 @@ Skill package: `skills/uifusion/` (`SKILL.md`, 8 fused `references/*.md`, portab
   `viewport-edge-bleed` (even behind `body { overflow-x: clip }`), `container-overflow`, `silent-text-clip`, `critical-text-truncated`, `text-overlap` (glyph-ink level via `Range.getClientRects()`), `sibling-crushed`, `diacritic-clip` (Vietnamese stacked diacritics), `missing-min-width-zero`, `ellipsis-no-disclosure`.
 - **Suite C — Keyboard, Tables, Pagination, `Intl` Formatting & Alerts Calibration (`interaction-data-break.html`):** `audit failed (16 fail, 16 warn)`, exit code `1` — **18/18 expected rules hit**:
   `focus-indicator-missing`, `focus-indicator-low-contrast`, `clickable-not-keyboard-accessible`, `table-missing-th`, `table-th-missing-scope`, `table-sort-not-interactive`, `table-missing-default-sort`, `table-numeric-not-tabular`, `pagination-missing-landmark`, `pagination-missing-current`, `pagination-non-keyboard-control`, `pagination-missing-context`, `pagination-missing-default-sort`, `compact-number-no-disclosure`, `relative-time-no-datetime`, `alert-missing-live-role`, `alert-dismiss-unlabeled`, `alert-color-only`.
+- **Suite D — Controls, Forms, Modals, Cards & Dropdowns Calibration (`controls-forms-modals-break.html`):** `audit failed (8 fail, 11 warn)`, exit code `1` — **13/13 expected rules hit (57/57 total across Suites A–D)**:
+  `icon-button-unlabeled`, `form-input-unlabeled`, `form-label-orphan`, `dialog-missing-accessible-name`, `dialog-missing-close`, `dialog-close-unlabeled`, `nested-interactive`, `dropdown-trigger-missing-aria`, `heading-level-skip`, `form-invalid-no-describedby`, `form-placeholder-only`, `fieldset-missing-legend`, `small-touch-target`.
 
 ---
 
@@ -25,6 +27,7 @@ Live testing surfaced three real issues that were patched directly inside `skill
 3. **Fresh-Eye Craft Laws Added to `references/`:** Encoded mobile workspace sub-navigation preservation, single-focal-accent separation between navbar and hero CTA, tabular right-alignment + mathematical cross-section consistency, explicit dashboard chart Y-axis/SLO threshold lines, hiding `"Pause demo"` under `prefers-reduced-motion: reduce`, and `>= 1000ms` calm stage opening holds.
 4. **Long & Oversized Content Resilience Engine (`scripts/stress-core.mjs` + `references/content-resilience.md`):** Added default-on Passive + Active Content Stress-Testing (`unbroken`, `long-copy`, `numbers`, `vi-i18n`) across Desktop `1440` and Mobile `390`, catching real layout blowouts previously masked by `body { overflow-x: clip }` across all three live-test apps (Kestrel PR route text collision & tab overflow, Meridian PoP panel overflow & mobile 667px blowout, Fjordline mobile German heading bleed) and hardening all three to `0 fail, 0 warn`.
 5. **Keyboard Focus, Semantic Data Tables, Pagination, `Intl` Formatting & ARIA Alerts (`scripts/audit.mjs` + `scripts/audit-core.mjs` + `references/interaction-data-feedback.md`):** Added live `Tab` focus visibility/contrast/sticky-header checks plus deterministic checks for semantic `<th scope="col">`, `aria-sort`, `<nav>` pagination with `aria-current="page"` and range context, `Intl` compact-number & `<time datetime>` disclosure, and accessible `role="alert"`/`role="status"` notifications. Fixed dark-surface `:focus-visible` contrast on Kestrel's closing band (`#7ab0ff`) and upgraded Meridian to a 12-row sortable, URL-synced paginated table with `Intl` tooltips and ARIA alerts/toasts.
+6. **Buttons, Forms, Native `<dialog>` Modals, Stretched-Link Cards & Selects (`references/forms-modals-controls.md` + `aesthetic-and-type.md` + `craft-and-tokens.md` + `scripts/audit-core.mjs`):** Added 4-role semantic color tokens, WCAG 1.4.11 non-text contrast (`>= 3:1`), 4px/8px spacing rhythm, Icon Accessibility, 6-state button & WCAG 2.2 Target Size rules, form `<label for>` + validation (`aria-invalid`/`aria-describedby`/`<fieldset>`/`<legend>`), native `<dialog>.showModal()` rules, CSS stretched-link card pattern (`nested-interactive`), and `<select>`/`<optgroup>` vs Combobox vs Action Menu split (8 FAIL + 5 WARN automated checks). Caught and fixed mobile `< 24px` touch-target heights on Meridian's subnav and Kestrel/Fjordline's footer links, added `<legend>` to Fjordline's radio `<fieldset>`, and upgraded Meridian's `New release` action to a live `<dialog>` release form modal.
 
 ---
 
@@ -51,7 +54,7 @@ Live testing surfaced three real issues that were patched directly inside `skill
 - **Direction:** Architectural obsidian-pine dark theme (`#0B0E0D` -> `#121715` -> `#1A211E`), `color-scheme: dark`, emerald signal (`#34D399` / `#1D9A6C`), single `Inter` sans + `JetBrains Mono` for commit SHAs/logs, 4 workspace sizes (`24px / 16px / 14px / 13px`), semantic `@container` responsive table, native `<dialog>` slide-over inspector drawer.
 - **Captured:** `desktop-opening.png`, `desktop-mid.png`, `desktop-footer.png`, `mobile-opening.png`, `mobile-full.png`, `reduced-motion.png`, `desktop-stress.png`, `mobile-stress.png`.
 - **Audit Gate:** `audit passed (0 warn)` (with active 4-profile stress-test & live `Tab` focus audit)
-- **Interactions:** `INTERACTION PASS [02-live-workspace]: sort, pagination+URL sync, empty state, Intl disclosure, Enter drawer, ARIA alert/toast`
+- **Interactions:** `INTERACTION PASS [02-live-workspace]: sort, pagination+URL sync, empty state, Intl disclosure, Enter drawer, modal form validation+<optgroup>+Esc restore, ARIA alert/toast`
 - **Fresh-Eye Findings -> Fixes:**
   - Dropped nav & environment selector on mobile -> Added compact mobile `Production` selector + scrollable `Deployments / Edge PoPs / Routing rules` sub-nav strip.
   - Unlabeled latency chart & dead upper void -> Added `0 / 20 / 40 / 60 ms` Y-axis ticks, dashed `35 ms SLO` line, real timestamps (`13:00`..`14:00`), full-height plot scaling.

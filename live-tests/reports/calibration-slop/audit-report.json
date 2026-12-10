@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:49960/",
+  "url": "http://127.0.0.1:62933/",
   "mode": "hero",
   "dark": false,
   "status": "failed",
   "counts": {
     "fail": 28,
-    "warn": 9
+    "warn": 13
   },
   "metrics": {
     "mode": "hero",
@@ -354,6 +354,50 @@
       "evidence": {
         "scrollWidth": 817,
         "innerWidth": 390
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "a.brand",
+      "message": "mobile interactive control renders at 62.25x16px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 62.25,
+        "height": 16
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "a",
+      "message": "mobile interactive control renders at 55.25x16px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 55.25,
+        "height": 16
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "a",
+      "message": "mobile interactive control renders at 42.8x16px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 42.8,
+        "height": 16
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "a",
+      "message": "mobile interactive control renders at 31.91x16px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 31.91,
+        "height": 16
       }
     },
     {

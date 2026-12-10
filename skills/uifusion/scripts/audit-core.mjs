@@ -251,6 +251,34 @@ export function runPageAudit(options = {}) {
         }
       }
     }
+
+    // Mobile touch target floor (WCAG 2.2 SC 2.5.8 minimum 24x24px on standalone interactive controls)
+    if (mode !== 'stage') {
+      let smallTouchCount = 0
+      for (const el of document.querySelectorAll('button, a[href], [role="button"], input[type="checkbox"], input[type="radio"]')) {
+        if (inStage(el) || isVisuallyHidden(el) || el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') continue
+        // Exempt inline prose links inside paragraphs/lists/cells
+        if (el.matches('a[href]') && el.closest('p, li, td, dd') && getComputedStyle(el).display === 'inline') continue
+        // Exempt checkboxes/radios wrapped in a larger accessible <label> hit area
+        if (el.matches('input[type="checkbox"], input[type="radio"]')) {
+          const wrapLabel = el.closest('label')
+          if (wrapLabel) {
+            const lr = wrapLabel.getBoundingClientRect()
+            if (lr.width >= 23.5 && lr.height >= 23.5) continue
+          }
+        }
+        const r = el.getBoundingClientRect()
+        if (r.width < 23.5 || r.height < 23.5) {
+          smallTouchCount++
+          if (smallTouchCount <= 5) {
+            add('warn', 'small-touch-target', labelOf(el), `mobile interactive control renders at ${round(r.width)}x${round(r.height)}px (WCAG 2.2 minimum 24x24px; aim for >= 40px)`, {
+              width: round(r.width),
+              height: round(r.height),
+            })
+          }
+        }
+      }
+    }
     return { findings, metrics }
   }
 
@@ -921,6 +949,206 @@ export function runPageAudit(options = {}) {
         const hasSemanticText = semanticTextRe.test(box.textContent)
         if (!hasIcon && !hasSemanticText) {
           add('warn', 'alert-color-only', labelOf(box), `notification "${box.textContent.trim().slice(0, 42)}" lacks an icon and explicit severity label; do not convey alert type by color alone`)
+        }
+      }
+    }
+
+    // 11f. Heading Outline Discipline: detect skipped heading levels (h1 -> h3, h2 -> h4) outside .ss-stage
+    let prevHeadingLevel = 0
+    let headingSkipCount = 0
+    for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+      if (inStage(h) || isVisuallyHidden(h)) continue
+      const lvl = Number(h.tagName.slice(1))
+      if (prevHeadingLevel > 0 && lvl > prevHeadingLevel + 1) {
+        headingSkipCount++
+        if (headingSkipCount <= 4) {
+          add('warn', 'heading-level-skip', labelOf(h), `heading <h${lvl}> "${h.textContent.trim().slice(0, 36)}" skips level(s) after <h${prevHeadingLevel}>; advance heading levels sequentially`)
+        }
+      }
+      prevHeadingLevel = lvl
+    }
+
+    // Helper: resolve accessible name of a button/link (checking aria-label, aria-labelledby, title, img[alt], svg>title, text)
+    const resolveControlName = (el) => {
+      const aria = (el.getAttribute('aria-label') || '').trim()
+      if (aria) return aria
+      const lby = (el.getAttribute('aria-labelledby') || '').trim()
+      if (lby) {
+        const joined = lby
+          .split(/\s+/)
+          .map((id) => document.getElementById(id)?.textContent?.trim() || '')
+          .filter(Boolean)
+          .join(' ')
+        if (joined) return joined
+      }
+      const titleAttr = (el.getAttribute('title') || '').trim()
+      if (titleAttr) return titleAttr
+      for (const img of el.querySelectorAll('img[alt]')) {
+        const alt = (img.getAttribute('alt') || '').trim()
+        if (alt) return alt
+      }
+      for (const svgTitle of el.querySelectorAll('svg > title')) {
+        const st = svgTitle.textContent.trim()
+        if (st) return st
+      }
+      return el.textContent.replace(/\s+/g, ' ').trim()
+    }
+
+    // 11g. Standalone Icon-Only Buttons & Links Must Have an Accessible Name (global, skipping already-checked alert/dialog close)
+    let iconBtnFailCount = 0
+    const bareSymbolRe = /^[\u00d7\u2715\u2716+\-\u2212xX]?$/
+    for (const ctrl of document.querySelectorAll('button, a[href]')) {
+      if (inStage(ctrl) || isVisuallyHidden(ctrl)) continue
+      if (ctrl.closest('dialog[open], [role="dialog"], [role="alertdialog"], [role="alert"], [role="status"], .alert, .toast, [data-alert], [data-toast]')) continue
+      const visibleText = ctrl.textContent.replace(/\s+/g, ' ').trim()
+      const resolved = resolveControlName(ctrl)
+      if ((visibleText === '' || bareSymbolRe.test(visibleText)) && (resolved === '' || bareSymbolRe.test(resolved))) {
+        iconBtnFailCount++
+        if (iconBtnFailCount <= 5) {
+          add('fail', 'icon-button-unlabeled', labelOf(ctrl), `icon-only <${ctrl.tagName.toLowerCase()}> has no accessible name; add aria-label, aria-labelledby, or visually-hidden text`)
+        }
+      }
+    }
+
+    // 11h. Nested Interactive Controls (catches broken clickable cards wrapping <button> inside <a href> or vice versa)
+    let nestedIntFailCount = 0
+    for (const outer of document.querySelectorAll('a[href], button')) {
+      if (inStage(outer) || isVisuallyHidden(outer)) continue
+      const inner = outer.querySelector('a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="link"]')
+      if (inner && !isVisuallyHidden(inner)) {
+        nestedIntFailCount++
+        if (nestedIntFailCount <= 4) {
+          add(
+            'fail',
+            'nested-interactive',
+            `${labelOf(outer)} > ${labelOf(inner)}`,
+            `interactive <${inner.tagName.toLowerCase()}> is nested inside <${outer.tagName.toLowerCase()}>; use CSS stretched-link on card title instead of nesting interactive controls`
+          )
+        }
+      }
+    }
+
+    // 11i. Forms: <label for> association, orphan labels, placeholder-only inputs, aria-invalid linkage, <fieldset>/<legend>
+    let unlabeledInputCount = 0
+    let placeholderOnlyCount = 0
+    let invalidNoDescCount = 0
+    const cssEscape = (val) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(val) : val.replace(/["\\]/g, '\\$&'))
+
+    for (const field of document.querySelectorAll('input, select, textarea')) {
+      if (inStage(field) || isVisuallyHidden(field)) continue
+      const type = (field.getAttribute('type') || '').toLowerCase()
+      if (field.tagName === 'INPUT' && ['hidden', 'submit', 'button', 'reset', 'image'].includes(type)) continue
+
+      const id = field.getAttribute('id')
+      const explicitLabel = id ? document.querySelector(`label[for="${cssEscape(id)}"]`) : null
+      const wrappingLabel = field.closest('label')
+      const hasVisibleLabel =
+        (explicitLabel && !isVisuallyHidden(explicitLabel) && explicitLabel.textContent.trim().length > 0) ||
+        (wrappingLabel && !isVisuallyHidden(wrappingLabel) && wrappingLabel.textContent.trim().length > 0)
+      const ariaLabel = (field.getAttribute('aria-label') || '').trim()
+      const ariaLabelledBy = (field.getAttribute('aria-labelledby') || '').trim()
+      const hasLabelledBy = Boolean(
+        ariaLabelledBy &&
+          ariaLabelledBy.split(/\s+/).some((refId) => (document.getElementById(refId)?.textContent?.trim() || '').length > 0)
+      )
+      const titleAttr = (field.getAttribute('title') || '').trim()
+
+      if (!hasVisibleLabel && !ariaLabel && !hasLabelledBy && !titleAttr) {
+        unlabeledInputCount++
+        if (unlabeledInputCount <= 5) {
+          add('fail', 'form-input-unlabeled', labelOf(field), `form control <${field.tagName.toLowerCase()}${type ? `[type="${type}"]` : ''}> lacks an associated <label for>, wrapping <label>, or aria-label`)
+        }
+      } else if (
+        !hasVisibleLabel &&
+        field.hasAttribute('placeholder') &&
+        type !== 'search' &&
+        !['checkbox', 'radio', 'range'].includes(type)
+      ) {
+        placeholderOnlyCount++
+        if (placeholderOnlyCount <= 4) {
+          add('warn', 'form-placeholder-only', labelOf(field), `form field relies on placeholder ("${field.getAttribute('placeholder')?.slice(0, 32)}") without a visible <label>; placeholders disappear while typing`)
+        }
+      }
+
+      if (field.getAttribute('aria-invalid') === 'true') {
+        const descIds = `${field.getAttribute('aria-describedby') || ''} ${field.getAttribute('aria-errormessage') || ''}`.trim()
+        const hasValidDesc = Boolean(
+          descIds &&
+            descIds.split(/\s+/).some((refId) => {
+              const target = document.getElementById(refId)
+              return target && !isVisuallyHidden(target) && target.textContent.trim().length > 0
+            })
+        )
+        if (!hasValidDesc) {
+          invalidNoDescCount++
+          if (invalidNoDescCount <= 4) {
+            add('warn', 'form-invalid-no-describedby', labelOf(field), 'invalid form field (aria-invalid="true") lacks aria-describedby/aria-errormessage pointing to a visible error message')
+          }
+        }
+      }
+    }
+
+    let orphanLabelCount = 0
+    for (const lbl of document.querySelectorAll('label[for]')) {
+      if (inStage(lbl) || isVisuallyHidden(lbl)) continue
+      const targetId = (lbl.getAttribute('for') || '').trim()
+      if (targetId && !document.getElementById(targetId)) {
+        orphanLabelCount++
+        if (orphanLabelCount <= 4) {
+          add('fail', 'form-label-orphan', labelOf(lbl), `<label for="${targetId}"> references a non-existent element ID`)
+        }
+      }
+    }
+
+    for (const fs of document.querySelectorAll('fieldset')) {
+      if (inStage(fs) || isVisuallyHidden(fs)) continue
+      if (!fs.querySelector('input, select, textarea')) continue
+      const legend = fs.querySelector(':scope > legend')
+      if (!legend || legend.textContent.trim().length === 0) {
+        add('warn', 'fieldset-missing-legend', labelOf(fs), '<fieldset> grouping form inputs lacks a descriptive <legend>')
+      }
+    }
+
+    // 11j. Modals & Dialogs: accessible name, focusable close button, labeled dismiss button
+    const dialogCandidates = [...document.querySelectorAll('dialog[open], [role="dialog"], [role="alertdialog"]')].filter(
+      (d) => !inStage(d) && !isVisuallyHidden(d)
+    )
+    const dialogRoots = dialogCandidates.filter((d) => !dialogCandidates.some((other) => other !== d && other.contains(d)))
+    for (const dlg of dialogRoots) {
+      const dlgLabel = (dlg.getAttribute('aria-label') || '').trim()
+      const dlgLby = (dlg.getAttribute('aria-labelledby') || '').trim()
+      const hasDlgName = Boolean(
+        dlgLabel ||
+          (dlgLby && dlgLby.split(/\s+/).some((id) => (document.getElementById(id)?.textContent?.trim() || '').length > 0))
+      )
+      if (!hasDlgName) {
+        add('fail', 'dialog-missing-accessible-name', labelOf(dlg), 'open dialog lacks an accessible name via aria-labelledby or aria-label')
+      }
+
+      const focusableBtns = [...dlg.querySelectorAll('button')].filter(
+        (b) => !isVisuallyHidden(b) && !isDisabledEl(b)
+      )
+      if (focusableBtns.length === 0) {
+        add('fail', 'dialog-missing-close', labelOf(dlg), 'open dialog has no keyboard-focusable close or action <button>')
+      }
+      for (const btn of focusableBtns) {
+        const visibleText = btn.textContent.replace(/\s+/g, ' ').trim()
+        const resolved = resolveControlName(btn)
+        if ((visibleText === '' || bareSymbolRe.test(visibleText)) && (resolved === '' || bareSymbolRe.test(resolved))) {
+          add('fail', 'dialog-close-unlabeled', labelOf(btn), 'dialog close button uses an unlabeled icon or "×" symbol; add aria-label="Close dialog"')
+        }
+      }
+    }
+
+    // 11k. Custom Dropdown / Combobox / Menu Trigger ARIA
+    let dropdownAriaFails = 0
+    for (const trig of document.querySelectorAll('[role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="menu"]')) {
+      if (inStage(trig) || isVisuallyHidden(trig)) continue
+      const expanded = trig.getAttribute('aria-expanded')
+      if (expanded !== 'true' && expanded !== 'false') {
+        dropdownAriaFails++
+        if (dropdownAriaFails <= 4) {
+          add('fail', 'dropdown-trigger-missing-aria', labelOf(trig), `custom dropdown/combobox trigger lacks aria-expanded="true|false"`)
         }
       }
     }

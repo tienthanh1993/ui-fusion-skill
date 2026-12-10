@@ -299,8 +299,8 @@ export function App() {
                 </div>
 
                 <div className="fl-field">
-                  <span className="fl-field__label">Sensor module</span>
                   <fieldset className="fl-radios">
+                    <legend className="fl-field__label">Sensor module</legend>
                     {PACKS.map((p) => (
                       <label key={p.id} className="fl-radio-item">
                         <span className="fl-radio-left">

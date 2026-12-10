@@ -1,11 +1,11 @@
 {
-  "url": "http://127.0.0.1:56209/",
+  "url": "http://127.0.0.1:57088/",
   "mode": "hero",
   "dark": false,
   "status": "failed",
   "counts": {
     "fail": 48,
-    "warn": 9
+    "warn": 10
   },
   "metrics": {
     "mode": "hero",
@@ -238,6 +238,17 @@
       "evidence": {
         "scrollWidth": 1624,
         "innerWidth": 390
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button.crush-btn",
+      "message": "mobile interactive control renders at 18x30px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 18,
+        "height": 30
       }
     },
     {

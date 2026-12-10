@@ -531,6 +531,11 @@ input {
   padding: 0;
 }
 
+.fl-radios > legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+
 .fl-radio-item {
   display: flex;
   align-items: center;
@@ -644,6 +649,13 @@ input {
 .fl-footer__links {
   display: flex;
   gap: 24px;
+}
+
+.fl-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 0;
 }
 
 .fl-footer__links a:hover {

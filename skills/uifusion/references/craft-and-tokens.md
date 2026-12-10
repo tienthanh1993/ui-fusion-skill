@@ -13,8 +13,9 @@ The difference between "generated UI" and "crafted product UI" lives in small ge
 - **No fictional masthead clutter.** Avoid slapping an invented monogram + brand name + full sidebar inside every small crop. Show brand chrome only where the real app shows it.
 - **Space serves the payoff.** Never leave an empty mid-window void pushing the result toward the crop, never leave dead canvas below a phone's last row, and never stretch row gaps to fill height (`loose list`).
 
-## 2. Spacing, Optical Centering & Geometry
+## 2. Spacing Rhythm, Grid, Optical Centering & Geometry
 
+- **4px / 8px spacing scale & layout grids:** Build rhythm from a `4px` micro-step and `8px` primary grid (`--uf-space-1: 4px`, `8px`, `12px`, `16px`, `24px`, `32px`, `48px`, `64px`). Use a 12-column grid for multi-region macro page alignment where helpful, and pair it freely with CSS Grid (`minmax(0, 1fr)`), asymmetric splits, Bento compositions, and `@container` queries rather than forcing uniform 12-column wrappers onto every component.
 - **Fit text before sizing boxes.** A control's `border-box` must hold content + padding + border cleanly (`line-height >= 1.3` for small text). Flex centering never fixes an under-sized box.
 - **Consistent insets:**
   - Words keep `>= 12px` inset from any window, card, panel, or hovered row edge (under `8px` triggers `tight inset`).
@@ -36,7 +37,8 @@ The difference between "generated UI" and "crafted product UI" lives in small ge
 
 ## 3. Icons, Logos & Imagery Craft
 
-- **One icon pack, one stroke weight, one optical size** per surface (`14px–16px` inside UI). Never mix filled and thin outline glyphs in the same nav, toolbar, or list (`mixed icons`), and never hand-draw crude ad-hoc UI icons when a clean icon pack (Lucide, Phosphor, SF-style kit glyphs, Heroicons, Tabler) exists.
+- **One icon pack, one stroke weight, consistent even sizes** per surface (`14px` filled inline micro, `16px` UI controls/buttons, `20px–24px` nav/headers, `32px` feature spots). Never mix filled and thin outline glyphs in the same nav, toolbar, or list (`mixed icons`), and never hand-draw crude ad-hoc UI icons when a clean icon pack (Lucide, Phosphor, SF-style kit glyphs, Heroicons, Tabler) exists.
+- **Icon accessibility (mandatory):** Mark decorative icons paired with visible labels as `aria-hidden="true"` (and `focusable="false"` on inline SVGs) so assistive technology does not read raw icon noise. Every standalone icon-only `<button>` or `<a href>` MUST carry an accessible name via `aria-label`, `aria-labelledby`, or `.sr-only` text (`icon-button-unlabeled`).
 - **Small icons (`<= 14px`) use filled forms**; thin strokes turn wiry at small scales.
 - **Opaque icon colors only.** Never color multi-stroke SVGs with `rgba(...)` translucent ink — crossing strokes double-blend (`onion skin`). Use opaque hex/token colors (`--ss-icon`, `--uf-ink-muted`) and fade the whole `<svg>` via `opacity` if needed.
 - **Even glyphs in even boxes.** Placing an odd-dimensioned icon (`15px`) inside an even button (`32px`) causes sub-pixel snapping when motion stops.

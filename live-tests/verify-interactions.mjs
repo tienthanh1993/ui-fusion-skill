@@ -122,7 +122,7 @@ try {
     const dialogClosed = await page.locator('dialog.mr-drawer').evaluate((d) => !d.open)
     assert(dialogClosed, 'Native <dialog> closed cleanly via Escape')
 
-    // Verify persistent role="alert" banner after rollback & dismissible role="status" toast on New release
+    // Verify persistent role="alert" banner after rollback & dismiss
     assert(
       (await page.locator('[role="alert"]').textContent())?.includes('Rollback active:'),
       'Rollback raised persistent role="alert" banner'
@@ -130,22 +130,54 @@ try {
     await page.getByRole('button', { name: 'Dismiss alert' }).click()
     assert((await page.locator('[role="alert"]').count()) === 0, 'Dismiss alert button closed the banner')
 
+    // Verify native <dialog> Release Form Modal: <optgroup>, blur/submit validation, aria-invalid/describedby, focus restore & toast
     await page.getByRole('button', { name: 'New release' }).click()
+    assert(await page.locator('dialog.mr-modal').evaluate((d) => d.open), 'Deploy release <dialog> opened via showModal()')
+    assert((await page.locator('#deploy-service optgroup').count()) === 2, 'Target service <select> groups options via <optgroup>')
+
+    // Escape closes modal and restores focus to trigger
+    await page.keyboard.press('Escape')
+    assert(await page.locator('dialog.mr-modal').evaluate((d) => !d.open), 'Deploy modal closed via Escape')
+    await page.waitForTimeout(80)
+    const restoredToTrigger = await page.evaluate(() => document.activeElement?.textContent?.trim() === 'New release')
+    assert(restoredToTrigger, 'Closing deploy modal restored keyboard focus to New release trigger')
+
+    // Re-open, submit invalid SHA -> aria-invalid + aria-describedby error + focus moves to invalid field
+    await page.getByRole('button', { name: 'New release' }).click()
+    await page.locator('#deploy-sha').fill('bad!')
+    await page.getByRole('button', { name: 'Queue release' }).click()
+    assert((await page.locator('#deploy-sha').getAttribute('aria-invalid')) === 'true', 'Invalid SHA sets aria-invalid="true"')
+    assert((await page.locator('#deploy-sha').getAttribute('aria-describedby')) === 'deploy-sha-err', 'Invalid SHA links aria-describedby to error')
+    assert(await page.locator('#deploy-sha-err').isVisible(), 'Actionable SHA error message is visible')
+
+    // Fixing SHA clears error immediately on change, submitting adds row & shows dismissible role="status" toast
+    await page.locator('#deploy-sha').fill('9a4f2c1')
+    assert((await page.locator('#deploy-sha').getAttribute('aria-invalid')) === null, 'Valid SHA immediately cleared aria-invalid')
+    await page.getByRole('button', { name: 'Queue release' }).click()
+    assert(await page.locator('dialog.mr-modal').evaluate((d) => !d.open), 'Valid submit closed deploy modal')
     assert(
-      (await page.locator('.mr-toast[role="status"]').textContent())?.includes('Canary release queued'),
-      'New release triggered accessible role="status" toast'
+      (await page.locator('.mr-toast[role="status"]').textContent())?.includes('Queued rel-815'),
+      'Valid release submit triggered accessible role="status" toast'
+    )
+    assert(
+      (await page.locator('.mr-pag-context').textContent())?.includes('of 13 deployments'),
+      'New release incremented deployment count to 13'
     )
     await page.getByRole('button', { name: 'Dismiss notification' }).click()
     assert((await page.locator('.mr-toast[role="status"]').count()) === 0, 'Dismiss notification closed the toast')
 
     await page.close()
-    console.log('INTERACTION PASS [02-live-workspace]: sort, pagination+URL sync, empty state, Intl disclosure, Enter drawer, ARIA alert/toast')
+    console.log('INTERACTION PASS [02-live-workspace]: sort, pagination+URL sync, empty state, Intl disclosure, Enter drawer, modal form validation+<optgroup>+Esc restore, ARIA alert/toast')
   })
 
   // 3. Fjordline editorial storefront interactions
   await withVite('live-tests/03-chromatic-editorial', async (url) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
     await page.goto(url, { waitUntil: 'load' })
+    assert(
+      (await page.locator('fieldset.fl-radios > legend').textContent())?.trim() === 'Sensor module',
+      'Fjordline radio fieldset exposes semantic <legend>'
+    )
     await page.getByRole('tab', { name: 'Baltic Slate' }).click()
     assert((await page.locator('.fl-dial-stage').getAttribute('data-finish')) === 'slate', 'Finish switched to Baltic Slate')
     await page.getByLabel('Full Polar Logger').check()

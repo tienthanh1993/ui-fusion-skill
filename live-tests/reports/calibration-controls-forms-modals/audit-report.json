@@ -1,0 +1,230 @@
+{
+  "url": "http://127.0.0.1:59472/",
+  "mode": "workspace",
+  "dark": false,
+  "status": "failed",
+  "counts": {
+    "fail": 8,
+    "warn": 11
+  },
+  "metrics": {
+    "mode": "workspace",
+    "phase": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollWidth": 1440,
+    "scrollHeight": 900,
+    "fontFamilies": [
+      "arial"
+    ],
+    "bodyFontSizes": [
+      {
+        "px": 18,
+        "sample": "h3 (\"Skipped Heading Level & Un\")"
+      },
+      {
+        "px": 15,
+        "sample": "label (\"Account identifier\")"
+      },
+      {
+        "px": 13.33,
+        "sample": "button (\"Bookmark\")"
+      }
+    ],
+    "stageCount": 0,
+    "checkedTextNodes": 13,
+    "checkedContrastNodes": 13
+  },
+  "stress": {
+    "enabled": false,
+    "profiles": [
+      "unbroken",
+      "long-copy",
+      "numbers",
+      "vi-i18n"
+    ],
+    "desktopMutations": [],
+    "mobileMutations": []
+  },
+  "artifacts": {
+    "desktopOpening": "desktop-opening.png",
+    "mobileOpening": "mobile-opening.png",
+    "mobileFull": "mobile-full.png",
+    "reducedMotion": "reduced-motion.png"
+  },
+  "findings": [
+    {
+      "severity": "warn",
+      "rule": "heading-level-skip",
+      "phase": "desktop",
+      "element": "h3",
+      "message": "heading <h3> \"Skipped Heading Level & Unlabeled Ic\" skips level(s) after <h1>; advance heading levels sequentially",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "icon-button-unlabeled",
+      "phase": "desktop",
+      "element": "button.tiny-icon-btn",
+      "message": "icon-only <button> has no accessible name; add aria-label, aria-labelledby, or visually-hidden text",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "nested-interactive",
+      "phase": "desktop",
+      "element": "a.bad-card > button",
+      "message": "interactive <button> is nested inside <a>; use CSS stretched-link on card title instead of nesting interactive controls",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "form-input-unlabeled",
+      "phase": "desktop",
+      "element": "input",
+      "message": "form control <input[type=\"text\"]> lacks an associated <label for>, wrapping <label>, or aria-label",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "form-placeholder-only",
+      "phase": "desktop",
+      "element": "input",
+      "message": "form field relies on placeholder (\"Work email address\") without a visible <label>; placeholders disappear while typing",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "form-invalid-no-describedby",
+      "phase": "desktop",
+      "element": "input",
+      "message": "invalid form field (aria-invalid=\"true\") lacks aria-describedby/aria-errormessage pointing to a visible error message",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "form-label-orphan",
+      "phase": "desktop",
+      "element": "label",
+      "message": "<label for=\"nonexistent-input-id\"> references a non-existent element ID",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "fieldset-missing-legend",
+      "phase": "desktop",
+      "element": "fieldset",
+      "message": "<fieldset> grouping form inputs lacks a descriptive <legend>",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "dialog-missing-accessible-name",
+      "phase": "desktop",
+      "element": "div.fake-dlg",
+      "message": "open dialog lacks an accessible name via aria-labelledby or aria-label",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "dialog-missing-close",
+      "phase": "desktop",
+      "element": "div.fake-dlg",
+      "message": "open dialog has no keyboard-focusable close or action <button>",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "dialog-close-unlabeled",
+      "phase": "desktop",
+      "element": "button",
+      "message": "dialog close button uses an unlabeled icon or \"×\" symbol; add aria-label=\"Close dialog\"",
+      "evidence": {}
+    },
+    {
+      "severity": "fail",
+      "rule": "dropdown-trigger-missing-aria",
+      "phase": "desktop",
+      "element": "button",
+      "message": "custom dropdown/combobox trigger lacks aria-expanded=\"true|false\"",
+      "evidence": {}
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "desktop",
+      "element": "span",
+      "message": "flex item in a.bad-card lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "a.bad-card"
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button.tiny-icon-btn",
+      "message": "mobile interactive control renders at 18x18px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 18,
+        "height": 18
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "input",
+      "message": "mobile interactive control renders at 13x13px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 13,
+        "height": 13
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button",
+      "message": "mobile interactive control renders at 76.02x21px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 76.02,
+        "height": 21
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button",
+      "message": "mobile interactive control renders at 92.31x21px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 92.31,
+        "height": 21
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "small-touch-target",
+      "phase": "mobile",
+      "element": "button",
+      "message": "mobile interactive control renders at 23.8x21px (WCAG 2.2 minimum 24x24px; aim for >= 40px)",
+      "evidence": {
+        "width": 23.8,
+        "height": 21
+      }
+    },
+    {
+      "severity": "warn",
+      "rule": "missing-min-width-zero",
+      "phase": "mobile",
+      "element": "span",
+      "message": "flex item in a.bad-card lacks defensive min-width: 0; long unbroken tokens can blow out the row",
+      "evidence": {
+        "parent": "a.bad-card"
+      }
+    }
+  ]
+}

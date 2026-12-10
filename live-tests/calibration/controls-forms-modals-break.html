@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Controls, Forms, Modals, Cards & Dropdowns Calibration Fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      background: #ffffff;
+      color: #14171a;
+    }
+    main { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    h1 { margin: 0; font-size: 28px; }
+    h3 { margin: 0 0 6px; font-size: 18px; }
+    :focus-visible { outline: 2px solid #0f52ba; outline-offset: 2px; }
+    .tiny-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 1px solid #444;
+      background: #fff;
+      color: #14171a;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    form { display: flex; flex-direction: column; gap: 12px; max-width: 440px; }
+    input[type="text"], input[type="email"] {
+      padding: 8px 10px;
+      border: 1px solid #666;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    fieldset { border: 1px solid #ccc; border-radius: 6px; padding: 10px 12px; }
+    .bad-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid #999;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #14171a;
+      max-width: 420px;
+    }
+    .fake-dlg {
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      max-width: 420px;
+    }
+    dialog.open-dlg {
+      position: static;
+      margin: 0;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Controls, Forms, Modals & Dropdowns Fixture</h1>
+
+    <!-- Deliberate heading skip: h1 -> h3 -->
+    <section>
+      <h3>Skipped Heading Level & Unlabeled Icon Button</h3>
+      <!-- Icon-only button missing aria-label AND smaller than 24x24px on mobile -->
+      <button type="button" class="tiny-icon-btn">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <circle cx="6" cy="6" r="4" fill="currentColor" />
+        </svg>
+      </button>
+    </section>
+
+    <section>
+      <h3>Broken Form Controls</h3>
+      <form>
+        <!-- Unlabeled text input -->
+        <input type="text" name="raw_token" />
+
+        <!-- Orphan <label for> pointing to missing ID -->
+        <label for="nonexistent-input-id">Account identifier</label>
+
+        <!-- Placeholder-only email input + aria-invalid without aria-describedby -->
+        <input
+          type="email"
+          name="work_email"
+          placeholder="Work email address"
+          aria-label="Work email address"
+          aria-invalid="true"
+        />
+
+        <!-- Fieldset missing <legend> -->
+        <fieldset>
+          <label><input type="checkbox" name="opt_in" /> Receive release digest</label>
+        </fieldset>
+      </form>
+    </section>
+
+    <section>
+      <h3>Broken Interactive Card & Dropdown Trigger</h3>
+      <!-- Nested interactive <button> inside <a href> -->
+      <a href="#details" class="bad-card">
+        <span>Release Pipeline Overview</span>
+        <button type="button">Bookmark</button>
+      </a>
+
+      <!-- Custom dropdown trigger missing aria-expanded -->
+      <div style="margin-top: 12px;">
+        <button type="button" aria-haspopup="menu">More actions</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Broken Dialogs</h3>
+      <!-- Dialog missing accessible name AND missing close button -->
+      <div role="dialog" class="fake-dlg">
+        <p>Unlabeled dialog with no close button.</p>
+      </div>
+
+      <!-- Open dialog with unlabeled "×" close button -->
+      <dialog open class="open-dlg" aria-label="Changelog preview" style="margin-top: 12px;">
+        <p>Release 2.4 shipped.</p>
+        <button type="button">×</button>
+      </dialog>
+    </section>
+  </main>
+</body>
+</html>

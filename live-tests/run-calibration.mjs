@@ -2,6 +2,7 @@
 //   Suite A: 17/17 AI-slop design/copy/typography/contrast faults (slop.html)
 //   Suite B: 9/9 long/oversized content & layout-break faults (overflow-break.html)
 //   Suite C: 18/18 keyboard focus, table, pagination, Intl formatting & alert faults (interaction-data-break.html)
+//   Suite D: 13/13 buttons/icons, forms, dialogs, nested cards & dropdown faults (controls-forms-modals-break.html)
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -103,4 +104,20 @@ await runFixture('live-tests/calibration/interaction-data-break.html', 'calibrat
   'alert-color-only',
 ])
 
-console.log('\nCALIBRATION PASSED: audit.mjs caught 17/17 AI-slop + 9/9 overflow/stress + 18/18 interaction/data-UX faults!')
+await runFixture('live-tests/calibration/controls-forms-modals-break.html', 'calibration-controls-forms-modals', ['--mode', 'workspace', '--no-stress'], [
+  'icon-button-unlabeled',
+  'form-input-unlabeled',
+  'form-label-orphan',
+  'dialog-missing-accessible-name',
+  'dialog-missing-close',
+  'dialog-close-unlabeled',
+  'nested-interactive',
+  'dropdown-trigger-missing-aria',
+  'heading-level-skip',
+  'form-invalid-no-describedby',
+  'form-placeholder-only',
+  'fieldset-missing-legend',
+  'small-touch-target',
+])
+
+console.log('\nCALIBRATION PASSED: audit.mjs caught 17/17 AI-slop + 9/9 overflow/stress + 18/18 data-UX + 13/13 controls/forms/modals faults (57/57)!')
