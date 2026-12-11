@@ -971,14 +971,7 @@ export function App() {
                   {pagedRows.map((item) => {
                     const exactDate = `${fullDateFmt.format(new Date(item.deployedAt))} UTC`
                     return (
-                      <tr
-                        key={item.id}
-                        onClick={(e) => {
-                          if (window.getSelection()?.toString()) return
-                          if ((e.target as HTMLElement).closest('button, a, input, select')) return
-                          setSelectedId(item.id)
-                        }}
-                      >
+                      <tr key={item.id}>
                         <th scope="row">
                           <button
                             type="button"

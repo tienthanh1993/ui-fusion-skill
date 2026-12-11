@@ -16,12 +16,12 @@ Prefer native interactive HTML elements (`<button>`, `<a href>`, `<input>`, `<se
 | **Buttons (`<button>`, `role="button"`)** | Activates on **both `Enter` and `Space`** (call `e.preventDefault()` on `Space` for custom controls so the viewport does not scroll). | Clickable `<div>` with `onClick` only and `tabIndex` omitted (`clickable-not-keyboard-accessible`). |
 | **Links (`<a href>`)** | Activates on **`Enter` only** (`Space` preserves native page scrolling). | Attaching a `Space` click handler to `<a>` or omitting `href`. |
 | **Checkboxes, Radios & Switches** | Toggles on **`Space`** (`role="radiogroup"` navigates options via `Arrow` keys). | Forcing `Enter` to toggle checkboxes inside a form. |
-| **Interactive Table Rows / Selectable List Items** | Place a native `<button type="button">` or `<a href>` inside the **primary identifier cell** as the keyboard and screen-reader entry point (never add `tabIndex={0}` or `aria-selected` directly on a plain `<table>` `<tr>` outside `role="grid"` — enforced by `table-row-focusable-no-grid` and `clickable-row-no-button`). If adding pointer convenience `onClick` on `<tr>`, ignore active text selections (`window.getSelection()?.toString()`) and clicks originating inside nested interactive controls. | Mouse-only `onClick` on `<tr>`, or focusable `<tr tabIndex={0}>` without `role="grid"`. |
+| **Row Actions in Native Tables** | Put a native `<button type="button">` or `<a href>` inside the **primary identifier cell**. | Any click handler on a native `<tr>`, even with a child control; a row tab stop or `aria-selected` on a plain table row. |
 | **Composite Widgets (Tabs, Menus, Grids)** | Use roving `tabindex` (`0` on active item, `-1` on siblings) + `Arrow` keys + `Home`/`End`; `Escape` dismisses open menus/popovers/dialogs and restores focus to the trigger. | Leaving 40 individual tab/menu items in the primary `Tab` stop order. |
 
 ### Unmistakable Focus Visibility (WCAG 2.2)
 - **Never suppress focus outlines without an equivalent visible replacement.** Removing `outline: none` / `outline: 0` with no high-contrast `box-shadow`, border, or ring fails `focus-indicator-missing`.
-- **Use `:focus-visible`** for buttons, links, tabs, interactive rows, and controls (keep `:focus` visible on text inputs/selects) so keyboard users always see a crisp indicator without leaving rings on mouse clicks:
+- **Use `:focus-visible`** for buttons, links, tabs, and other controls (keep `:focus` visible on text inputs/selects) so keyboard users always see a crisp indicator without leaving rings on mouse clicks:
   ```css
   :focus-visible {
     outline: 2px solid var(--uf-focus-ring, var(--uf-accent));
@@ -46,6 +46,36 @@ Prefer native interactive HTML elements (`<button>`, `<a href>`, `<input>`, `<se
   - Use comfortable row padding (`8px–12px` dense, `12px–16px` standard) and crisp `1px` row dividers.
   - Wrap wide tables in a keyboard-scrollable container (`<div role="region" aria-labelledby="..." tabIndex={0}>` with `overflow-x: auto; max-inline-size: 100%`) or provide a clean `@container` mobile reflow.
 
+### Sticky column headings in a table panel
+
+Choose one vertical scroller. For a long, independently scrolling table, give the panel a maximum block size, put both axes of overflow on that same panel, and stick the individual column headers to its top edge:
+
+```css
+.records-scroll { max-block-size: min(32rem, 65dvh); overflow: auto; }
+.records { border-collapse: separate; border-spacing: 0; }
+.records thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--uf-surface-raised);
+  border-block-end: 1px solid var(--uf-line);
+}
+```
+
+Use the labeled keyboard-scrollable region above. Avoid `overflow: hidden` on another wrapper for rounded corners if it changes the sticky scroll ancestor or clips focus outlines. If headings must stick to the **page** instead, keep them out of intervening overflow containers and offset them by the actual height of any fixed/sticky bars above; for wide mobile tables, prefer an intentional panel or a responsive reflow rather than combining page stickiness with an intervening horizontal scroller. Reserve corresponding scroll clearance for focused controls. If pinning a first column too, stack the corner header above both pinned layers. A short table usually needs no sticky header.
+
+### Native row actions
+
+Keep `<tr>` structural: no row click/key handlers, faux button role, or row tab stop. Even a guarded row click with a valid child action is disallowed by UIFusion's stricter convention, not automatically a WCAG violation. Put the action on the child alone: a link for navigation, a button for an in-place action. Keep selection and other actions independent; enlarge the control **within its own cell**, not over sibling controls. Use `tr:focus-within` or `tr:hover` for visual context without adding row activation.
+
+```jsx
+<tr>
+  <th scope="row"><a href="/batches/B-42">Batch B-42</a></th>
+  <td>Ready</td>
+  <td><button type="button" onClick={() => openActions('B-42')}>Actions<span className="sr-only"> for Batch B-42</span></button></td>
+</tr>
+```
+
 ### Sorting, Filtering & Deterministic Default Sort
 - **Threshold for rich table controls:** Compact static summaries (`<= 10` rows) may remain plain semantic tables. Multi-record operational tables (`> 10–15` rows or dynamically growing datasets) should support **sorting**, **filtering/search**, and **pagination**.
 - **Deterministic visible default sort:** Always define a default sort column (e.g., updated date, created date, or name) with a stable secondary tie-breaker (e.g., `id`) so record ordering never drifts across pages.
@@ -60,7 +90,7 @@ Prefer native interactive HTML elements (`<button>`, `<a href>`, `<input>`, `<se
   ```
 - **Distinct empty & loading states:** Separate **truly empty data** (zero records exist -> clear onboarding/create action) from **zero filter matches** (filters/search hide all rows -> clear message + one-click `"Clear filters"` button). Keep loading skeletons height-matched to table rows to prevent layout jump.
 - **Keyboard navigation by table archetype:**
-  - **Standard browse/action table:** Natural `Tab` movement through sortable header buttons, **native `<button>`/`<a href>` triggers inside the primary cell** (never focusable `<tr tabIndex={0}>` on a plain `<table>`), row checkboxes, and action buttons. Keep `<thead>` sticky on tall scrolling tables when context helps, and consider showing per-status counts on status filter pills for rapid triage. Do **not** hijack Arrow keys on standard read tables.
+  - **Standard browse/action table:** Natural `Tab` movement through sortable header buttons, primary cell links or buttons, row checkboxes, and separate action buttons. Consider per-status counts on status filter controls when they help triage. Do **not** hijack Arrow keys on standard read tables.
   - **Interactive data grid / spreadsheet:** Apply `role="grid"` with roving `tabindex`, `ArrowUp/Down/Left/Right`, `Home`/`End`, and `Enter`/`Escape` for cell edit mode.
 
 ---
@@ -101,6 +131,12 @@ Never hardcode locale-specific separators, currency symbols, or date orders (`MM
 | **Missing / Null Data Cells** | Explicit consistent placeholder (`—` inside `<td>` or `<dd>`, with `aria-label="Not available"` or `"No data"`) | Distinguish null/missing data from numeric `0`. Standalone `—` inside `<td>`/`<dd>` is exempted from prose `copy-em-dash` checks. |
 
 ---
+
+### Give KPIs and charts an explicit data scope
+
+Label the measure, population/filter, date window, and unit close to the values; include timezone or comparison baseline when it changes interpretation. When a KPI and chart title imply the same total, derive both from the same filtered data **before** table pagination and reconcile their raw values before display rounding. For distinct scopes, state the difference rather than implying the chart explains the KPI.
+
+**Example:** “Settled volume · 1–7 Jun · USD” shows `$1,200` and its daily chart sums to `$1,200` across all matching records, not just page 1. Switching to a different date window updates both. If the chart instead shows only cards, label it “Card settlements · 1–7 Jun · USD” and keep its lower total explicitly scoped. Do not sum non-additive measures (averages, percentages, running balances); verify the appropriate relationship instead. Use [targeted live checks](./verify-and-review.md#targeted-live-checks-for-real-data-surfaces) to confirm the labels and figures after changing state.
 
 ## 5. Alerts, Banners & Notifications
 

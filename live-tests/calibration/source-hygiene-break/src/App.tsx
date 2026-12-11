@@ -16,11 +16,23 @@ export function App() {
       <table>
         <tbody>
           {items.map((id) => (
-            <tr key={id} tabIndex={0} onClick={() => handleDelete(id)}>
+            <tr key={id} tabIndex={0}>
               <td>{id}</td>
               <td>{fmt.format(1200)}</td>
             </tr>
           ))}
+          <tr data-test="guarded-row"
+            data-amount={items.length > 0 ? 'active' : 'empty'}
+            onClick={(event) => {
+              if (window.getSelection()?.toString() || (event.target as HTMLElement).closest('button')) return
+              handleDelete('LP-101')
+            }}
+          >
+            <td><button type="button" onClick={() => handleDelete('LP-101')}>Guarded row with child action</button></td>
+          </tr>
+          <tr data-example="onClick" className={items.map((id) => id).join(' ')}>
+            <td><button type="button" onClick={() => handleDelete('LP-101')}>Native child action only</button></td>
+          </tr>
         </tbody>
       </table>
       <dialog open>

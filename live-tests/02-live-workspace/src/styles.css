@@ -699,7 +699,6 @@ textarea,
 }
 
 .mr-table tbody tr {
-  cursor: pointer;
   transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 

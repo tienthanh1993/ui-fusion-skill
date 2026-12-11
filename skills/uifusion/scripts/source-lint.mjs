@@ -58,6 +58,46 @@ function relPath(file) {
   return relative(rootDir, file).replace(/\\/g, '/') || file.replace(/\\/g, '/')
 }
 
+// Read explicit row attributes without treating `>` in an arrow function or quoted
+// value as the end of the tag. Spread props and indirect handlers need live review.
+function rowAttributeNames(source, start, isHtml) {
+  const names = new Set()
+  const token = /\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[\w:-]+|[^]/gy
+  const htmlToken = /\s+|"[^"]*"|'[^']*'|[\w:-]+|[^]/gy
+  const scanner = isHtml ? htmlToken : token
+  scanner.lastIndex = start
+  let depth = 0
+  let awaitingValue = false
+  let match
+  while ((match = scanner.exec(source))) {
+    const [part] = match
+    if (/^\s|^\/[*\/]/.test(part)) continue
+    if (!isHtml) {
+      if (part === '{') {
+        if (depth === 0) awaitingValue = false
+        depth++
+        continue
+      }
+      if (depth > 0) {
+        if (part === '}') depth--
+        continue
+      }
+    }
+    if (part === '>') break
+    if (awaitingValue) {
+      if (isHtml && !/^["']/.test(part)) {
+        while (/[^\s>]/.test(source[scanner.lastIndex] ?? '')) scanner.lastIndex++
+      }
+      awaitingValue = false
+    } else if (part === '=') {
+      awaitingValue = true
+    } else if (/^[\w:-]+$/.test(part)) {
+      names.add(part.toLowerCase())
+    }
+  }
+  return names
+}
+
 export function lintProject(dir) {
   const files = collectFiles(dir).map((path) => ({
     path,
@@ -128,19 +168,18 @@ export function lintProject(dir) {
       }
     }
 
-    // 3b. <tr onClick={...}> whose row body contains no <button> or <a href>
-    const trClickRe = /<tr\b[^>]*\bonClick\s*=/g
+    // 3b. The native control owns the action, even if the row also contains one.
+    const trOpenRe = /<tr(?=[\s/>])/gi
     let m
-    while ((m = trClickRe.exec(mf.content))) {
-      const closeIdx = mf.content.indexOf('</tr>', m.index)
-      const rowBlock = closeIdx > m.index ? mf.content.slice(m.index, closeIdx) : mf.content.slice(m.index, m.index + 800)
-      if (!/<(button|a)\b/i.test(rowBlock)) {
+    while ((m = trOpenRe.exec(mf.content))) {
+      const names = rowAttributeNames(mf.content, trOpenRe.lastIndex, mf.isHtml)
+      if (names.has('onclick') || names.has('onclickcapture')) {
         add(
           'fail',
           'clickable-row-no-button',
           mf.rel,
           lineOfIndex(mf.content, m.index),
-          '<tr onClick> has no native <button> or <a> inside the row for keyboard/screen-reader activation'
+          'move the click handler off <tr> and onto a native <button> or <a href> inside the primary cell; the row itself must not handle clicks'
         )
       }
     }

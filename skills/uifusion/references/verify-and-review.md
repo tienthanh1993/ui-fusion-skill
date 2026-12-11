@@ -20,7 +20,7 @@ node skills/uifusion/scripts/source-lint.mjs "<project-dir>" --gate
 | | `missing-safe-area-inset` | WARN | Fixed/sticky chrome lacks `env(safe-area-inset-*)` padding for notched screens |
 | | `missing-viewport-fit-cover` | WARN | Fixed/sticky layout lacks `viewport-fit=cover` in viewport meta |
 | | `missing-overscroll-contain` | WARN | Dialog/modal/drawer styles lack `overscroll-behavior: contain` |
-| **Interactive Semantics** | `clickable-row-no-button` | FAIL | `<tr tabIndex={0}>` outside `role="grid"`, or `<tr onClick>` without a native `<button>`/`<a>` inside the row |
+| **Interactive Semantics** | `clickable-row-no-button` | FAIL | Explicit click handler on a native `<tr>` (including a guarded handler with child controls), or a focusable row outside `role="grid"`. The historical rule ID is unchanged. |
 | | `clickable-div-no-control` | FAIL | Non-backdrop `<div onClick>` / `<span onClick>` without native `<button>`/`<a>` or ARIA role |
 | **Forms & Recovery** | `paste-blocked` | FAIL | `onPaste` calls `preventDefault()`, blocking password managers and user copy/paste |
 | | `missing-beforeunload-guard` | WARN | Stateful `<form onSubmit>` lacks a `beforeunload` guard for unsaved edits |
@@ -180,6 +180,16 @@ Inspect every captured PNG directly with your image-reading tool. Fix the **larg
 | Missing focus ring, unaligned table numbers, raw `<div>` tables, or toast blocking CTAs | Add `:focus-visible` (`>= 3:1`) + `scroll-margin-top`; use semantic `<table>`/`<th scope="col">` with `aria-sort` & `tabular-nums`; wrap pagination in `<nav>` with context & `aria-current="page"`; classify alerts with icon + `role="alert"`/`role="status"` |
 | Placeholder-only form inputs, unlabeled icon buttons, nested card links, or trapped custom modals | Add visible `<label for>` + `aria-invalid`/`aria-describedby` + `<fieldset>`/`<legend>`; label icon buttons (`aria-label`) & hide decorative SVGs (`aria-hidden="true"`); use CSS stretched-link titles on clickable cards; switch modals to native `<dialog>.showModal()` |
 
+### Targeted live checks for real data surfaces
+
+After the first working slice, exercise the relevant state changes before repeating the pattern elsewhere. Re-run these checks on affected routes before handoff, including secondary routes that actually contain the controls. The initial-route audit and scroll captures are not substitutes for these interactions.
+
+| If present | Exercise it and record the evidence |
+|---|---|
+| Sticky column headings | Use enough rows to make the intended container scroll. At desktop and `390px`, inspect before, during, and near the end of that scroll; on wide tables also scroll sideways. Headers, sort controls, and focus rings stay whole and readable; body rows never bleed through. Check any overlap with fixed app bars and pinned columns. Save a scrolled frame. |
+| KPI and chart | With known records, change the date/filter, then change just the table page. Record the expected and actual KPI and chart values. Shared-scope values reconcile before rounding; different scopes are labeled; paging alone does not change a whole-result aggregate. Check no matches and any exact-value disclosure on keyboard and touch. |
+| Native row actions | Tab through the primary and secondary controls. Use `Enter` on links, `Enter` and `Space` on buttons, and tap/click each control. Each performs only its own action; clicking or selecting non-control row text does not open the record. If an action opens a dialog, close it and verify focus returns to its trigger. |
+
 ## 4. Stage 4 — Independent Fresh-Eye Review & `REHEARSAL.md`
 
 After all automated gates pass (`audit passed` + `rehearsal passed`), run a **cold visual review** (ideally using a separate reviewer subagent who has NOT seen your planning rationale):
@@ -206,5 +216,6 @@ Audit Gate: <exact final line of audit.mjs --gate>
 Film Gate: <exact final line of film.mjs --gate, or N/A>
 Fresh-Eye Findings -> Fixes:
 - <finding + screenshot> -> <fix applied + re-verified>
+Targeted Checks: <route, state change, expected vs. actual, and evidence where applicable>
 Not Checked: <explicit list of anything not live-tested, e.g. real touch hardware>
 ```

@@ -1,7 +1,7 @@
 // Live interactive Playwright behavioral test across all 3 UIFusion works:
 // 1. Kestrel (Mode A+C): Pause/Play toggle, workflow tabs, copy button
 // 2. Meridian (Mode B): Region segmented filter, time range switch, table search,
-//    row click opening native <dialog> drawer, rollback mutation in place, Esc dismiss
+//    native row button opening <dialog> drawer, rollback mutation in place, Esc dismiss
 // 3. Fjordline (Mode A): Chassis finish switcher, sensor pack radio price calculation,
 //    barometric range slider updating SVG needle rotation & live trend label, reserve CTA
 import { createServer } from 'vite'
@@ -110,8 +110,18 @@ try {
     await page.getByRole('tab', { name: '24h' }).click()
     assert(await page.locator('.mr-panel__meta').first().textContent().then((t) => t.includes('24h')), 'Time window switched to 24h')
 
-    // Keyboard Enter activation on a native row <button> opens native <dialog>, rollback raises persistent role="alert", Esc closes drawer
-    await page.locator('tbody tr', { hasText: 'auth-gateway' }).getByRole('button').first().focus()
+    // Only the native row button opens the drawer; non-action cells remain passive.
+    const deploymentRow = page.locator('tbody tr', { hasText: 'auth-gateway' }).first()
+    const inspectButton = deploymentRow.getByRole('button', { name: 'auth-gateway' })
+    await deploymentRow.locator('td').first().click()
+    assert(await page.locator('dialog.mr-drawer[open]').count() === 0, 'Non-action cell click did not open the drawer')
+    await inspectButton.click()
+    assert(await page.locator('dialog.mr-drawer[open]').count() === 1, 'Native row button opened the drawer on pointer click')
+    await page.keyboard.press('Escape')
+    await page.locator('dialog.mr-drawer[open]').waitFor({ state: 'hidden' })
+
+    // Enter on the same button opens the drawer for the rollback journey.
+    await inspectButton.focus()
     await page.keyboard.press('Enter')
     const dialogOpen = await page.locator('dialog.mr-drawer').evaluate((d) => d.open)
     assert(dialogOpen, 'Native <dialog> inspection drawer opened via keyboard Enter')

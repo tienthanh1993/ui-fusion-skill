@@ -3,7 +3,7 @@
 //   Suite B: 9/9 long/oversized content & layout-break faults (overflow-break.html)
 //   Suite C: 21/21 keyboard focus, table/row, head, pagination, Intl formatting & alert faults (interaction-data-break.html)
 //   Suite D: 13/13 buttons/icons, forms, dialogs, nested cards & dropdown faults (controls-forms-modals-break.html)
-//   Suite E: 15/15 static source-level engineering hygiene faults (source-hygiene-break/)
+//   Suite E: 16/16 static source-level engineering hygiene faults (source-hygiene-break/)
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -155,9 +155,11 @@ async function runSourceLintFixture(dirPath, outName, expectedRules) {
     console.error(`Expected gate exit code 1 for ${outName}, got ${res.status}`)
     process.exit(1)
   }
+  return report
 }
 
-await runSourceLintFixture('live-tests/calibration/source-hygiene-break', 'calibration-source-hygiene', [
+const sourceFixture = 'live-tests/calibration/source-hygiene-break'
+const sourceReport = await runSourceLintFixture(sourceFixture, 'calibration-source-hygiene', [
   'zoom-disabled',
   'missing-theme-color',
   'paste-blocked',
@@ -175,5 +177,17 @@ await runSourceLintFixture('live-tests/calibration/source-hygiene-break', 'calib
   'mutation-without-recovery',
   'ascii-ellipsis-in-ui',
 ])
+
+// The focused-row failure alone must not satisfy the guarded row regression.
+const rowFixtureFile = 'src/App.tsx'
+const rowLines = readFileSync(resolve(sourceFixture, rowFixtureFile), 'utf8').split(/\r?\n/)
+const guardedRowLine = rowLines.findIndex(line => line.includes('<tr data-test="guarded-row"')) + 1
+const childOnlyLine = rowLines.findIndex(line => line.includes('<tr data-example="onClick"')) + 1
+const rowFailures = sourceReport.findings.filter(f => f.file === rowFixtureFile && f.severity === 'fail' && f.rule === 'clickable-row-no-button')
+if (!guardedRowLine || !childOnlyLine || !rowFailures.some(f => f.line === guardedRowLine) || rowFailures.some(f => f.line === childOnlyLine)) {
+  console.error('Expected the guarded row with a child control to fail and the child-only row to pass')
+  process.exit(1)
+}
+console.log('Source row regression: guarded row rejected; child-only row accepted')
 
 console.log('\nCALIBRATION PASSED: 17/17 AI-slop + 9/9 overflow/stress + 21/21 data-UX + 13/13 controls/forms/modals + 16/16 source-hygiene faults (76/76)!')
