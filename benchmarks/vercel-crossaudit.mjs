@@ -8,7 +8,13 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
-const BUILDS = ['01-anthropic-frontend-design', '02-ui-ux-pro-max', '03-vercel-web-design-guidelines', '04-uifusion']
+const BUILDS = [
+  '01-anthropic-frontend-design',
+  '02-ui-ux-pro-max',
+  '03-vercel-web-design-guidelines',
+  '04-uifusion',
+  '05-uifusion-v1.1',
+]
 
 function collect(dir) {
   const files = []
@@ -90,7 +96,13 @@ for (const b of BUILDS) {
 const out = { source: 'vercel-labs/web-interface-guidelines@434b7f9 command.md', checks: CHECKS.map(({ id, section, rule, kind }) => ({ id, section, rule, kind })), results }
 writeFileSync(resolve('benchmarks/results/vercel-crossaudit.json'), JSON.stringify(out, null, 2))
 
-const short = { '01-anthropic-frontend-design': 'Anthropic', '02-ui-ux-pro-max': 'ui-ux-pro-max', '03-vercel-web-design-guidelines': 'Vercel', '04-uifusion': 'UIFusion' }
+const short = {
+  '01-anthropic-frontend-design': 'Anthropic',
+  '02-ui-ux-pro-max': 'ui-ux-pro-max',
+  '03-vercel-web-design-guidelines': 'Vercel',
+  '04-uifusion': 'UIFusion v1.0',
+  '05-uifusion-v1.1': 'UIFusion v1.1',
+}
 console.log(`| Vercel rule (${CHECKS.length} mechanical checks) | ${BUILDS.map((b) => short[b]).join(' | ')} |`)
 console.log(`| :-- | ${BUILDS.map(() => ':-:').join(' | ')} |`)
 for (const c of CHECKS) {

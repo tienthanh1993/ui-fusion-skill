@@ -32,25 +32,30 @@ Different UI agent skills optimize for different tradeoffs — footprint, platfo
 
 ### Empirical Benchmark: LedgerPulse Head-to-Head
 
-To go beyond documented architecture, we gave all four skills the **same brief** ([`benchmarks/PROMPT.md`](benchmarks/PROMPT.md): a React + TypeScript payout and settlement console). Each was built by an isolated agent running the same model and reading only its own upstream skill, then scored in three layers.
+To go beyond documented architecture, we gave all four skills the **same brief** ([`benchmarks/PROMPT.md`](benchmarks/PROMPT.md): a React + TypeScript payout and settlement console). Each was built by an isolated agent running the same model and reading only its own upstream skill, then scored in three layers. After patching the 10 gaps uncovered in `v1.0.0`, we ran a fresh isolated `UIFusion v1.1.0` re-test ([`benchmarks/05-uifusion-v1.1/`](benchmarks/05-uifusion-v1.1/)) from the identical neutral starter and prompt.
 
-| Metric | Anthropic | ui-ux-pro-max | Vercel | **UIFusion** |
-|---|:-:|:-:|:-:|:-:|
-| Wall-clock build time | **10m 00s** | 10m 59s | 10m 57s | 15m 19s |
-| Bundle (gzip) / source LOC | 66.3 KB / 5,361 | 71.1 KB / 6,277 | **66.1 KB / 4,737** | 66.9 KB / 5,131 |
-| Functional journeys (8 Playwright flows) | 8/8 | 8/8 | 8/8 | 8/8 |
-| Tier 1: runtime a11y / mobile / stress (FAIL / WARN)¹ | 4 / 12 | 9 / 11 | 2 / 16 | **0 / 0** |
-| Tier 2: Vercel `command.md` mechanical checks | 11/27 | 16/27 | **26/27** | 17/27 |
-| Tier 3: blinded visual review (avg /10) | 8.22 (2nd) | 7.66 (3rd) | 7.30 (4th) | **8.58 (1st)** |
+| Metric | Anthropic | ui-ux-pro-max | Vercel | UIFusion v1.0 | **UIFusion v1.1** |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Wall-clock build time | **10m 00s** | 10m 59s | 10m 57s | 15m 19s | 19m 59s |
+| Bundle (gzip) / source LOC | 66.3 KB / 5,361 | 71.1 KB / 6,277 | **66.1 KB / 4,737** | 66.9 KB / 5,131 | 69.3 KB / 6,087 |
+| Functional journeys (8 Playwright flows) | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| Tier 1: runtime a11y / mobile / stress (FAIL / WARN)¹ | 4 / 12 | 9 / 11 | 2 / 16 | **0 / 0** | **0 / 0** |
+| Tier 2: Vercel `command.md` mechanical checks² | 11/27 | 16/27 | **26/27** | 17/27 | **26/27** |
+| Tier 3: blinded visual review (avg /10)³ | 8.30 (3rd) | 7.96 (4th) | 7.20 (5th) | 8.66 (2nd) | **8.68 (1st)** |
 
-¹ Tier 1 uses UIFusion's own audit engine, which the UIFusion builder also ran during its build, so its 0/0 is partly trained to the test. Tier 2 (Vercel's rulebook) and Tier 3 (anonymised screenshots, no skill names) are there to offset that.
+¹ Tier 1 uses UIFusion's own audit engine, which both UIFusion builders also ran during their builds, so their `0 / 0` is partly trained to the test (`UIFusion v1.1.0` passes `0 / 0` in both default Light mode and adaptive Dark mode, including the 3 new `v1.1.0` DOM checks). Tier 2 (Vercel's rulebook) and Tier 3 (anonymised screenshots, no skill names) are there to offset that.
+
+² **Tier 2 bias disclosure:** `UIFusion v1.1.0` embeds `scripts/source-lint.mjs` covering those source-hygiene checks, so its jump from `17/27` to `26/27` (tying Vercel's own build) proves the patch works end-to-end on a fresh build rather than independent superiority over Vercel's rulebook.
+
+³ Fresh 5-way re-blinded pass across 20 shuffled, anonymised PNGs (original 4-way scores before `v1.1.0`: UIFusion `v1.0` `8.58`, Anthropic `8.22`, ui-ux-pro-max `7.66`, Vercel `7.30`). In the 5-way pass, `v1.1.0` improved Modal from `8.4 → 9.0` (1st) and Mobile to `8.9` (1st), while blind critiques still caught a sliced `<thead>` peeking behind the sticky header on scroll, a more conventional cobalt palette (`8.2` originality vs `v1.0.0`'s `9.2`), and a chart 30d subtitle (`$2,430,600`) that does not reconcile with the `$1,482,650` KPI.
 
 **What the data says:**
-- UIFusion led on rendered accessibility, stress resilience, mobile polish and the blinded visual review.
-- UIFusion was ~45% slower, and its modal was rated weaker than Anthropic's.
-- Vercel's skill clearly beat UIFusion on source-level hygiene. Run on UIFusion's own output (`v1.0.0`, commit `95ff462`), Vercel's rules flagged 10 gaps its DOM audit can't detect: `theme-color`, `beforeunload`, `spellCheck`, `touch-action`, safe-area insets, `translate="no"`, `navigator.languages`, Undo, tap highlight, and a focusable `<tr>` instead of an inner `<button>`.
+- UIFusion led on rendered accessibility, stress resilience, mobile polish and the blinded visual review (`v1.0` 1st in the 4-way pass; `v1.1` 1st and `v1.0` 2nd in the 5-way pass).
+- On `v1.0`, UIFusion was ~45% slower (`15m 19s`), and its modal was rated weaker than Anthropic's.
+- Vercel's skill clearly beat UIFusion `v1.0` on source-level hygiene. Run on UIFusion's `v1.0.0` output (commit `95ff462`), Vercel's rules flagged 10 gaps its DOM audit can't detect: `theme-color`, `beforeunload`, `spellCheck`, `touch-action`, safe-area insets, `translate="no"`, `navigator.languages`, Undo, tap highlight, and a focusable `<tr>` instead of an inner `<button>`.
 - Running UIFusion's audit on other skills' code also exposed 9 false positives in the audit itself. All were fixed before the final run, and every fix raised competitors' scores.
-- **Post-benchmark hardening (`v1.1.0`):** Rather than altering the historical benchmark snapshot (`benchmarks/04-uifusion`), all 10 source-level gaps and the blinded reviewer's modal/KPI feedback were patched into `skills/uifusion/` via the new static `scripts/source-lint.mjs` (16 rules), 3 new runtime DOM checks in `audit-core.mjs` (`76/76` calibrated rules total), updated skill references, and verified strictly across all `live-tests/`.
+- **Post-benchmark hardening (`v1.1.0`):** Rather than altering the historical benchmark snapshot ([`benchmarks/04-uifusion/`](benchmarks/04-uifusion/)), all 10 source-level gaps and the blinded reviewer's modal/KPI feedback were patched into `skills/uifusion/` via the new static `scripts/source-lint.mjs` (16 rules), 3 new runtime DOM checks in `audit-core.mjs` (`76/76` calibrated rules total), updated skill references, and verified strictly across all `live-tests/`.
+- **Fresh isolated `v1.1.0` re-test ([`benchmarks/05-uifusion-v1.1/`](benchmarks/05-uifusion-v1.1/)):** Closed all 9 missing Vercel source-hygiene checks (`17/27 → 26/27`, tying Vercel's own build — see Tier 2 bias disclosure above) and took 1st in modal (`9.0`) & mobile (`8.9`) in the 5-way blind review (`8.68/10`), while passing Light & Dark Tier 1 audits at `0 / 0`. Honest tradeoffs: slowest build time at `19m 59s` (~2× competitors, due to `source-lint --strict`, Light & Dark `audit.mjs`, secondary routes, and E2E checks), a larger codebase (`6,087` LOC, `69.3 KB` gzip), and remaining blind defects (sliced `<thead>` on scroll, conventional cobalt `8.2` originality vs `v1.0.0`'s `9.2`, and the `$2,430,600` chart subtitle reconciliation nit).
 
 Full protocol, itemised findings, verbatim blind critiques, limitations and reproduction steps: **[`benchmarks/REPORT.md`](benchmarks/REPORT.md)**.
 
@@ -93,11 +98,12 @@ live-tests/                          # Live-tested benchmark suite across 5 veri
 └── reports/                         # Generated JSON audit reports, 2x PNG screenshots, contact sheets & REHEARSAL.md
 
 benchmarks/                          # Reproducible head-to-head benchmark vs 3 popular UI skills
-├── PROMPT.md                        # Identical brief given to all 4 isolated builders
+├── PROMPT.md                        # Identical brief given to all 5 isolated builders
 ├── 01-anthropic-frontend-design/    # Build produced with Anthropic frontend-design
 ├── 02-ui-ux-pro-max/                # Build produced with NextLevelBuilder ui-ux-pro-max
 ├── 03-vercel-web-design-guidelines/ # Build produced with Vercel web-design-guidelines
-├── 04-uifusion/                     # Build produced with UIFusion
+├── 04-uifusion/                     # Build produced with UIFusion v1.0.0
+├── 05-uifusion-v1.1/                # Fresh isolated UIFusion v1.1.0 re-test build
 ├── evaluate.mjs                     # Tier 1 runtime audit + 8 functional Playwright journeys
 ├── vercel-crossaudit.mjs            # Tier 2 cross-audit against Vercel's command.md
 ├── results/                         # summary.json, vercel-crossaudit.json, per-build audit reports
@@ -236,7 +242,7 @@ export function LatencyDemo() {
 - **Mode A + C (SaaS Hero + Animated Stage + Bento):** [`live-tests/01-kinetic-saas/`](live-tests/01-kinetic-saas/)
 - **Mode B (Dark Ops Console with Table, Pagination, Dialog & Undo):** [`live-tests/02-live-workspace/`](live-tests/02-live-workspace/)
 - **Mode A (Full-Bleed Editorial Storefront + Interactive Dial):** [`live-tests/03-chromatic-editorial/`](live-tests/03-chromatic-editorial/)
-- **4-Skill Benchmark App (`LedgerPulse`):** [`benchmarks/04-uifusion/`](benchmarks/04-uifusion/) (and [`benchmarks/REPORT.md`](benchmarks/REPORT.md))
+- **Benchmark App (`LedgerPulse`):** [`benchmarks/04-uifusion/`](benchmarks/04-uifusion/) (`v1.0.0`) & [`benchmarks/05-uifusion-v1.1/`](benchmarks/05-uifusion-v1.1/) (fresh `v1.1.0` re-test; see [`benchmarks/REPORT.md`](benchmarks/REPORT.md))
 
 ### Running Verification & Live Tests Locally
 
@@ -246,6 +252,6 @@ npm run test:calibration     # Verify 76/76 calibrated rules (60 DOM/a11y/stress
 npm run test:live            # Run source-lint.mjs (--strict) + audit.mjs (incl. active stress-test & live Tab focus) + film.mjs across all 3 live works
 npm run test:interactions    # Run live Playwright interactive, keyboard & Undo tests across all 3 works
 npm run lint:source -- <dir> # Run instant zero-browser source-hygiene lint on any project directory
-node benchmarks/evaluate.mjs          # Re-run the 4-skill benchmark (Tier 1 + functional journeys)
+node benchmarks/evaluate.mjs          # Re-run the 5-build benchmark (Tier 1 + functional journeys)
 node benchmarks/vercel-crossaudit.mjs # Re-run the Vercel rulebook cross-audit (Tier 2)
 ```

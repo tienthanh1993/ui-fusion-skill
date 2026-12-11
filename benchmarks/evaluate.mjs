@@ -22,8 +22,17 @@ const BENCHMARKS = [
   { id: '01-anthropic-frontend-design', label: 'Anthropic frontend-design' },
   { id: '02-ui-ux-pro-max', label: 'NextLevelBuilder ui-ux-pro-max' },
   { id: '03-vercel-web-design-guidelines', label: 'Vercel web-design-guidelines' },
-  { id: '04-uifusion', label: 'UIFusion' },
+  { id: '04-uifusion', label: 'UIFusion v1.0.0' },
+  { id: '05-uifusion-v1.1', label: 'UIFusion v1.1.0' },
 ]
+
+const onlyIdx = process.argv.indexOf('--only')
+const onlyId = onlyIdx >= 0 ? process.argv[onlyIdx + 1] : null
+const SELECTED = onlyId ? BENCHMARKS.filter((b) => b.id === onlyId) : BENCHMARKS
+if (onlyId && SELECTED.length === 0) {
+  console.error(`Unknown --only target: ${onlyId}`)
+  process.exit(2)
+}
 
 // UIFusion opinionated stylistic rules — reported strictly in Tier 2, NOT Tier 1 Universal Standards
 const UIFUSION_STYLISTIC_RULES = new Set([
@@ -361,7 +370,7 @@ const browser = await launch()
 const summary = []
 
 try {
-  for (const bm of BENCHMARKS) {
+  for (const bm of SELECTED) {
     console.log(`\n============================================================`)
     console.log(`EVALUATING: ${bm.id} (${bm.label})`)
     console.log(`============================================================`)
@@ -381,7 +390,9 @@ try {
     const htmlStr = readFileSync(join(appDir, 'index.html'), 'utf8')
     const cssPath = join(appDir, 'src', 'styles.css')
     const cssStr = existsSync(cssPath) ? readFileSync(cssPath, 'utf8') : ''
-    const isDark = /color-scheme["'\s:=]+dark/i.test(htmlStr) || /color-scheme\s*:\s*dark/i.test(cssStr)
+    const isDark =
+      /<meta\b[^>]*name=["']color-scheme["'][^>]*content=["']\s*dark\s*["']/i.test(htmlStr) ||
+      /(?:^|[{;\s])color-scheme\s*:\s*dark\s*[;}]/i.test(cssStr)
 
     // 2. Serve via Vite and run unified Chromium audit + stress-test
     const server = await createServer({
@@ -464,5 +475,13 @@ try {
   await browser.close()
 }
 
-writeFileSync(join(resultsDir, 'summary.json'), JSON.stringify(summary, null, 2))
-console.log(`\nALL 4 BENCHMARKS EVALUATED -> ${join(resultsDir, 'summary.json')}`)
+if (onlyId) {
+  const existingPath = join(resultsDir, 'summary.json')
+  const existing = existsSync(existingPath) ? JSON.parse(readFileSync(existingPath, 'utf8')) : []
+  const merged = [...existing.filter((r) => r.id !== onlyId), ...summary]
+  writeFileSync(existingPath, JSON.stringify(merged, null, 2))
+  console.log(`\nUPDATED ${onlyId} IN -> ${existingPath}`)
+} else {
+  writeFileSync(join(resultsDir, 'summary.json'), JSON.stringify(summary, null, 2))
+  console.log(`\nALL ${SELECTED.length} BENCHMARKS EVALUATED -> ${join(resultsDir, 'summary.json')}`)
+}

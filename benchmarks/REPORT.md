@@ -159,12 +159,57 @@ To preserve the historical integrity of this experiment, `benchmarks/04-uifusion
 3. **Updated skill instructions (`SKILL.md` + 4 `references/*.md`):** Codified the 10 source-level checks, native primary-cell `<button>` table rows, touch-accessible exact KPI disclosure, and ergonomic modal field layouts (currency prefixes, muted placeholders, compact 2-column short-field pairs).
 4. **Live-test enforcement (`live-tests/`):** Wired `source-lint.mjs --gate --strict` into `live-tests/run-one.mjs` and upgraded all 3 reference live-tests (including native row `<button>` triggers and live `Undo` toast recovery in `02-live-workspace`).
 
+## 10. Empirical Re-Test: UIFusion `v1.1.0` (`05-uifusion-v1.1`)
+
+To verify whether the `v1.1.0` patches actually change real agent output—rather than just adding unused rules—we scaffolded a fresh neutral starter (`benchmarks/05-uifusion-v1.1/`) and ran a new, isolated builder subagent with the exact same [`PROMPT.md`](./PROMPT.md), reading **only** `skills/uifusion/SKILL.md` (`v1.1.0`, commit `b3423ae`) and its `references/*.md` (strictly forbidden from reading `01`–`04`, `REPORT.md`, or `vercel-crossaudit.mjs`).
+
+### 5-Way Comparison (`v1.0.0` preserved intact alongside `v1.1.0`)
+
+| Metric | Anthropic | ui-ux-pro-max | Vercel | UIFusion `v1.0` | **UIFusion `v1.1`** |
+| :-- | :-: | :-: | :-: | :-: | :-: |
+| Wall-clock build time | **10m 00s** | 10m 59s | 10m 57s | 15m 19s | **19m 59s** *(slowest)* |
+| Production bundle (JS + CSS, gzip) | 66.3 KB | 71.1 KB | **66.1 KB** | 66.9 KB | 69.3 KB |
+| Source LOC (`src/` + `index.html`) | 5,361 | 6,277 | **4,737** | 5,131 | 6,087 |
+| Functional journeys (8 Playwright flows) | 8/8 | 8/8 | 8/8 | 8/8 | 8/8 |
+| **Tier 1** universal DOM/a11y/stress: FAIL / WARN | 4 / 12 | 9 / 11 | 2 / 16 | **0 / 0** *(v1.0 rules)* | **0 / 0** *(Light & Dark, incl. 3 new v1.1 DOM checks)* |
+| **Tier 2** Vercel `command.md` mechanical checks | 11/27 | 16/27 | **26/27** | 17/27 | **26/27** *(+9 rules closed)* |
+| **Tier 3** 5-way blinded visual review (avg /10) | 8.30 (3rd) | 7.96 (4th) | 7.20 (5th) | 8.66 (2nd) | **8.68 (1st)** |
+
+### Tier 2 Proof (`17/27 → 26/27`)
+
+Running [`vercel-crossaudit.mjs`](./vercel-crossaudit.mjs) across all 5 builds shows `05-uifusion-v1.1` organically passed **26/27**—matching Vercel's own build (`26/27`) and closing every one of the 9 missing requirement rules (`theme-color`, `beforeunload`, `spellCheck={false}`, `touch-action: manipulation`, `-webkit-tap-highlight-color`, `env(safe-area-inset-*)`, `translate="no"`, `navigator.languages`, and `Undo` toast recovery). Its single remaining `clickable-row` match ([`BatchesTable.tsx:314`](./05-uifusion-v1.1/src/components/BatchesTable.tsx#L314)) now follows the exact accessible pattern used by Vercel's own build: a native `<button>` inside `<th scope="row">` for keyboard/screen-reader activation plus pointer convenience `onClick` on `<tr>` that ignores text selection and nested controls (zero `<tr tabIndex={0}>` anti-pattern).
+
+> [!NOTE]
+> Matching Vercel's `26/27` confirms that `v1.1.0`'s new `source-lint.mjs` + updated instructions successfully enforce these source-level practices on an unassisted build. Credit for identifying those 10 blind spots belongs squarely to Vercel's `web-design-guidelines`.
+
+### Tier 3 Proof (Fresh 5-Way Blinded Visual Review)
+
+A fresh blind reviewer evaluated 20 anonymized screenshots (`Candidate-1` through `Candidate-5`, newly shuffled blind key: **1** = ui-ux-pro-max, **2** = UIFusion `v1.1`, **3** = Vercel, **4** = UIFusion `v1.0`, **5** = Anthropic):
+
+| Candidate | Originality & craft | Typography & hierarchy | Data scannability | Modal & form | Mobile `390` | **Avg** |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| Candidate-2 (UIFusion `v1.1`) | 8.2 | 8.7 | 8.6 | **9.0** | **8.9** | **8.68 (1st)** |
+| Candidate-4 (UIFusion `v1.0`) | **9.2** | **8.9** | 8.1 | 8.4 | 8.7 | 8.66 (2nd) |
+| Candidate-5 (Anthropic) | 9.0 | 8.6 | 7.9 | 8.7 | 7.3 | 8.30 (3rd) |
+| Candidate-1 (ui-ux-pro-max) | 8.0 | 8.1 | **8.9** | 8.3 | 6.5 | 7.96 (4th) |
+| Candidate-3 (Vercel) | 6.6 | 7.4 | 6.8 | 7.6 | 7.6 | 7.20 (5th) |
+
+**What improved empirically in `v1.1.0`:**
+- **Modal & Form Ergonomics (`8.4 → 9.0`, 1st in cohort):** Pairing `Settlement corridor *` and `$`-prefixed `Payout amount (USD) *` in a compact 2-column row with muted placeholders and clear rail fee cards moved UIFusion from behind Anthropic (`8.7`) to #1 on modal craft.
+- **Data Scannability (`8.1 → 8.6`) & Mobile Density (`8.7 → 8.9`, 1st in cohort):** Showing `Exact $48,214 in clearing queue` inline below `$48.2K` (eliminating hover-only gating), adding status counts (`All 14 / Settled 9 / Processing 3 / Failed 2`), pairing the volume chart with a reconciled 4-corridor clearing panel, and fitting all 4 KPIs cleanly above the `390×844` mobile fold lifted both dimensions.
+- **Adaptive Light + Dark theme:** Passed `audit.mjs --mode workspace --gate --strict` with `0 FAIL, 0 WARN` in **both** Light default and `--dark` mode.
+
+**Honest regressions & tradeoffs in `v1.1.0`:**
+- **Wall-clock latency grew to `19m 59s`** (~2× Anthropic/Vercel/ui-ux-pro-max and ~4.5m slower than `v1.0.0`), because the builder verified `source-lint --strict`, Light + Dark `audit.mjs`, secondary views (`Merchants`, `Rules`), and E2E Playwright flows.
+- **Larger code footprint:** `6,087 LOC` / `69.3 KB` gzip (vs `v1.0.0`'s `5,131 LOC` / `66.9 KB` and Vercel's lean `4,737 LOC` / `66.1 KB`).
+- **Concrete visual blemishes caught by the blind critic:** Conventional cobalt palette scored lower on Visual Originality (`8.2`) than `v1.0.0`'s bespoke hunter-green (`9.2`); scrolling to the footer slices the table `<thead>` behind the sticky topbar (`05-uifusion-v1.1-desktop-footer`); and the chart's 30d subtitle (`$2,430,600 total in 30d`) does not visibly reconcile with the `$1,482,650` KPI card (even though the adjacent `Corridor clearing` panel does reconcile to `$1,482,650`).
+
 ## Reproduce
 
 ```powershell
 npm install
-node benchmarks/evaluate.mjs          # rebuilds all 4 apps, Tier 1 + functional journeys -> benchmarks/results/
-node benchmarks/vercel-crossaudit.mjs # Tier 2 matrix -> benchmarks/results/vercel-crossaudit.json
+node benchmarks/evaluate.mjs          # rebuilds all 5 apps, Tier 1 + functional journeys -> benchmarks/results/
+node benchmarks/vercel-crossaudit.mjs # Tier 2 matrix across all 5 builds -> benchmarks/results/vercel-crossaudit.json
 ```
 
 Key screenshots: [`screenshots/`](./screenshots/) (`<build>-desktop-opening.png`, `-mobile-opening.png`, `-modal-open.png`, `-desktop-stress.png`).

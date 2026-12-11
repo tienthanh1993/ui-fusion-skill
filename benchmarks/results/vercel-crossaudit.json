@@ -918,6 +918,226 @@
         "hits": 0,
         "evidence": []
       }
+    },
+    "05-uifusion-v1.1": {
+      "theme-color": {
+        "pass": true,
+        "hits": 3,
+        "evidence": [
+          "05-uifusion-v1.1/index.html:6",
+          "05-uifusion-v1.1/index.html:7",
+          "05-uifusion-v1.1/index.html:8"
+        ]
+      },
+      "color-scheme": {
+        "pass": true,
+        "hits": 9,
+        "evidence": [
+          "05-uifusion-v1.1/index.html:6",
+          "05-uifusion-v1.1/index.html:7",
+          "05-uifusion-v1.1/src/styles.css:2",
+          "05-uifusion-v1.1/src/styles.css:68"
+        ]
+      },
+      "skip-link": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/App.tsx:479"
+        ]
+      },
+      "scroll-margin-top": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:167"
+        ]
+      },
+      "reduced-motion": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:2535"
+        ]
+      },
+      "transition-all": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "tabular-nums": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:202"
+        ]
+      },
+      "text-wrap": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:368"
+        ]
+      },
+      "ellipsis-ascii": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "min-w-0": {
+        "pass": true,
+        "hits": 27,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:284",
+          "05-uifusion-v1.1/src/styles.css:291",
+          "05-uifusion-v1.1/src/styles.css:333",
+          "05-uifusion-v1.1/src/styles.css:340"
+        ]
+      },
+      "url-state": {
+        "pass": true,
+        "hits": 3,
+        "evidence": [
+          "05-uifusion-v1.1/src/App.tsx:82",
+          "05-uifusion-v1.1/src/App.tsx:151",
+          "05-uifusion-v1.1/src/App.tsx:165"
+        ]
+      },
+      "clickable-row": {
+        "pass": false,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/components/BatchesTable.tsx:314"
+        ]
+      },
+      "beforeunload": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:139",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:140"
+        ]
+      },
+      "spellcheck": {
+        "pass": true,
+        "hits": 3,
+        "evidence": [
+          "05-uifusion-v1.1/src/components/BatchesTable.tsx:172",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:344",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:420"
+        ]
+      },
+      "autocomplete": {
+        "pass": true,
+        "hits": 3,
+        "evidence": [
+          "05-uifusion-v1.1/src/components/BatchesTable.tsx:173",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:343",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:421"
+        ]
+      },
+      "input-name": {
+        "pass": true,
+        "hits": 8,
+        "evidence": [
+          "05-uifusion-v1.1/src/components/BatchesTable.tsx:197",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:270",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:303",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:337"
+        ]
+      },
+      "touch-action": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:143"
+        ]
+      },
+      "tap-highlight": {
+        "pass": true,
+        "hits": 1,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:144"
+        ]
+      },
+      "overscroll": {
+        "pass": true,
+        "hits": 4,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:1639",
+          "05-uifusion-v1.1/src/styles.css:1645",
+          "05-uifusion-v1.1/src/styles.css:1726",
+          "05-uifusion-v1.1/src/styles.css:1956"
+        ]
+      },
+      "safe-area": {
+        "pass": true,
+        "hits": 20,
+        "evidence": [
+          "05-uifusion-v1.1/src/styles.css:221",
+          "05-uifusion-v1.1/src/styles.css:235",
+          "05-uifusion-v1.1/src/styles.css:235",
+          "05-uifusion-v1.1/src/styles.css:530"
+        ]
+      },
+      "translate-no": {
+        "pass": true,
+        "hits": 15,
+        "evidence": [
+          "05-uifusion-v1.1/src/App.tsx:597",
+          "05-uifusion-v1.1/src/App.tsx:706",
+          "05-uifusion-v1.1/src/components/BatchDetailDialog.tsx:86",
+          "05-uifusion-v1.1/src/components/BatchDetailDialog.tsx:146"
+        ]
+      },
+      "navigator-languages": {
+        "pass": true,
+        "hits": 2,
+        "evidence": [
+          "05-uifusion-v1.1/src/utils/format.ts:5",
+          "05-uifusion-v1.1/src/utils/format.ts:5"
+        ]
+      },
+      "intl": {
+        "pass": true,
+        "hits": 7,
+        "evidence": [
+          "05-uifusion-v1.1/src/utils/format.ts:17",
+          "05-uifusion-v1.1/src/utils/format.ts:27",
+          "05-uifusion-v1.1/src/utils/format.ts:37",
+          "05-uifusion-v1.1/src/utils/format.ts:44"
+        ]
+      },
+      "aria-live": {
+        "pass": true,
+        "hits": 7,
+        "evidence": [
+          "05-uifusion-v1.1/src/App.tsx:580",
+          "05-uifusion-v1.1/src/App.tsx:592",
+          "05-uifusion-v1.1/src/components/BatchesTable.tsx:457",
+          "05-uifusion-v1.1/src/components/NewPayoutModal.tsx:240"
+        ]
+      },
+      "undo": {
+        "pass": true,
+        "hits": 6,
+        "evidence": [
+          "05-uifusion-v1.1/src/App.tsx:371",
+          "05-uifusion-v1.1/src/App.tsx:411",
+          "05-uifusion-v1.1/src/App.tsx:427",
+          "05-uifusion-v1.1/src/App.tsx:451"
+        ]
+      },
+      "zoom-disabled": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      },
+      "paste-block": {
+        "pass": true,
+        "hits": 0,
+        "evidence": []
+      }
     }
   }
 }
