@@ -7,11 +7,13 @@ UIFusion unifies the complementary strengths of two upstream open-source AI Agen
 1. **Google Gemini — [`gemini-frontend-design`](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md)** *(Apache-2.0)*: Tailored visual direction, anti-slop color palettes, strict 2-font / 3-size typography, opening format fit, non-split hero archetypes, art-directed imagery, anti-clutter UI invariants, and customer-facing copy hygiene.
 2. **Benji Taylor — [`stageshow`](https://github.com/benjitaylor/skills/tree/main/stageshow)** *(MIT)*: Portable React/CSS Stage, Frames, Motion, and Small Parts kit (`kit/`), 17 framing/bleed/satellite layouts, Bento grid composition grammar, optical micro-typography, causal choreography, frame-by-frame rehearsal gating (`film.mjs`, `layout.mjs`, `jumps.mjs`, `class-clash.mjs`), and Fresh-Eye Review protocol.
 
+[Compare the five LedgerPulse builds](#ledgerpulse-screenshot-comparison) · [Install UIFusion](#quick-start--installing-the-skill)
+
 ## What UIFusion Adds Beyond Both Upstream Skills
 
 - **Three-Mode Routing (`Mode A / B / C`)**: Eliminates tension between full-page websites (`Mode A`), immediate-entry live web apps/dashboards (`Mode B`), and embedded or standalone product stages/bento showcases (`Mode C`).
 - **Semantic Token Bridge (`kit/uifusion-bridge.css`)**: Automatically synchronizes host-page `:root` tokens (`--uf-*`) into Stageshow kit tokens (`--ss-*`), keeping embedded product demos visually indistinguishable from the host page.
-- **Fast Static Source-Hygiene Linter (`scripts/source-lint.mjs`)**: Zero-browser `< 100ms` static linter emitting terse `file:line` diagnostics across 16 source-level invariants that DOM audits cannot see (`<meta name="theme-color">`, `viewport-fit=cover` + `env(safe-area-inset-*)`, `zoom-disabled`, `paste-blocked`, `touch-action: manipulation`, `-webkit-tap-highlight-color`, `overscroll-behavior: contain`, `translate="no"`, `navigator.languages` `Intl` locale, `beforeunload` dirty-form guards, `spellCheck={false}`, `Undo`/confirmation recovery, typographic `…`, and native `<button>`/`<a>` inside clickable rows/controls).
+- **Fast Static Source-Hygiene Linter (`scripts/source-lint.mjs`)**: Zero-browser `< 100ms` static linter emitting terse `file:line` diagnostics across 16 source-level invariants that DOM audits cannot see (`<meta name="theme-color">`, `viewport-fit=cover` + `env(safe-area-inset-*)`, `zoom-disabled`, `paste-blocked`, `touch-action: manipulation`, `-webkit-tap-highlight-color`, `overscroll-behavior: contain`, `translate="no"`, `navigator.languages` `Intl` locale, `beforeunload` dirty-form guards, `spellCheck={false}`, `Undo`/confirmation recovery, typographic `…`, and table row actions). The current linter rejects a click handler on `<tr>` even when it contains a button; put the action on the native `<button>` or `<a>` instead.
 - **Unified Headless Chromium Audit & Stress-Test CLI (`scripts/audit.mjs` + `audit-core.mjs` + `stress-core.mjs`)**: Deterministically enforces 60 calibrated runtime checks — WCAG AA contrast (including fixed transparent headers over dark heroes/media), live `Tab` keyboard focus visibility & contrast, accessible controls/forms/modals/dropdowns (`<label for>`, `<dialog>`, icon buttons, stretched-link cards, `aria-expanded`), semantic data tables (`<th>`/`scope`/`aria-sort`/no focusable `<tr>` outside `role="grid"`), accessible pagination (`<nav>`/`aria-current`), `Intl` compact-number & `<time datetime>` disclosure, ARIA live alerts/toasts (`role="alert"`/`role="status"` + labeled dismiss), viewport zoom & `theme-color`, font & body-size budgets, above-the-fold legibility floors, anti-clutter rules, mobile `390×844` overflow & touch targets, reduced-motion visibility, Stageshow box-fit checks, **plus Passive & Active Long/Oversized Content Stress-Testing** (`unbroken` tokens, 2.5×–3× `long-copy`, extreme `numbers`/currencies, and stacked-diacritic `vi-i18n` Vietnamese/German/CJK text across Desktop `1440` & Mobile `390`, catching `viewport-edge-bleed` even behind `body { overflow-x: clip }`, `container-overflow`, `silent-text-clip`, `critical-text-truncated`, `text-overlap`, `sibling-crushed`, and `diacritic-clip`).
 - **Webfont Re-measurement Fix (`kit/motion/Roll.tsx`)**: Caught and fixed during live testing — re-measures `<Roll>` rest widths after `document.fonts.ready` so async Google Fonts never clip trailing characters on initial load inside `<Button>`, `<Badge>`, or `<Roll>`.
 
@@ -47,7 +49,7 @@ To go beyond documented architecture, we gave all four skills the **same brief**
 
 ² **Tier 2 bias disclosure:** `UIFusion v1.1.0` embeds `scripts/source-lint.mjs` covering those source-hygiene checks, so its jump from `17/27` to `26/27` (tying Vercel's own build) proves the patch works end-to-end on a fresh build rather than independent superiority over Vercel's rulebook.
 
-³ Fresh 5-way re-blinded pass across 20 shuffled, anonymised PNGs (original 4-way scores before `v1.1.0`: UIFusion `v1.0` `8.58`, Anthropic `8.22`, ui-ux-pro-max `7.66`, Vercel `7.30`). In the 5-way pass, `v1.1.0` improved Modal from `8.4 → 9.0` (1st) and Mobile to `8.9` (1st), while blind critiques still caught a sliced `<thead>` peeking behind the sticky header on scroll, a more conventional cobalt palette (`8.2` originality vs `v1.0.0`'s `9.2`), and a chart 30d subtitle (`$2,430,600`) that does not reconcile with the `$1,482,650` KPI.
+³ One reviewer scored 20 shuffled, anonymised PNGs in the five-way pass. The 0.02-point difference between the UIFusion builds is that reviewer's judgment on this brief. Original 4-way scores: UIFusion `v1.0` `8.58`, Anthropic `8.22`, ui-ux-pro-max `7.66`, Vercel `7.30`. In the 5-way pass, `v1.1.0` improved Modal from `8.4 → 9.0` (1st) and Mobile to `8.9` (1st), while blind critiques still caught a sliced `<thead>` peeking behind the sticky header on scroll, a more conventional cobalt palette (`8.2` originality vs `v1.0.0`'s `9.2`), and a chart 30d subtitle (`$2,430,600`) that does not reconcile with the `$1,482,650` KPI.
 
 **What the data says:**
 - UIFusion led on rendered accessibility, stress resilience, mobile polish and the blinded visual review (`v1.0` 1st in the 4-way pass; `v1.1` 1st and `v1.0` 2nd in the 5-way pass).
@@ -55,9 +57,21 @@ To go beyond documented architecture, we gave all four skills the **same brief**
 - Vercel's skill clearly beat UIFusion `v1.0` on source-level hygiene. Run on UIFusion's `v1.0.0` output (commit `95ff462`), Vercel's rules flagged 10 gaps its DOM audit can't detect: `theme-color`, `beforeunload`, `spellCheck`, `touch-action`, safe-area insets, `translate="no"`, `navigator.languages`, Undo, tap highlight, and a focusable `<tr>` instead of an inner `<button>`.
 - Running UIFusion's audit on other skills' code also exposed 9 false positives in the audit itself. All were fixed before the final run, and every fix raised competitors' scores.
 - **Post-benchmark hardening (`v1.1.0`):** Rather than altering the historical benchmark snapshot ([`benchmarks/04-uifusion/`](benchmarks/04-uifusion/)), all 10 source-level gaps and the blinded reviewer's modal/KPI feedback were patched into `skills/uifusion/` via the new static `scripts/source-lint.mjs` (16 rules), 3 new runtime DOM checks in `audit-core.mjs` (`76/76` calibrated rules total), updated skill references, and verified strictly across all `live-tests/`.
-- **Fresh isolated `v1.1.0` re-test ([`benchmarks/05-uifusion-v1.1/`](benchmarks/05-uifusion-v1.1/)):** Closed all 9 missing Vercel source-hygiene checks (`17/27 → 26/27`, tying Vercel's own build — see Tier 2 bias disclosure above) and took 1st in modal (`9.0`) & mobile (`8.9`) in the 5-way blind review (`8.68/10`), while passing Light & Dark Tier 1 audits at `0 / 0`. Honest tradeoffs: slowest build time at `19m 59s` (~2× competitors, due to `source-lint --strict`, Light & Dark `audit.mjs`, secondary routes, and E2E checks), a larger codebase (`6,087` LOC, `69.3 KB` gzip), and remaining blind defects (sliced `<thead>` on scroll, conventional cobalt `8.2` originality vs `v1.0.0`'s `9.2`, and the `$2,430,600` chart subtitle reconciliation nit).
+- **Fresh isolated `v1.1.0` re-test ([`benchmarks/05-uifusion-v1.1/`](benchmarks/05-uifusion-v1.1/)):** Passed 9 of the 10 checks v1.0 missed (`17/27 → 26/27`, tying Vercel); a click handler on the table row remained. It also took 1st in modal (`9.0`) & mobile (`8.9`) in the 5-way blind review (`8.68/10`), while passing Light & Dark Tier 1 audits at `0 / 0`. Honest tradeoffs: slowest build time at `19m 59s` (~2× competitors, due to `source-lint --strict`, Light & Dark `audit.mjs`, secondary routes, and E2E checks), a larger codebase (`6,087` LOC, `69.3 KB` gzip), and remaining blind defects (sliced `<thead>` on scroll, conventional cobalt `8.2` originality vs `v1.0.0`'s `9.2`, and the `$2,430,600` chart subtitle reconciliation nit).
 
 Full protocol, itemised findings, verbatim blind critiques, limitations and reproduction steps: **[`benchmarks/REPORT.md`](benchmarks/REPORT.md)**.
+
+### LedgerPulse screenshot comparison
+
+Each row shows the same build at the top of the settlement console, before scrolling or opening a dialog. Compare the placement of the US → JP delay notice, then check how many payout metrics remain visible on mobile. Select a preview to open the original 2× PNG, or [browse the modal and desktop stress-test captures](benchmarks/screenshots/).
+
+| Build | Desktop opening · 1440 × 900 | Mobile opening · 390 × 844 |
+| :-- | :--: | :--: |
+| [Anthropic `frontend-design`](benchmarks/01-anthropic-frontend-design/) | [<img src="benchmarks/screenshots/01-anthropic-desktop-opening.png" width="480" alt="Anthropic desktop: a large serif settlement total on a navy panel">](benchmarks/screenshots/01-anthropic-desktop-opening.png) | [<img src="benchmarks/screenshots/01-anthropic-mobile-opening.png" width="139" alt="Anthropic mobile: the navigation and corridor alert above the navy settlement panel">](benchmarks/screenshots/01-anthropic-mobile-opening.png) |
+| [`ui-ux-pro-max`](benchmarks/02-ui-ux-pro-max/) | [<img src="benchmarks/screenshots/02-ui-ux-pro-max-desktop-opening.png" width="480" alt="ui-ux-pro-max desktop: green-accented metric cards and a dual-series chart on a dark background">](benchmarks/screenshots/02-ui-ux-pro-max-desktop-opening.png) | [<img src="benchmarks/screenshots/02-ui-ux-pro-max-mobile-opening.png" width="139" alt="ui-ux-pro-max mobile: one featured metric card fits in the opening viewport">](benchmarks/screenshots/02-ui-ux-pro-max-mobile-opening.png) |
+| [Vercel `web-design-guidelines`](benchmarks/03-vercel-web-design-guidelines/) | [<img src="benchmarks/screenshots/03-vercel-desktop-opening.png" width="480" alt="Vercel desktop: a corridor alert and a row of metric cards above the settlement chart">](benchmarks/screenshots/03-vercel-desktop-opening.png) | [<img src="benchmarks/screenshots/03-vercel-mobile-opening.png" width="139" alt="Vercel mobile: the console heading, production ledger label and corridor delay notice">](benchmarks/screenshots/03-vercel-mobile-opening.png) |
+| [UIFusion v1.0.0](benchmarks/04-uifusion/) | [<img src="benchmarks/screenshots/04-uifusion-desktop-opening.png" width="480" alt="UIFusion v1.0 desktop: settlement metrics above a bar chart with a labeled target">](benchmarks/screenshots/04-uifusion-desktop-opening.png) | [<img src="benchmarks/screenshots/04-uifusion-mobile-opening.png" width="139" alt="UIFusion v1.0 mobile: a two-row header with the environment selector condensed to a dropdown">](benchmarks/screenshots/04-uifusion-mobile-opening.png) |
+| [UIFusion v1.1.0](benchmarks/05-uifusion-v1.1/) | [<img src="benchmarks/screenshots/05-uifusion-v1.1-desktop-opening.png" width="480" alt="UIFusion v1.1 desktop: a settlement volume chart beside a four-corridor clearing panel">](benchmarks/screenshots/05-uifusion-v1.1-desktop-opening.png) | [<img src="benchmarks/screenshots/05-uifusion-v1.1-mobile-opening.png" width="139" alt="UIFusion v1.1 mobile: four metrics with the exact $48,214 clearing amount below the abbreviated value">](benchmarks/screenshots/05-uifusion-v1.1-mobile-opening.png) |
 
 ### Honest Tradeoffs — When to Choose Another Skill
 
@@ -117,14 +131,20 @@ benchmarks/                          # Reproducible head-to-head benchmark vs 3 
 
 ```sh
 # Install globally across all projects:
-npx skills add tienthanh1993/UIFusion --skill uifusion -g
+npx skills add tienthanh1993/ui-fusion-skill --skill uifusion -g
 
 # Or install into the current project only (.agents/skills/uifusion):
-npx skills add tienthanh1993/UIFusion --skill uifusion
+npx skills add tienthanh1993/ui-fusion-skill --skill uifusion
 ```
 
 ### Manual install
-Copy `skills/uifusion/` into your agent's skill directory:
+
+```sh
+git clone https://github.com/tienthanh1993/ui-fusion-skill.git
+cd ui-fusion-skill
+```
+
+From the repository root, copy [`skills/uifusion/`](skills/uifusion/) into your agent's skill directory:
 - **Workspace-scoped (Antigravity / Codex / Agent Skills standard):** `.agents/skills/uifusion/`
 - **Global user-scoped:** `~/.agents/skills/uifusion/`
 
