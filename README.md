@@ -1,8 +1,42 @@
 # UIFusion
 
-**The ultimate fused frontend design, product-stage choreography, and automated visual verification skill for AI Agents.**
+**An agent skill for designing interfaces, building real task flows and checking the rendered result.**
 
-UIFusion unifies the complementary strengths of two upstream open-source AI Agent skills into a single, zero-contradiction skill package with deterministic headless Chromium visual gating:
+## Dùng nhanh · v1.3.0
+
+Khi đề bài còn mở, [UIFusion](skills/uifusion/SKILL.md) thử hai bố cục với **cùng nội dung**, rồi chọn theo thao tác khó nhất trên màn hình hẹp. Thử cả lúc gặp lỗi và cách quay lại. Nếu chỉ cần sửa một lỗi hoặc bám mẫu, giữ nguyên những phần đang hoạt động tốt.
+
+> Dùng UIFusion rà soát màn hình đặt lịch trên điện thoại. Giữ màu thương hiệu và nội dung hiện có. Kiểm tra lúc chọn giờ, khi khung giờ vừa hết chỗ và khi người dùng quay lại. Chỉ báo lỗi kèm cách tái hiện, chưa sửa mã.
+
+[Ví dụ chọn bố cục](skills/uifusion/references/design-decisions.md) · [Hướng dẫn theo tác vụ](skills/uifusion/references/surface-recipes.md) · [Nền tảng và khả năng tiếp cận](skills/uifusion/references/adaptive-delivery.md) · [Kiểm tra chuyển động](skills/uifusion/references/motion-and-stage.md) · [Cài, cập nhật và đóng gói](#quick-start--installing-the-skill)
+
+### So ảnh trước và sau khi sửa
+
+Tại thư mục gốc của repo, dùng Node 20.19+, `npm ci` và Chrome/Edge (hoặc đặt `CHROME_PATH`). Chạy ứng dụng thử nghiệm với dữ liệu giả. Giữ nguyên trình duyệt, phông chữ, dữ liệu, thời gian hiển thị và cấu hình chụp. Các lệnh kiểm tra trình duyệt chỉ áp dụng cho web.
+
+```sh
+npm run audit -- http://127.0.0.1:5173/ --mode workspace --policy product --matrix --out shots/before --gate
+# Sau khi sửa, mở lại đúng trạng thái ban đầu rồi chụp lần hai:
+npm run audit -- http://127.0.0.1:5173/ --mode workspace --policy product --matrix --out shots/after --gate
+npm run compare -- shots/before shots/after --out shots/diff --gate
+```
+
+```text
+node skills/uifusion/scripts/compare.mjs <before-dir> <after-dir> --out <fresh-dir> [--gate] [--threshold <ratio 0..1>] [--tolerance <0..255>]
+```
+
+Nếu đã có ảnh, `compare` chỉ cần Node 20.19+ để ghép PNG theo khóa trong hai tệp `audit-report.json`. Chọn thư mục đầu ra **chưa tồn tại**, ngoài hai thư mục đầu vào. Xem PNG đánh dấu khác biệt và `comparison-report.json`. Một điểm ảnh khác nếu có kênh lệch hơn `--tolerance` (số nguyên); một ảnh đổi khi tỉ lệ điểm khác vượt `--threshold`. Cả hai mặc định là 0.
+
+- `0`: `passed`, hoặc `changed` nếu không bật `--gate`. `1`: `changed` với `--gate`.
+- `2`: tham số sai hoặc không đủ dữ liệu để so (`inconclusive`), kể cả khi có ảnh khác nhau.
+
+Đọc cả kết quả `audit` và thử lại thao tác. So ảnh không kết luận thiết kế tốt hơn hay đạt WCAG. Với hai phương án, dùng [bài thử tác vụ và phiếu so sánh giấu tên](docs/design-lab.md) để ghi nhận lỗi, khả năng phục hồi và cả trường hợp hòa. Xem thêm [cách đọc kết quả](skills/uifusion/references/verify-and-review.md), [kịch bản chụp](skills/uifusion/references/scenario-audits.md) và [ví dụ Meridian](live-tests/02-live-workspace/scenarios.json).
+
+`--policy product` keeps house style advisory for existing brands; `--policy house` is the audit default. `--matrix` adds 320px, tablet, text-spacing and forced-color checks. `--scenarios plan.json` adds route and interaction captures. [Research and evaluation limits for v1.2](docs/research-1.2.md) are historical.
+
+## Origins
+
+UIFusion builds on two upstream skills:
 
 1. **Google Gemini — [`gemini-frontend-design`](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md)** *(Apache-2.0)*: Tailored visual direction, anti-slop color palettes, strict 2-font / 3-size typography, opening format fit, non-split hero archetypes, art-directed imagery, anti-clutter UI invariants, and customer-facing copy hygiene.
 2. **Benji Taylor — [`stageshow`](https://github.com/benjitaylor/skills/tree/main/stageshow)** *(MIT)*: Portable React/CSS Stage, Frames, Motion, and Small Parts kit (`kit/`), 17 framing/bleed/satellite layouts, Bento grid composition grammar, optical micro-typography, causal choreography, frame-by-frame rehearsal gating (`film.mjs`, `layout.mjs`, `jumps.mjs`, `class-clash.mjs`), and Fresh-Eye Review protocol.
@@ -14,7 +48,7 @@ UIFusion unifies the complementary strengths of two upstream open-source AI Agen
 - **Three-Mode Routing (`Mode A / B / C`)**: Eliminates tension between full-page websites (`Mode A`), immediate-entry live web apps/dashboards (`Mode B`), and embedded or standalone product stages/bento showcases (`Mode C`).
 - **Semantic Token Bridge (`kit/uifusion-bridge.css`)**: Automatically synchronizes host-page `:root` tokens (`--uf-*`) into Stageshow kit tokens (`--ss-*`), keeping embedded product demos visually indistinguishable from the host page.
 - **Fast Static Source-Hygiene Linter (`scripts/source-lint.mjs`)**: Zero-browser `< 100ms` static linter emitting terse `file:line` diagnostics across 16 source-level invariants that DOM audits cannot see (`<meta name="theme-color">`, `viewport-fit=cover` + `env(safe-area-inset-*)`, `zoom-disabled`, `paste-blocked`, `touch-action: manipulation`, `-webkit-tap-highlight-color`, `overscroll-behavior: contain`, `translate="no"`, `navigator.languages` `Intl` locale, `beforeunload` dirty-form guards, `spellCheck={false}`, `Undo`/confirmation recovery, typographic `…`, and table row actions). The current linter rejects a click handler on `<tr>` even when it contains a button; put the action on the native `<button>` or `<a>` instead.
-- **Unified Headless Chromium Audit & Stress-Test CLI (`scripts/audit.mjs` + `audit-core.mjs` + `stress-core.mjs`)**: Deterministically enforces 60 calibrated runtime checks — WCAG AA contrast (including fixed transparent headers over dark heroes/media), live `Tab` keyboard focus visibility & contrast, accessible controls/forms/modals/dropdowns (`<label for>`, `<dialog>`, icon buttons, stretched-link cards, `aria-expanded`), semantic data tables (`<th>`/`scope`/`aria-sort`/no focusable `<tr>` outside `role="grid"`), accessible pagination (`<nav>`/`aria-current`), `Intl` compact-number & `<time datetime>` disclosure, ARIA live alerts/toasts (`role="alert"`/`role="status"` + labeled dismiss), viewport zoom & `theme-color`, font & body-size budgets, above-the-fold legibility floors, anti-clutter rules, mobile `390×844` overflow & touch targets, reduced-motion visibility, Stageshow box-fit checks, **plus Passive & Active Long/Oversized Content Stress-Testing** (`unbroken` tokens, 2.5×–3× `long-copy`, extreme `numbers`/currencies, and stacked-diacritic `vi-i18n` Vietnamese/German/CJK text across Desktop `1440` & Mobile `390`, catching `viewport-edge-bleed` even behind `body { overflow-x: clip }`, `container-overflow`, `silent-text-clip`, `critical-text-truncated`, `text-overlap`, `sibling-crushed`, and `diacritic-clip`).
+- **Unified Headless Chromium Audit & Stress-Test CLI (`scripts/audit.mjs` + `audit-core.mjs` + `stress-core.mjs`)**: Includes 60 originally calibrated runtime checks plus scenario and semantic checks — sampled text contrast (review media and gradients manually), live `Tab` keyboard focus visibility & contrast, accessible controls/forms/modals/dropdowns (`<label for>`, `<dialog>`, icon buttons, stretched-link cards, `aria-expanded`), semantic data tables (`<th>`/`scope`/`aria-sort`/no focusable `<tr>` outside `role="grid"`), accessible pagination (`<nav>`/`aria-current`), `Intl` compact-number & `<time datetime>` disclosure, ARIA live alerts/toasts (`role="alert"`/`role="status"` + labeled dismiss), viewport zoom & `theme-color`, font & body-size budgets, above-the-fold legibility floors, anti-clutter rules, mobile `390×844` overflow & touch targets, reduced-motion visibility, Stageshow box-fit checks, **plus Passive & Active Long/Oversized Content Stress-Testing** (`unbroken` tokens, 2.5×–3× `long-copy`, extreme `numbers`/currencies, and stacked-diacritic `vi-i18n` Vietnamese/German/CJK text across Desktop `1440` & Mobile `390`, catching `viewport-edge-bleed` even behind `body { overflow-x: clip }`, `container-overflow`, `silent-text-clip`, `critical-text-truncated`, `text-overlap`, `sibling-crushed`, and `diacritic-clip`).
 - **Webfont Re-measurement Fix (`kit/motion/Roll.tsx`)**: Caught and fixed during live testing — re-measures `<Roll>` rest widths after `document.fonts.ready` so async Google Fonts never clip trailing characters on initial load inside `<Button>`, `<Badge>`, or `<Roll>`.
 
 ## How UIFusion Compares to Popular UI Skills
@@ -24,15 +58,17 @@ Different UI agent skills optimize for different tradeoffs — footprint, platfo
 | Dimension | [Anthropic `frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | [NextLevelBuilder `ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | [Vercel `web-design-guidelines`](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | **UIFusion** (this repo) |
 |---|---|---|---|---|
 | **Primary Focus** | Creative direction & breaking generic AI aesthetics | Multi-stack design-intelligence catalog & style synthesis | Static UI code review & compliance auditing | End-to-end web design, product stages & runtime visual gating |
-| **Architecture & Footprint** | **Smallest:** ~70–80 lines in a single `SKILL.md` | Python stdlib BM25 `search.py` over structured CSV datasets | Thin `SKILL.md` fetching 100+ upstream Web Interface Guidelines | **Heaviest:** `SKILL.md` + 9 `references/*.md` + React `kit/` + Playwright CLI |
+| **Architecture & Footprint** | **Smallest:** ~70–80 lines in a single `SKILL.md` | Python stdlib BM25 `search.py` over structured CSV datasets | Thin `SKILL.md` fetching 100+ upstream Web Interface Guidelines | `SKILL.md` + 13 on-demand references + React `kit/` + Playwright CLI |
 | **Runtime Dependencies** | **None** (pure Markdown prompt) | Python 3 stdlib only (no Node/browser) | **None** (needs network/upstream rules; no browser) | Node `>= 20.19`, `playwright-core`, and a local Chrome/Chromium binary |
 | **Framework & Platform Breadth** | Stack-agnostic (web HTML/CSS/React/Vue) | **Broadest:** 22+ stacks incl. React, Vue, Svelte, Flutter, SwiftUI, Jetpack Compose | Stack-agnostic web codebases | Web-focused rules; bundled `kit/` is **React-only**; scripts audit web DOM only |
-| **Style & Palette Guidance** | Principles-based (plan tokens & typography per brief) | **Largest catalog:** 80+ searchable UI styles, industry palettes, font pairings, charts | Compliance rules (contrast, spacing, typography hygiene) | Subject-derived anti-slop direction with strict token & 2-font / 3(+1)-size limits |
+| **Style & Palette Guidance** | Principles-based (plan tokens & typography per brief) | **Largest catalog:** 80+ searchable UI styles, industry palettes, font pairings, charts | Compliance rules (contrast, spacing, typography hygiene) | Subject-derived direction; strict house style or product-specific policy |
 | **Verification Method** | LLM self-critique (`Plan -> Build -> Critique`) | Pre-delivery checklist (no live browser runner) | **Fast static source audit** emitting terse `file:line` violations | **Static + live Chromium gates:** 16 zero-browser `file:line` source-hygiene checks (`source-lint.mjs`) + 60 calibrated DOM/a11y/layout checks (`audit.mjs`), live `Tab` focus, 4-profile stress-test & motion filming |
-| **Product Demos, Bento & Motion** | High-level motion & composition guidance | GSAP presets & chart taxonomy | Motion accessibility (`prefers-reduced-motion`) & interaction polish | Bundled zero-dep React stage `kit/`, `uifusion-bridge.css`, 17 framing layouts, rAF jump/drift scanner |
-| **Speed & Creative Latitude** | **Fastest & most flexible**; minimal token/latency overhead | Fast local CSV lookup; broad aesthetic freedom across styles | Fast review without starting a dev server | Slower verification loop (15–60s+ per browser gate) and **high opinionation** (hard bans on eyebrows, decorative chips, em-dashes, >2 fonts) |
+| **Product Demos, Bento & Motion** | High-level motion & composition guidance | GSAP presets & chart taxonomy | Motion accessibility (`prefers-reduced-motion`) & interaction polish | Bundled React stage `kit/`, `uifusion-bridge.css`, 17 framing layouts, rAF jump/drift scanner |
+| **Speed & Creative Latitude** | **Fastest & most flexible**; minimal token/latency overhead | Fast local CSV lookup; broad aesthetic freedom across styles | Fast review without starting a dev server | Choose focused or full browser checks; opt into product policy to keep house style advisory |
 
 ### Empirical Benchmark: LedgerPulse Head-to-Head
+
+Historical builds through v1.1, not a benchmark of v1.2 or v1.3.
 
 To go beyond documented architecture, we gave all four skills the **same brief** ([`benchmarks/PROMPT.md`](benchmarks/PROMPT.md): a React + TypeScript payout and settlement console). Each was built by an isolated agent running the same model and reading only its own upstream skill, then scored in three layers. After patching the 10 gaps uncovered in `v1.0.0`, we ran a fresh isolated `UIFusion v1.1.0` re-test ([`benchmarks/05-uifusion-v1.1/`](benchmarks/05-uifusion-v1.1/)) from the identical neutral starter and prompt.
 
@@ -78,7 +114,7 @@ Each row shows the same build at the top of the settlement console, before scrol
 - **Choose Anthropic [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design)** when you want zero dependencies, minimal prompt overhead, fast iteration, or maximum creative freedom for avant-garde/brand-specific designs where UIFusion's strict invariants (2-font limit, 3-size body cap, hard anti-clutter bans) would feel overly prescriptive.
 - **Choose NextLevelBuilder [`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** when building outside React/web (especially **Flutter, SwiftUI, Jetpack Compose, Vue, or Svelte**), or when you want a searchable library of industry-specific palettes, UI styles, and chart recommendations without installing Playwright/Chrome.
 - **Choose Vercel [`web-design-guidelines`](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines)** when you want a fast, zero-browser pre-commit or PR review of existing UI source code with concise `file:line` findings and continuously updated upstream rules (including source-level details like request idempotency and input-blocking checks that DOM audits do not inspect).
-- **Choose UIFusion** when you are shipping web apps, SaaS sites, dashboards, or interactive React product demos and want **deterministic runtime proof** — catching rendered contrast failures over media, broken keyboard focus rings, mobile `390px` touch-target/overflow bugs, long-copy/diacritic clipping under active stress-testing, and motion glitches before handoff.
+- **Choose UIFusion** when you are shipping web apps, SaaS sites, dashboards, or interactive React product demos and want **runtime evidence** — detecting sampled contrast failures, broken keyboard focus rings, mobile `390px` touch-target/overflow bugs, long-copy/diacritic clipping under active stress-testing, and motion glitches before handoff.
 
 ### Using Them Together
 
@@ -92,6 +128,10 @@ These skills are not mutually exclusive:
 skills/uifusion/                     # Portable AI Agent skill (installable as-is)
 ├── SKILL.md                         # Fused master instruction file (progressive disclosure)
 ├── references/
+│   ├── adaptive-delivery.md         # Platform checks, locale, input, layout and performance
+│   ├── design-decisions.md          # Variants, critique, visual matching and system changes
+│   ├── surface-recipes.md           # Task-specific composition and recovery paths
+│   ├── scenario-audits.md           # Multi-state JSON plans and coverage boundaries
 │   ├── aesthetic-and-type.md        # Direction, anti-slop palette, 2-font/3-size law, copy hygiene
 │   ├── opening-and-layout.md        # Mode routing, non-split heroes, nav separation, imagery
 │   ├── framing-and-bento.md         # 17 product-shot layouts, bleed/satellites, Bento grammar
@@ -102,7 +142,9 @@ skills/uifusion/                     # Portable AI Agent skill (installable as-i
 │   ├── motion-and-stage.md          # Two-tier motion physics, causal choreography, React kit map
 │   └── verify-and-review.md         # Audit CLI, stress gate, film rehearsal gate, Fresh-Eye Review & REHEARSAL.md
 ├── kit/                             # Self-contained React + CSS stage/frames/motion/parts + uifusion-bridge.css
-└── scripts/                         # source-lint.mjs, audit.mjs, audit-core.mjs, stress-core.mjs, film.mjs, layout.mjs, jumps.mjs, class-clash.mjs
+└── scripts/                         # source-lint.mjs, audit.mjs, compare.mjs, film.mjs, layout.mjs, jumps.mjs, class-clash.mjs and helpers
+
+tools/pack-skill.py                  # Local ZIP builder and byte-for-byte check (repo only)
 
 live-tests/                          # Live-tested benchmark suite across 5 verification suites
 ├── calibration/                     # Calibration fixtures: AI-slop (17) + overflow/stress (9) + data-UX (21) + controls/forms/modals (13) + source-hygiene (16) = 76/76
@@ -126,6 +168,21 @@ benchmarks/                          # Reproducible head-to-head benchmark vs 3 
 ```
 
 ## Quick Start & Installing the Skill
+
+**Cập nhật bản cục bộ:** Dùng thư mục `skills/uifusion/` của bản đang sửa hoặc giải nén ZIP vào thư mục trống. Sao lưu bản cũ và tùy chỉnh ở ngoài thư mục skill. Chép toàn bộ thư mục `uifusion/` mới vào `.agents/skills/` của dự án đích, tránh lồng thêm một cấp. Kiểm tra `.agents/skills/uifusion/SKILL.md` có `version: "1.3.0"`, giữ các tệp giấy phép, rồi mở phiên agent mới và kiểm tra đường dẫn skill được nạp. Các lệnh cài từ GitHub bên dưới không lấy thay đổi chưa công bố.
+
+### Đóng gói tại máy
+
+Từ gốc repo, dùng Python 3.8+ (thư viện chuẩn). Nếu máy dùng `python3` hoặc `py -3`, thay `python` trong các lệnh sau:
+
+```sh
+python tools/pack-skill.py          # hoặc npm run pack:skill
+python tools/pack-skill.py --check  # so từng byte với bản dựng lại trong bộ nhớ
+```
+
+Script đối chiếu phiên bản và kiểm tra các tệp của `test:skill` có mặt, **không chạy kiểm thử**. Kết quả là `dist/uifusion-1.3.0.zip` và mã SHA-256. Nếu đã có ZIP, chuyển bản cũ đi trước khi đóng gói lại. Để so sánh giữa hai máy, giữ nguyên cả kiểu xuống dòng của mã nguồn.
+
+ZIP chỉ chứa các tệp thuộc `skills/uifusion/` được liệt kê trong [script đóng gói](tools/pack-skill.py), cùng `LICENSE` và `NOTICE.md` ở gốc. Cả hai lệnh đều dừng nếu thiếu tệp trong [danh mục SVG](skills/uifusion/kit/brands/SOURCES.md) hoặc `kit/brands/index.ts` tham chiếu hình ngoài danh mục. ZIP không kèm `node_modules`, trình duyệt hay bộ kiểm thử. Dùng `node .agents/skills/uifusion/scripts/compare.mjs --help` từ dự án đã cài; các lệnh `npm run` ở đây dành cho bản repo.
 
 ### One-line install (Agent Skills CLI)
 
@@ -165,7 +222,7 @@ Once installed, invoke UIFusion naturally by naming the format and verification 
 
 ### 2. Running the Verification CLIs on Any Local Frontend
 
-You can run UIFusion's verification scripts on **any** web project (React, Next.js, Vue, Svelte, plain HTML), regardless of which agent or skill authored it:
+Use Node 20.19+ and Chromium, Chrome or Edge (`CHROME_PATH` for a custom executable). Browser tools resolve `playwright-core` beside the skill first, then in the trusted current project. From a clone use `npm ci`. Static lint uses Node only and scans HTML/CSS/SCSS/JS/TS/JSX/TSX plus Vue/Svelte/Astro templates heuristically. No supported files returns 2. Browser audits use the rendered DOM, regardless of framework.
 
 ```sh
 # Stage 0: Instant static source-hygiene lint (< 100ms, zero browser)
@@ -181,13 +238,21 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode workspace
 node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --stress-profile unbroken,vi-i18n --out shots/i18n --gate
 node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --no-stress --out shots/quick --gate
 
-# Stage 2 (Mode C / embedded .ss-stage): Motion rehearsal, mobile 390, states & rAF jump scan
-node skills/uifusion/scripts/film.mjs "http://127.0.0.1:5173/" --out shots/wide-loop.png --gate
-node skills/uifusion/scripts/film.mjs "http://127.0.0.1:5173/" --out shots/mobile-loop.png --width 390 --gate
-node skills/uifusion/scripts/film.mjs "http://127.0.0.1:5173/" --out shots/states.png --states --gate
+# Stage 2 (embedded .ss-stage): use a trusted, repeatable demo and cover the whole loop.
+npm run film -- http://127.0.0.1:5173/ --every 800 --count 14 --out shots/wide.png --report shots/wide.json --gate
+npm run film -- http://127.0.0.1:5173/ --width 390 --every 1000 --count 10 --out shots/mobile.png --report shots/mobile.json --gate
+npm run film -- http://127.0.0.1:5173/ --states --states-for 10000 --out shots/states.png --report shots/states.json --gate
 node skills/uifusion/scripts/jumps.mjs "http://127.0.0.1:5173/" --ms 15000 --report shots/jumps.json
 node skills/uifusion/scripts/class-clash.mjs ./my-app/src
 ```
+
+**Nếu `film` thiếu mẫu (mã 2):** Xem từng ảnh và báo cáo JSON của lần quay đó. Khoảng trống trùng lúc chụp ảnh hoặc đo bố cục chưa chứng minh nguyên nhân. Có thể mở lại trang thử nghiệm trong một lần đo riêng với đúng **một** `.ss-stage` đang hiển thị, cùng kích thước và khoảng thời gian, ví dụ cho bản rộng:
+
+```sh
+npm run film -- http://127.0.0.1:5173/ --timing-probe --select ".ss-stage" --every 800 --count 14 --report shots/probe.json
+```
+
+`--timing-probe` chỉ đo nhịp `requestAnimationFrame`, không chụp hay kiểm tra hình học. **Mã 2 kể cả khi nhịp đều**. Đóng bớt ứng dụng nặng rồi chạy lại lệnh `--gate` bị thiếu mẫu; lần đo riêng không thay thế kết quả quay. [Chi tiết kiểm tra chuyển động](skills/uifusion/references/motion-and-stage.md).
 
 ### 3. Embedding a Token-Synced React Product Stage (`kit/`)
 
@@ -267,11 +332,22 @@ export function LatencyDemo() {
 ### Running Verification & Live Tests Locally
 
 ```sh
-npm install
-npm run test:calibration     # Verify 76/76 calibrated rules (60 DOM/a11y/stress + 16 static source-hygiene)
-npm run test:live            # Run source-lint.mjs (--strict) + audit.mjs (incl. active stress-test & live Tab focus) + film.mjs across all 3 live works
+npm ci
+export UIFUSION_REPORT_DIR=.audit-tmp/reports  # Bash: keep generated calibration/live reports separate
+npm run test:skill           # Adaptive → motion (includes PNG comparisons) → calibration, fail fast
+# Or select a suite:
+npm run test:adaptive        # Policy, CLI, reference links, metadata, scenario fixtures
+npm run test:motion          # All of live-tests/motion.test.mjs (includes Chromium fixtures)
+npm run test:compare         # Just the “stage PNG comparison” cases in that file; no browser
+npm run test:calibration     # Deliberately broken fixtures: 60 runtime and 16 source checks
+# These check the tools, not the motion of your app. Review the live films separately.
+
+# Separate live checks, not included in test:skill:
+npm run test:live            # Calibration, lint & audit on three demos, film for Kestrel stages only.
 npm run test:interactions    # Run live Playwright interactive, keyboard & Undo tests across all 3 works
 npm run lint:source -- <dir> # Run instant zero-browser source-hygiene lint on any project directory
 node benchmarks/evaluate.mjs          # Re-run the 5-build benchmark (Tier 1 + functional journeys)
 node benchmarks/vercel-crossaudit.mjs # Re-run the Vercel rulebook cross-audit (Tier 2)
 ```
+
+`test:live` requires complete film coverage. A missing animation sample (film exit 2) now makes the suite non-green rather than printing a misleading pass. Inspect gaps, close competing workloads and rerun the take. For a separate DOM/flow run without animation, use `node live-tests/run-one.mjs live-tests/02-live-workspace meridian --mode workspace --dark --scenarios`. This does not verify motion.

@@ -1,6 +1,18 @@
-# Aesthetic Direction, Typography & Anti-Slop Discipline
+# Art direction, typography and copy
 
-Strong frontend work commits to an unmistakable visual point of view drawn from the subject's real materials, environment, and audience, then lets typography, proportion, color, imagery, and motion carry the experience without decorative UI chrome.
+**Start with a source, not a palette.** Look for a physical or digital detail people recognize: a proofreader's corrections, a climbing route's elevation profile, a timetable. Let it influence alignment, rhythm, imagery or a useful interaction in more than one place. Remove one competing treatment. Do the layout and type still say something distinctive when the accent is gray?
+
+The numerical budgets and stylistic bans below define **house** direction. For a supplied brand, language, editorial hierarchy or user-specified reference, honor that contract and use `audit.mjs --policy product` for selected style advice. Preserve supplied copy. Never remove necessary navigation, status or access features for a style preference.
+
+## Turn evidence into a repeatable visual rule
+
+| Subject and constraint | Visible decision | Carry it through | Avoid |
+|---|---|---|---|
+| Printmaker's archive; texture matters | Let one uncropped print occupy most of the page. Align edition and technique in the margin like a plate caption. Pick a quiet ground from the paper edge. | Keep captions on the same edge in the index; move them beneath the print in portrait. A detail crop is clearly secondary to the full work. | A grid of identical cropped frames that loses the difference between a tall print and a small square one. |
+| Audio restoration; compare the same moment | Two waveforms share a time ruler and amplitude scale. One contrasting playhead shows the instant heard. Use stable tabular times and an explicit original/restored control. | A compact view can switch the track at the same timestamp. Keep transport, time readout and keyboard access outside the waveform. | Decorative equalizer bars, color-only track identity, autoplay. |
+| Community kitchen; directions read from a distance | Align dish and serving time like a daily board. Use a broad, legible face with strong digits. Group substitutions and allergen text with the dish. | Repeat the same ordering on a small phone and in print. Let the longest dish name wrap without pushing time out. | An oversized brand lockup or full-bleed stock photo consuming the reading area. |
+
+These are alternative examples, not categories to combine. When the system is established, source the detail from its components. A familiar native control can be the best choice. See [design decisions](design-decisions.md) to compare structures before committing.
 
 ## 1. Visual Direction & Palette
 
@@ -40,12 +52,18 @@ Strong frontend work commits to an unmistakable visual point of view drawn from 
   ```
 - **Respect existing codebases.** Inside an existing repo, map its established CSS variables or Tailwind `@theme` tokens instead of introducing a parallel system.
 - **Token bridge for product stages.** Import `kit/uifusion-bridge.css` and wrap embedded Stageshow demos in `.uf-bridge` (or `<Stage data-uf-bridge>`). Every window, field, menu, and badge inside the stage automatically reflects the host page's exact grays, accent, font, and radius scale.
-- **Purposeful contrast and grounds.** Keep quiet text legible (`>= 4.5:1` WCAG AA normal, `>= 3.0:1` large text `>= 24px` or `>= 18.66px` bold) AND keep **non-text UI components** (input borders, checkboxes, interactive icons, focus rings) at **`>= 3.0:1` WCAG 1.4.11 contrast** against adjacent surfaces. Keep one focal `--uf-accent` rather than competing multi-accent palettes; reserve `--uf-status-success`, `--uf-status-warning`, `--uf-status-error`, and `--uf-status-info` strictly for genuine semantic states (always paired with icon or text per WCAG 1.4.1). On dark surfaces, separate elevation with lighter surface steps rather than heavy black shadows. A gradient or glow earns its place or gets deleted; a vivid ground never pairs with vivid controls, colored shadows, and glow all at once.
+- **Test actual foreground/background pairs.** For WCAG AA use at least 4.5:1 for normal text and 3:1 for large text (18pt or 14pt bold, about 24 or 18.67 CSS px). Essential non-text visual information identifying active controls, states or graphical objects needs 3:1 against adjacent colors. A decorative hairline like `--uf-line` is not a sufficient input boundary on its own. Check focus, error, hover and selection against the surfaces where they actually appear, including media and dark mode. Token names and example values are not verification.
+- **Limit competition.** Give the primary action one accent. Reserve state colors for genuine states and pair them with text, shape or a meaningful icon. On dark surfaces, use lighter elevation steps instead of heavy black shadows. A bold ground needs quiet controls; remove glows and colored shadows before adding a second highlight.
 
-## 2. Strict Typography System
+## 2. Typography
 
-### Font Family Budget
-- **Maximum 2 font families** across the entire project:
+**Test the typesetting before choosing a family.** Set the actual headline, one dense row, the longest translated action and an error in both the preferred and fallback stack. Choose for distinctive forms *and* legibility: inspect `I l 1`, `0 O`, signs and decimal separators, stacked accents (`Đã chuyển tiền`), joining and missing glyphs in the supported scripts. Verify the font files and weights are licensed and available. A family name in CSS doesn't load it. Prefer local assets and existing stacks. Never trade glyph coverage for a font budget.
+
+For dense screens keep text metrics stable across normal, active and pending states. For display work try one change in width, weight or scale beside the image; inspect wrapping at the intermediate width where a last word moves. Use `text-wrap: balance` for short headings when helpful. If the result fails, change the available measure or type role before hard-coding breaks. For localization and text scaling see [adaptive delivery](adaptive-delivery.md).
+
+### Font family budget (house)
+
+- **Maximum 2 primary families**, not counting necessary script fallbacks:
   - 1 versatile sans family across weights (400 / 500 / 600 / 700), OR
   - 1 deliberate 2-font pairing (e.g., editorial serif or geometric display + crisp neo-grotesk sans).
 - Load web fonts cleanly (`<link rel="preconnect">`, `@font-face`, or `next/font`) with sensible fallback stacks.
@@ -65,7 +83,7 @@ Strong frontend work commits to an unmistakable visual point of view drawn from 
   - Embedded Stageshow product illustrations (`.ss-stage`) run at 1:1 realistic application UI scale (`11px–15px`, never `< 10px` on phone `390px`) and use `<div>` instead of `<h1>`–`<h6>` so they never break the page's semantic outline.
 - **Above-the-fold floor:** Never render `< 13px` (`0.8125rem`) page text inside the opening desktop viewport.
 - **Consistent prose & lists:** Keep consecutive paragraphs and bullet/numbered lists at the exact same `--text-body` scale (no oversized `.lead` paragraph above tiny body copy; no caption-sized bullets). Keep prose lines `<= 65ch`.
-- **Case & tracking:** Use **sentence case** for UI labels, buttons, nav links, and table headers (never tracked-out `ALL CAPS` micro-labels unless a real emulated product explicitly uses them). Tighten display headlines (`-0.02em` to `-0.05em`).
+- **Case & tracking:** Prefer sentence case for UI in languages where appropriate. Preserve names, acronyms and script conventions. Use the typeface's default spacing; if large Latin display forms look loose, try a small negative adjustment and check collisions in every language and weight. Do not apply that treatment globally.
 
 ## 3. Anti-Clutter UI Laws
 
@@ -73,15 +91,15 @@ Strong frontend work commits to an unmistakable visual point of view drawn from 
 2. **Zero decorative badges, chips, or category tags.** Never attach non-interactive pills, capsules, or bordered rectangular tags above headings, over image corners, or inside marketing feature cards. Convey metadata through plain typographic hierarchy (weight + muted color + spacing). Reserve pill/bordered shapes strictly for:
    - Interactive controls (filter chips with remove `x`, segmented toggles, tabs), or
    - Genuine semantic status cells inside data tables, API specs, and product UI (e.g., `Healthy`, `Degraded`, `Paid`) — and say each status once.
-3. **Zero button walls.** Give each marketing or content section **at most one primary CTA button**. Do not pair every primary CTA with a secondary ghost button or underlined link unless two distinct user intents truly demand it. For choosing between modes, views, plans, sizes, or filters, use **non-button controls**: connected segmented toggles, tabs, radios, switches, sliders, `<select>`, or direct canvas manipulation.
+3. **Avoid button walls.** Emphasize one action per decision. Keep necessary alternatives such as declining permission or cancelling a purchase visible and legible. Use the right semantics: links navigate, buttons perform actions, radios or `<select>` choose one value, checkboxes choose several. A segmented control can use real buttons. Keep an accessible equivalent for canvas interactions.
 4. **Zero nested card cages.** Never nest a bordered card inside a bordered card. Group related information using whitespace, `1px` structural hairlines, or tonal surface steps.
 5. **Zero decorative numbering or fake telemetry.** Never prefix headings with `01`, `02`, `[ 01 / 04 ]`, or Roman numerals unless the content is a true ordered procedure. Never add synthetic pulsing `"LIVE"` dots, `"SCROLL DOWN"` cues, or rotated margin text.
 6. **Zero AI shorthand or invented logos.** No sparkles, wands, or stars for AI features (show what the feature actually does; a product's real mark is fine, generic AI sparkle decoration is not). No purple-gradient shimmer cards. No single-letter-in-colored-square fake logos — use a real SVG mark, `BrandMark`, or crisp typographic wordmark.
 
 ## 4. Customer-Facing Copy Hygiene
 
-- **Lead with concrete user benefits, never raw specs or manifestos.** Write `"Instant local traces"` instead of `"256 GB Ring Buffer Tier"` or `"Reimagining observability for modern teams"`.
+- **Lead with the fact that changes the decision.** “Compare two traces on your machine” describes a capability if supported. Preserve actual limits and prices where they matter. Never invent “instant”, safety guarantees, results, testimonials or urgency.
 - **Ban AI buzzword filler:** Cut *"seamless"*, *"elevate"*, *"reimagined"*, *"unlock the power"*, *"supercharge"*, *"next-generation"*, *"effortlessly"*, stacked adjective chains before nouns, and fourth-wall commentary about the interface itself.
 - **Whole headlines:** Never inject `<br><em>` italic mid-headline splits as a stylistic crutch.
 - **Punctuation hygiene:** Avoid em-dashes (`—`) and spaced en-dashes (` – `) in generated copy; write crisp direct clauses separated by periods, colons, or commas. (Always preserve user-provided copy verbatim.)
-- **Fit copy to the slot:** Unless the brief fixes exact strings, choose realistic names, emails, and figures whose length fits the layout cleanly without clipped chips or ragged wraps.
+- **Fit the slot to the content.** Use the product's real terminology, approved strings and representative extremes. Keep actions specific: “Save draft” versus “Send to editor”. For errors say what failed, what remains and what to do next. Example if local changes are retained: “Chưa gửi được bài. Bản nháp vẫn còn trên thiết bị này.” Action: “Gửi lại” only if safe. Do not shorten names, hide terms or alter data just to avoid wrapping.

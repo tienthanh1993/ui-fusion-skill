@@ -18,7 +18,7 @@ async function runFixture(htmlPath, outName, extraArgs, expectedRules) {
   await new Promise((r) => server.listen(0, '127.0.0.1', r))
   const { port } = server.address()
   const url = `http://127.0.0.1:${port}/`
-  const outDir = resolve('live-tests/reports', outName)
+  const outDir = resolve(process.env.UIFUSION_REPORT_DIR || 'live-tests/reports', outName)
 
   const res = await new Promise((resolveDone) => {
     const child = spawn(
@@ -125,7 +125,7 @@ await runFixture('live-tests/calibration/controls-forms-modals-break.html', 'cal
 ])
 
 async function runSourceLintFixture(dirPath, outName, expectedRules) {
-  const outPath = resolve('live-tests/reports', outName, 'source-lint-report.json')
+  const outPath = resolve(process.env.UIFUSION_REPORT_DIR || 'live-tests/reports', outName, 'source-lint-report.json')
   const res = await new Promise((resolveDone) => {
     const child = spawn(
       process.execPath,

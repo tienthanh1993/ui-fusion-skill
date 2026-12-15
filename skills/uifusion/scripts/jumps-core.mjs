@@ -27,10 +27,20 @@ export function record(stage, options = {}) {
   if (key) window.__ssVerification.stages[key].frames = frames
   else window.__frames = frames
   const t0 = performance.now()
-  const tick = () => {
+  const tick = (raf) => {
     if (window.__ssVerification?.stopped || !stage.isConnected) return
     try {
-    const box = stage.getBoundingClientRect()
+    window.__ssCheckClock?.()
+    const began = performance.now()
+    // Reuse style objects for ancestor opacity and flow checks only within
+    // this synchronous, read-only sample. No geometry crosses frame boundaries.
+    const styles = new Map()
+    const style = (el) => {
+      if (!styles.has(el)) styles.set(el, getComputedStyle(el))
+      return styles.get(el)
+    }
+    const box = stage.getBoundingClientRect() // stage coordinates for this frame
+    const inFlow = (e) => !/absolute|fixed/.test(style(e).position)
     const s = box.width / stage.offsetWidth || 1
     const items = []
     const cameras = [...stage.querySelectorAll('.ss-camera')]
@@ -46,7 +56,8 @@ export function record(stage, options = {}) {
       // Inside a Camera while it moves, everything scales and slides together
       // on purpose: not a jump, and no gap holds still
       if (movingCameras.some((cam) => cam.contains(el))) continue
-      const cs = getComputedStyle(el)
+      const cs = style(el) // per-tick cache
+      // Preserve the existing visibility and paint filters.
       if (cs.visibility === 'hidden') continue
       // A wrapper that paints nothing and clips nothing can't be seen to jump:
       // only what it holds can, and that is checked on its own (a Roll
@@ -57,7 +68,8 @@ export function record(stage, options = {}) {
       // Invisible through any ancestor's opacity counts as invisible: a reset
       // inside a faded-out parent is not a jump anyone sees
       let alpha = 1
-      for (let p = el; p && p !== stage && alpha > 0.02; p = p.parentElement) alpha *= +getComputedStyle(p).opacity
+      for (let p = el; p && p !== stage && alpha > 0.02; p = p.parentElement) alpha *= +style(p).opacity
+      // This intentionally excludes the stage's own opacity.
       if (alpha <= 0.02) continue
       const { n, name } = id(el)
       // Stage units, so a scaled stage reports the design's pixels
@@ -66,7 +78,6 @@ export function record(stage, options = {}) {
       // Only neighbors in flow: a satellite, toast or keycap row floats over
       // its siblings rather than sitting in a column with them
       const sib = el.nextElementSibling
-      const inFlow = (e) => !/absolute|fixed/.test(getComputedStyle(e).position)
       const next = sib && inFlow(el) && inFlow(sib) ? id(sib).n : -1
       const typing = !!el.closest('[data-typing], .ss-field__chars, .ss-field__placeholder, .ss-kb__callout, .ss-kb__suggest, .ss-roll')
       // Geometry cannot decide whether an instant text/icon change is intended.
@@ -75,7 +86,11 @@ export function record(stage, options = {}) {
       const content = typing ? null : `${words}|${drawing}`
       items.push([n, name, (r.left - box.left) / s, (r.top - box.top) / s, r.width / s, r.height / s, pid, next, content])
     }
-    frames.push({ t: performance.now() - t0, mark: stage.dataset.mark, items, cameraMoving: movingCameras.length })
+    const end = performance.now()
+    // Keep the original post-read t for coverage and all existing analyses.
+    // raf and end share the page's performance time origin, not the Node clock.
+    frames.push({ t: end - t0, raf, end, workMs: end - began, mark: stage.dataset.mark, items, cameraMoving: movingCameras.length })
+    // Frame delivery is never downsampled.
     if (performance.now() - t0 < ms) requestAnimationFrame(tick)
     } catch (error) {
       if (window.__ssVerification) window.__ssVerification.errors.push(`box recorder ${key || ''}: ${error.message}`)

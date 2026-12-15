@@ -25,7 +25,7 @@ Every real button must define clear, consistent visual and behavioral states:
 5. **Disabled:** Clearly inactive (`opacity: 0.45`, `cursor: not-allowed`, hover suppressed). When users need to understand *why* an action is blocked, prefer `aria-disabled="true"` with a keyboard-focusable explanation instead of silently unfocusable `disabled`.
 6. **Loading / Busy:** Set `aria-busy="true"`, disable repeat submits to prevent double-mutations, and keep button width stable (mutate icon/label in place without shoving sibling controls).
 
-- **Mobile & Pointer Target Size (WCAG 2.2 SC 2.5.8):** Never ship standalone interactive buttons or icon triggers smaller than **`24×24px`** (`small-touch-target` on `390px` mobile); aim for **`>= 40–44px`** comfortable touch targets on mobile with `>= 8px` spacing between adjacent targets. Set `touch-action: manipulation` and an intentional `-webkit-tap-highlight-color` on buttons and links so mobile taps respond immediately without raw highlight flashes.
+- **Mobile & Pointer Target Size (WCAG 2.2 SC 2.5.8):** Prefer at least **`24×24 CSS px`**. `small-touch-target` prompts review of spacing, inline, equivalent, UA-control and essential exceptions; aim for **`>= 40–44px`** comfortable touch targets on mobile with `>= 8px` spacing between adjacent targets. Set `touch-action: manipulation` and an intentional `-webkit-tap-highlight-color` on buttons and links so mobile taps respond immediately without raw highlight flashes.
 - **Native `<button type="button|submit">`:** Always specify explicit `type` (preventing accidental form submission), supporting both `Enter` and `Space` natively.
 
 ---
@@ -46,6 +46,8 @@ Every real button must define clear, consistent visual and behavioral states:
 
 ---
 
+For multiple errors, focus a summary with links to each invalid field. Match each message to the inline explanation, retain valid inputs and clear resolved errors. For sign-in support password managers, paste and an accessible alternative where a cognitive test would otherwise be required.
+
 ## 3. Modals & Dialogs
 
 ### Restraint & Native `<dialog>` First
@@ -65,7 +67,7 @@ Every real button must define clear, consistent visual and behavioral states:
 ### Accessible Naming, Safe Focus & Exit Discipline
 - **Mandatory accessible name & close control:** Every open `<dialog>` or `[role="dialog"]` MUST carry `aria-labelledby` (pointing to its visible `<h2>`) or `aria-label` (`dialog-missing-accessible-name`), AND provide a clear keyboard-focusable exit control (`"Close"` / `"Cancel"` button or icon button with `aria-label="Close dialog"` — checked by `dialog-missing-close` and `dialog-close-unlabeled`).
 - **Safe initial focus:** Move focus into the dialog on open (first safe input, dialog header `tabIndex={-1}`, or safe `"Cancel"` button). **Never auto-focus a destructive `"Delete"` or `"Rollback"` button** so an accidental `Enter` press cannot destroy data.
-- **Dirty-form navigation & backdrop guards:** Wire a `window.addEventListener('beforeunload', ...)` guard whenever a stateful form or open modal holds unsaved user edits (`missing-beforeunload-guard`). Clicking `::backdrop` may dismiss read-only/informational drawers and clean modals, but should not silently discard unsaved user input without confirmation. Apply `overscroll-behavior: contain` and `env(safe-area-inset-*)` padding on modal/drawer scroll containers so background scroll never chains and mobile edges never clip footer actions.
+- **Dirty-form navigation & backdrop guards:** Prefer recoverable drafts when appropriate. Use a `beforeunload` guard only while unsaved edits could be lost, remove it on save, and handle in-app navigation explicitly. Do not rely on this event alone on mobile (`missing-beforeunload-guard` is a review prompt). Clicking `::backdrop` may dismiss read-only/informational drawers and clean modals, but should not silently discard unsaved user input without confirmation. Apply `overscroll-behavior: contain` and `env(safe-area-inset-*)` padding on modal/drawer scroll containers so background scroll never chains and mobile edges never clip footer actions.
 
 ---
 

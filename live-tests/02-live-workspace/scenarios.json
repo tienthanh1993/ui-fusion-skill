@@ -1,0 +1,23 @@
+[
+  {
+    "id": "invalid-release", "width": 390, "height": 844, "touch": true, "scheme": "dark",
+    "steps": [
+      { "action": "click", "selector": "header .mr-btn-primary" },
+      { "action": "visible", "selector": "dialog[open] #deploy-sha" },
+      { "action": "fill", "selector": "#deploy-sha", "value": "invalid" },
+      { "action": "click", "selector": "dialog[open] button[type=submit]" },
+      { "action": "visible", "selector": "#deploy-sha-err" },
+      { "action": "focused", "selector": "#deploy-sha[aria-invalid=true]" }
+    ]
+  },
+  {
+    "id": "dismiss-release", "scheme": "dark",
+    "steps": [
+      { "action": "click", "selector": "header .mr-btn-primary" },
+      { "action": "contains", "selector": "dialog[open] h2", "value": "Queue new release" },
+      { "action": "press", "selector": "#deploy-sha", "value": "Escape" },
+      { "action": "hidden", "selector": "dialog.mr-modal" },
+      { "action": "focused", "selector": "header .mr-btn-primary" }
+    ]
+  }
+]

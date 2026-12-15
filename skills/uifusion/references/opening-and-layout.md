@@ -1,6 +1,6 @@
 # Opening Screen, Page Architecture & Art-Directed Imagery
 
-Every layout decision begins with one question: **what does the visitor came here to see or do in the first two seconds?**
+**What must stay visible when space runs out?** Start with the actual words and the smallest meaningful view of the subject. Sketch the order without panels: entry point → evidence → action → what follows. If you have to write an explanation of what the first visual represents, reconsider the visual. Use the numerical examples here as house defaults, not device requirements.
 
 ## 1. Match the Opening Screen to the Format
 
@@ -13,12 +13,14 @@ Never hide live utility or editorial content behind a `100vh` marketing banner. 
 Let a crisp compact header/masthead, strong typographic hierarchy, immediate live controls/filters, and real structured content command the first viewport (`1440x900` and `390x844`).
 
 ### Mode A: Bold Hero When Earned
-Use a full opening hero for product launches, SaaS marketing sites, consumer brands, storefronts, events, portfolios, and long-form narrative pages.
+The following are house-style defaults, not requirements for a campaign with a supplied composition. On a shop, use A for the campaign, B for the catalog, cart and checkout.
+
+Use a full opening hero when one promise and its visual proof help the visitor decide to continue. A launch, portfolio or public event can earn one; a returning customer choosing a pickup time probably needs Mode B. Let the content determine the height, especially in short windows and at zoom.
 
 - **Abandon the cliché 50/50 split hero.** Never trap `<h1>` in a half-width left column with a multi-sentence paragraph, two buttons, a horizontal rule, and 3–4 bottom KPI columns beside a boxed right visual. That template shrinks the headline's authority and makes every site feel identical.
 - **Keep hero copy razor-sharp:**
-  - Oversized display `<h1>` (`clamp(3.25rem, 7vw, 7.5rem)`, line-height `0.92–1.05`, tracking `-0.03em` to `-0.05em`).
-  - **At most 1–2 concise lines of supporting copy (`<= 25` words).**
+  - Size the display heading against the actual words and the subject. A fluid scale can start at `clamp(2rem, 1rem + 5vw, 7.5rem)`. Inspect the narrowest supported width, enlarged text, stacked accents and fallback font. Increase leading if lines collide.
+  - Aim for one or two concise lines of supporting copy in the primary locale. Let translations wrap. Preserve essential terms and facts.
   - **One clear primary action** (or direct entry into an interactive canvas).
   - **Zero** 3–4 column KPI/spec footer strips bolted to the hero floor.
   - Bleed the hero surface, image, or gradient seamlessly to `y = 0` behind a borderless header bar.
@@ -34,7 +36,7 @@ Where it elevates the opening, add purposeful typographic motion: staggered line
 
 ## 2. Navigation & Scrolled Header Separation
 
-- **Single-line desktop navigation:** Keep top navigation compact on one horizontal line (`56px–68px` tall). Never wrap nav links onto two lines at desktop widths (`>= 1024px`).
+- **Size to content:** Start with one compact desktop row. Collapse secondary navigation into a labeled disclosure before translated links collide. Verify its open state, Escape, focus return and direct links. At zoom let the header grow or stop sticking instead of clipping text or obscuring content.
 - **Strong brand hierarchy:** Give the brand wordmark/masthead visibly stronger presence (larger font size or heavier weight) than menu links.
 - **Borderless at `y = 0`, separated on scroll:** On hero-led pages, let the hero ground bleed behind a borderless header. If the header is `position: sticky` or `fixed`, apply a clean surface fill (solid or high-density `backdrop-filter: blur(12px)` + subtle `1px` hairline) once scrolled (`scrollY > 12`) so scrolling content never collides unreadably behind nav text.
 - **Mobile navigation (`390x844`):** Keep the bar uncluttered — wordmark left, single primary action or compact menu trigger right. Never cram 5 wrapping desktop links into a 390px header, and on **Mode B workspaces**, never drop essential workspace tabs or environment selectors on mobile without exposing a compact scrollable sub-nav strip or switcher.
@@ -42,27 +44,26 @@ Where it elevates the opening, add purposeful typographic motion: staggered line
 
 ## 3. Sustained Below-the-Fold Rhythm
 
-Carry the exact conviction, palette discipline, and craft of the first screen all the way to the footer:
-- **Never collapse into generic 3-column icon-card grids after the hero.**
-- Alternate spatial pacing across sections:
-  - Full-bleed interactive workbench or wide product stage
-  - Contrasting asymmetric Bento feature grid (planned via `references/framing-and-bento.md`)
-  - Asymmetric editorial split (large focal visual/diagram paired with tight `<= 60ch` prose + non-button mode switcher)
-  - High-contrast full-width typographic statement or focused live interactive configurator
-  - Crisp, restrained footer without bloated link graveyards
+Let the next unanswered question determine the next section. Reuse a meaningful alignment, material or type relationship from the opening. Increase density where people compare; allow quiet around a decision. Keep repeatable records predictable. A grid suits a catalog of peers, not every sequence of unrelated features.
+
+**Example: exhibition campaign.** Start with one work and the visiting dates. “What else is there?” calls for a short sequence of works with aligned captions. “Can I visit?” needs opening hours, price, access and directions, then a booking path with available dates. End with practical contact details. On narrow screens move the visit summary near the first action. Skip any section with no distinct question or evidence. The booking route itself opens directly on the decision.
+
+- Use a [bento or product stage](framing-and-bento.md) only where simultaneous views make the product easier to understand. Follow any illustrative proof with a real destination.
 - **Content-driven scroll moments:** Use purposeful scroll-linked reveals (`animation-timeline: view()` with fallback or lightweight `IntersectionObserver` / `rAF`) only when they clarify narrative progression (e.g., stepping a live diagram). Keep scrolling completely native and immediate on tools, dashboards, docs, tables, and news feeds. Never trap elements at `opacity: 0` if JS or scroll triggers fail.
 
 ## 4. Art-Directed Imagery & Visual Assets
 
-- **Skip decorative photography inside dense workspaces** where imagery competes with data and controls.
-- **When imagery earns its place:**
-  - If an image-generation tool (`image-generator` / `generate_image`) is available, generate **one unique visual per item** saved locally inside the project with relative paths. Match the generated aspect ratio (`16:9`, `4:5`, `3:2`, `1:1`) to the CSS container so nothing distorts or crops awkwardly.
-  - Keep lighting direction, lens tone, and color palette consistent across the image set. Describe real materials and negative space in 1–3 plain sentences so overlaid typography hits WCAG AA contrast cleanly without murky full-screen black overlays.
-  - Without an image generator, craft bespoke high-precision inline SVGs, procedural Canvas diagrams, or real UI product stages (`kit/`). **Never** guess external image URLs, hotlink stock domains, or fake a photograph with lumpy CSS/SVG scenery.
-- **Responsive media & intrinsic ratios:** Always declare explicit `aspect-ratio` or `width`/`height` attributes to eliminate Cumulative Layout Shift (`CLS`), use `object-fit: cover` purposefully, and inspect imagery at its smallest mobile width (`390px`).
+**Give each visual a job:** identify an item, show how it works, establish scale, explain a relationship or show the result. Do not fill a dense workspace with unrelated photography. If a visual carries evidence (a product finish, venue access, a real customer), use approved material for that claim. A generated likeness is not evidence.
 
-## 5. Responsive Adaptation (Desktop `1440x900` -> Mobile `390x844`)
+1. Inventory supplied assets first: what they show, permission, dimensions, focal point and what must never be cut. Keep consistent lighting, perspective and treatment across a series; preserve genuine differences between items. Use approved files through the project's existing asset pipeline. Don't guess or hotlink URLs.
+2. Compose the visual and the type together. **Example:** for a ceramics exhibition, preserve the lip and maker's mark. A wide photograph with the vessel on the right leaves room for title, date and reservation on the left. In portrait, place the title on a solid ground above the whole vessel, with the date and action together. In the catalog, keep full silhouettes and label any macro views as details. If no photograph is approved, use a typographic poster and the actual program, not stand-in merchandise.
+3. When illustration is appropriate, use original diagrams, an illustrative stage or authorized image tools. Define subject, framing, material, light, negative space, crop variants and exclusions. Keep essential text in the UI. Do not send private assets to outside services or incur unapproved costs.
+4. Use intrinsic dimensions or `aspect-ratio` to reserve space. Use `contain` when the outline matters, `cover` with a deliberate focal position for safe crops, and `<picture>` for genuinely different compositions. Serve appropriate sizes. Give informative images a contextual alternative and purely decorative ones `alt=""`. Check missing, slow and loaded states. Test contrast over the brightest and darkest relevant areas at each crop; move text off the image if necessary.
 
-- **Zero horizontal overflow** at any width (`documentElement.scrollWidth <= window.innerWidth`).
-- **Reflow and recompose, never crush:** Stack multi-column grids cleanly; swap wide embedded product stages to their `compact` (`358px`) composition; wrap dense data tables in an accessible horizontal scroll region with sticky key column or card reflow while keeping header semantics intact (`<th scope="col">`).
-- **Touch target & legibility hygiene:** Interactive controls keep comfortable tap targets (`>= 40px` height on mobile) with clear focus-visible outlines (`outline: 2px solid var(--uf-accent); outline-offset: 2px`) and readable `>= 14px` body copy (`>= 10px` floor inside miniature product stages).
+## 5. Responsive adaptation: find the first failure
+
+Change the **container**, not just the device preset. Slowly narrow it with representative long content. Note the first broken relationship: the point where two prices stop aligning, a caption collides with an image or the selected item falls outside the pane. Introduce a layout change there. Check immediately above and below that width, also with keyboard, zoom and the alternate language.
+
+**Example: catalog and item detail.** If usable panes require 18rem and 26rem with a 2rem gap, start testing around 46rem of available content width, excluding outer padding. In a narrower host show one pane at a time. Preserve the selected item, query, filters, scroll position and focus on return. At medium widths reconsider what stays visible rather than shrinking both panes. At wide widths bound line length and give extra space to the subject, not to button padding.
+
+Avoid unintended page overflow; never hide it with global clipping. Localize necessary two-dimensional scrolling to an accessible region with intact headings. Recompose stages around the payoff at compact size. Test at the actual host width (a 390px viewport with 16px gutters leaves 358px). See [adaptive delivery](adaptive-delivery.md) for target size, input and platform checks.

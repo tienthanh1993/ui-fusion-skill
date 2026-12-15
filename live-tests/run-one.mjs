@@ -12,7 +12,7 @@ const mode = args.includes('--mode') ? args[args.indexOf('--mode') + 1] : 'hero'
 const dark = args.includes('--dark')
 const film = args.includes('--film')
 
-const outDir = resolve('live-tests/reports', name)
+const outDir = resolve(process.env.UIFUSION_REPORT_DIR || 'live-tests/reports', name)
 
 function runNode(scriptPath, scriptArgs) {
   return new Promise((resolveDone) => {
@@ -53,18 +53,21 @@ try {
 
   const auditArgs = [url, '--out', outDir, '--mode', mode, '--gate']
   if (dark) auditArgs.push('--dark')
+  if (args.includes('--scenarios')) auditArgs.push('--scenarios', join(appDir, 'scenarios.json'))
+  if (args.includes('--matrix')) auditArgs.push('--matrix')
   const aRes = await runNode(resolve('skills/uifusion/scripts/audit.mjs'), auditArgs)
   console.log(aRes.out)
   if (aRes.err) console.error(aRes.err)
   if (aRes.code !== 0) failed = true
 
-  const report = JSON.parse(readFileSync(join(outDir, 'audit-report.json'), 'utf8'))
-  if (film && report.metrics?.stageCount > 0) {
+  const report = film && (aRes.code === 0 || aRes.code === 1)
+    ? JSON.parse(readFileSync(join(outDir, 'audit-report.json'), 'utf8')) : null
+  if (film && report?.metrics?.stageCount > 0) {
     const checkFilm = (label, f) => {
       console.log(f.out)
       if (f.err) console.error(f.err)
       const gatePassed = /\brehearsal passed\b/.test(f.out)
-      if (!gatePassed || (f.code !== 0 && f.code !== 2)) {
+      if (!gatePassed || f.code !== 0) {
         console.error(`Film gate failed on ${label} (exit ${f.code})`)
         failed = true
       }

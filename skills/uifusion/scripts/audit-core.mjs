@@ -5,6 +5,7 @@
 export function runPageAudit(options = {}) {
   const mode = options.mode || 'hero' // 'hero' | 'workspace' | 'stage'
   const phase = options.phase || 'desktop' // 'desktop' | 'scrolled' | 'mobile' | 'reduced'
+  const mobile = phase === 'mobile'
   const findings = []
   const metrics = {
     mode,
@@ -17,6 +18,7 @@ export function runPageAudit(options = {}) {
     stageCount: document.querySelectorAll('.ss-stage').length,
     checkedTextNodes: 0,
     checkedContrastNodes: 0,
+    manualContrastNodes: 0,
   }
 
   const add = (severity, rule, element, message, evidence = {}) => {
@@ -50,6 +52,10 @@ export function runPageAudit(options = {}) {
     return false
   }
 
+  // Computed colors may be oklch(), display-p3, lab(), etc. Convert through
+  // the browser's sRGB canvas instead of silently treating them as transparent.
+  const colors = new Map()
+  let canvas
   const parseColor = (str) => {
     if (!str || str === 'transparent') return { r: 0, g: 0, b: 0, a: 0 }
     let m = str.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i)
@@ -64,7 +70,20 @@ export function runPageAudit(options = {}) {
       if (m[4] !== undefined) a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4])
       return { r: parseFloat(m[1]) * 255, g: parseFloat(m[2]) * 255, b: parseFloat(m[3]) * 255, a }
     }
-    return null
+    if (!CSS.supports('color', str)) return null
+    if (!colors.has(str)) {
+      if (!canvas) {
+        const pixel = document.createElement('canvas')
+        pixel.width = pixel.height = 1
+        canvas = pixel.getContext('2d', { willReadFrequently: true })
+      }
+      canvas.clearRect(0, 0, 1, 1)
+      canvas.fillStyle = str
+      canvas.fillRect(0, 0, 1, 1)
+      const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data
+      colors.set(str, { r, g, b, a: a / 255 })
+    }
+    return colors.get(str)
   }
 
   const composite = (fg, bg) => {
@@ -81,7 +100,7 @@ export function runPageAudit(options = {}) {
   const luminance = ({ r, g, b }) => {
     const lin = [r, g, b].map((c) => {
       const s = c / 255
-      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+      return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
     })
     return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
   }
@@ -94,48 +113,40 @@ export function runPageAudit(options = {}) {
 
   const effectiveBg = (el) => {
     const layers = []
-    let overMedia = false
-    let hitPositionedTransparentRoot = false
+    // Hit-test transparent positioned overlays only where they are painted.
+    // Clamping an offscreen bar to the viewport edge samples unrelated content.
+    const seen = new Set()
     for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
+      seen.add(a)
       const cs = getComputedStyle(a)
-      if (cs.backgroundImage && cs.backgroundImage !== 'none' && layers.every((l) => l.a < 0.85)) {
-        overMedia = true
-      }
+      if (cs.backgroundImage !== 'none') return { overMedia: true, color: null }
       const c = parseColor(cs.backgroundColor)
-      if (c && c.a > 0) {
+      if (c?.a > 0) {
         layers.push(c)
         if (c.a >= 0.99) break
       }
-      // Do not fall through a transparent fixed/absolute overlay (e.g. a borderless
-      // fixed header floating over a dark hero) to body's background color.
-      if ((cs.position === 'fixed' || cs.position === 'absolute') && layers.every((l) => l.a < 0.85)) {
-        hitPositionedTransparentRoot = true
-        break
-      }
-    }
-    // Sample what is actually painted visually beneath transparent elements
-    if (!overMedia && (hitPositionedTransparentRoot || layers.every((l) => l.a < 0.85))) {
+      if (cs.position !== 'fixed' && cs.position !== 'absolute') continue
       const r = el.getBoundingClientRect()
-      const cx = Math.min(Math.max(r.left + r.width / 2, 1), window.innerWidth - 1)
-      const cy = Math.min(Math.max(r.top + r.height / 2, 1), window.innerHeight - 1)
-      if (cy >= 0 && cy <= window.innerHeight) {
-        const stack = document.elementsFromPoint(cx, cy)
-        for (const under of stack) {
-          if (under === el || el.contains(under) || under.contains(el)) continue
-          const ucs = getComputedStyle(under)
-          if (under.matches('img, video, canvas, picture') || ucs.backgroundImage !== 'none') {
-            overMedia = true
-            break
-          }
-          const uc = parseColor(ucs.backgroundColor)
-          if (uc && uc.a > 0) {
-            layers.push(uc)
-            if (uc.a >= 0.95) break
-          }
+      const x = r.left + r.width / 2
+      const y = r.top + r.height / 2
+      if (x < 0 || x >= innerWidth || y < 0 || y >= innerHeight) continue
+      const stack = document.elementsFromPoint(x, y)
+      const index = stack.indexOf(el)
+      if (index < 0) continue
+      for (const under of stack.slice(index + 1)) {
+        if (seen.has(under) || el.contains(under)) continue
+        const style = getComputedStyle(under)
+        if (under.matches('img, video, canvas, picture') || style.backgroundImage !== 'none') {
+          return { overMedia: true, color: null }
+        }
+        const u = parseColor(style.backgroundColor)
+        if (u?.a > 0) {
+          layers.push(u)
+          if (u.a >= 0.99) break
         }
       }
+      break
     }
-    if (overMedia) return { overMedia: true, color: null }
     let bg = { r: 255, g: 255, b: 255, a: 1 }
     for (let i = layers.length - 1; i >= 0; i--) {
       bg = composite(layers[i], bg)
@@ -153,6 +164,7 @@ export function runPageAudit(options = {}) {
   const isCodeElement = (el) => Boolean(el.closest('code, pre, kbd, samp, [data-code], .ss-term'))
   const isMonoFont = (family) => /(mono|consolas|courier|menlo|fira code|jetbrains|sfmono|source code)/i.test(family)
 
+  const validationMessages = new Set()
   // 1. Horizontal overflow (desktop & mobile)
   if (phase === 'desktop' || phase === 'mobile') {
     const overflow = document.documentElement.scrollWidth - window.innerWidth
@@ -221,7 +233,7 @@ export function runPageAudit(options = {}) {
   const all = [...document.querySelectorAll('body *')]
 
   // 4. Mobile phase checks (legibility floor, overflow already checked)
-  if (phase === 'mobile') {
+  if (mobile) {
     let tinyMobileCount = 0
     for (const el of all) {
       if (!hasDirectText(el) || isVisuallyHidden(el)) continue
@@ -271,7 +283,7 @@ export function runPageAudit(options = {}) {
         if (r.width < 23.5 || r.height < 23.5) {
           smallTouchCount++
           if (smallTouchCount <= 5) {
-            add('warn', 'small-touch-target', labelOf(el), `mobile interactive control renders at ${round(r.width)}x${round(r.height)}px (WCAG 2.2 minimum 24x24px; aim for >= 40px)`, {
+            add('warn', 'small-touch-target', labelOf(el), `mobile interactive control renders at ${round(r.width)}x${round(r.height)}px (check 24x24 CSS px or WCAG 2.5.8 exceptions such as spacing; aim for >= 40px)`, {
               width: round(r.width),
               height: round(r.height),
             })
@@ -279,14 +291,42 @@ export function runPageAudit(options = {}) {
         }
       }
     }
-    return { findings, metrics }
   }
 
-  // ===================== DESKTOP FULL AUDIT =====================
+  // Shared opening checks: mobile-only navigation, dialogs and fields must be
+  // inspected in the layout where they actually exist, not just on desktop.
+  if (mode !== 'stage') {
+    if (!document.documentElement.lang.trim()) add('fail', 'document-language', 'html', 'set lang to the page language')
+    if (!document.title.trim()) add('fail', 'document-title', 'head', 'provide a meaningful document title')
+    const ids = new Map()
+    for (const el of document.querySelectorAll('[id]')) ids.set(el.id, (ids.get(el.id) || 0) + 1)
+    for (const el of all) {
+      if (inStage(el) || isVisuallyHidden(el)) continue
+      if (el.tabIndex > 0) add('warn', 'positive-tabindex', labelOf(el), 'keep keyboard order in the DOM rather than using positive tabindex')
+      if (el.tabIndex >= 0 && el.closest('[aria-hidden="true"]') && !el.closest('[inert]') && !el.matches(':disabled')) {
+        add('fail', 'hidden-tab-stop', labelOf(el), 'sequentially focusable element is hidden from assistive technology; remove aria-hidden or make inactive content inert')
+      }
+      for (const attr of ['aria-labelledby', 'aria-describedby', 'aria-errormessage']) {
+        if (!el.hasAttribute(attr) || (attr === 'aria-errormessage' && el.getAttribute('aria-invalid') !== 'true')) continue
+        for (const id of el.getAttribute(attr).trim().split(/\s+/)) {
+          if (id && attr !== 'aria-labelledby' && el.getAttribute('aria-invalid') === 'true') validationMessages.add(id)
+          if (!id || ids.get(id) !== 1) {
+            add('warn', 'aria-reference', labelOf(el), `${attr} must reference an unambiguous ID; "${id}" resolves to ${ids.get(id) || 0} elements`)
+          }
+        }
+      }
+    }
+  }
 
   // 5. Broken or stretched images
   for (const img of document.querySelectorAll('img')) {
     if (isVisuallyHidden(img)) continue
+    if (mode !== 'stage' && !inStage(img) && !img.hasAttribute('alt') &&
+        !img.closest('[aria-hidden="true"]') && !img.matches('[role="presentation"], [role="none"]') &&
+        !img.getAttribute('aria-label')?.trim() && !img.getAttribute('aria-labelledby')?.trim()) {
+      add('fail', 'image-alt', labelOf(img), 'describe the image purpose with alt; use alt="" only for decorative images')
+    }
+    if (!img.complete && img.loading === 'lazy' && img.getBoundingClientRect().top >= innerHeight) continue
     if (!img.complete || img.naturalWidth === 0) {
       add('fail', 'broken-image', labelOf(img), `image failed to load (${img.getAttribute('src') || 'no src'})`)
     } else {
@@ -321,7 +361,7 @@ export function runPageAudit(options = {}) {
       headerEl.querySelector('a, span, div'))
 
   // 8. Desktop navigation checks
-  if (headerEl && !isVisuallyHidden(headerEl)) {
+  if (!mobile && headerEl && !isVisuallyHidden(headerEl)) {
     const navLinks = [...headerEl.querySelectorAll('nav a, nav button')].filter((el) => !isVisuallyHidden(el))
     if (navLinks.length >= 2) {
       const tops = navLinks.map((a) => a.getBoundingClientRect().top)
@@ -354,7 +394,7 @@ export function runPageAudit(options = {}) {
   }
 
   // 9. Opening Hero checks (Mode A)
-  if (mode === 'hero' && h1 && heroSection) {
+  if (!mobile && mode === 'hero' && h1 && heroSection) {
     const hr = heroSection.getBoundingClientRect()
     const bodyBg = getComputedStyle(document.body).backgroundColor
     const heroBg = getComputedStyle(heroSection).backgroundColor
@@ -576,7 +616,7 @@ export function runPageAudit(options = {}) {
     }
 
     // Above-the-fold text floor (< 13px on desktop)
-    if (mode !== 'stage' && r.top < window.innerHeight && r.bottom > 0 && fontSize < 12.8 && !el.closest('svg')) {
+    if (!mobile && mode !== 'stage' && r.top < window.innerHeight && r.bottom > 0 && fontSize < 12.8 && !el.closest('svg')) {
       tinyAtfFailures++
       if (tinyAtfFailures <= 5) {
         add('fail', 'tiny-atf-text', labelOf(el), `above-the-fold text "${text.slice(0, 36)}" is ${round(fontSize)}px (must be >= 13px)`)
@@ -587,7 +627,7 @@ export function runPageAudit(options = {}) {
     const isExemptSize =
       el.matches('h1') ||
       (brandEl && (el === brandEl || brandEl.contains(el))) ||
-      Boolean(el.closest('[data-display-stat], [data-brand], code, pre, svg')) ||
+      Boolean(el.closest('[data-stat], [data-display-stat], [data-brand], code, pre, svg')) ||
       (mode === 'hero' && heroSection && heroSection.contains(el) && el.matches('h1, h1 *'))
     const isBelowHero = mode !== 'hero' || r.top >= heroBottomY - 4 || !heroSection?.contains(el)
     if (!isExemptSize && isBelowHero && !el.closest('header') && mode !== 'stage') {
@@ -619,6 +659,7 @@ export function runPageAudit(options = {}) {
     }
 
     // WCAG AA Contrast check
+    if (el.closest(':disabled, [aria-disabled="true"]')) continue
     const fg = parseColor(cs.color)
     const bgInfo = effectiveBg(el)
     if (fg && !bgInfo.overMedia && bgInfo.color) {
@@ -628,7 +669,7 @@ export function runPageAudit(options = {}) {
       const isLarge = fontSize >= 24 || (fontSize >= 18.66 && weight >= 700)
       const threshold = isLarge ? 3.0 : 4.5
       metrics.checkedContrastNodes++
-      if (ratio < threshold - 0.05) {
+      if (ratio < threshold) {
         contrastFailures++
         if (contrastFailures <= 6) {
           add('fail', 'wcag-contrast', labelOf(el), `contrast ratio ${round(ratio)}:1 fails WCAG AA (${threshold}:1 required) on "${text.slice(0, 32)}"`, {
@@ -639,6 +680,8 @@ export function runPageAudit(options = {}) {
           })
         }
       }
+    } else {
+      metrics.manualContrastNodes++
     }
   }
 
@@ -658,7 +701,7 @@ export function runPageAudit(options = {}) {
   }
 
   // Button wall check inside marketing sections
-  if (mode === 'hero') {
+  if (!mobile && mode === 'hero') {
     for (const sec of document.querySelectorAll('main section')) {
       if (inStage(sec) || isVisuallyHidden(sec)) continue
       const actionGroups = new Map()
@@ -978,7 +1021,7 @@ export function runPageAudit(options = {}) {
       if (hasLiveRole && isNotificationBox) {
         const hasIcon = Boolean(box.querySelector('svg, img, [data-icon], .icon'))
         const hasSemanticText = semanticTextRe.test(box.textContent)
-        if (!hasIcon && !hasSemanticText) {
+        if (!hasIcon && !hasSemanticText && !validationMessages.has(box.id)) {
           add('warn', 'alert-color-only', labelOf(box), `notification "${box.textContent.trim().slice(0, 42)}" lacks an icon and explicit severity label; do not convey alert type by color alone`)
         }
       }
@@ -1190,7 +1233,7 @@ export function runPageAudit(options = {}) {
     const viewportMeta = document.querySelector('meta[name="viewport"]')
     if (viewportMeta) {
       const vpContent = viewportMeta.getAttribute('content') || ''
-      if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/i.test(vpContent)) {
+      if (/user-scalable\s*=\s*(?:no|0)\b|maximum-scale\s*=\s*1(?:\.0+)?(?=\s|[,;'"\x3e]|$)/i.test(vpContent)) {
         add('fail', 'zoom-disabled', 'meta[name="viewport"]', 'viewport meta disables pinch-to-zoom (remove user-scalable=no and maximum-scale=1)')
       }
     }

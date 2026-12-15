@@ -1,8 +1,12 @@
 # Craft, Optical Precision & Design Tokens
 
-The difference between "generated UI" and "crafted product UI" lives in small geometric, optical, and structural decisions that every exacting designer notices instantly.
+Read the host system first. Measurements and stylistic rules here are house starting points for visual refinement, not accessibility criteria. If a change improves a still but breaks text scaling, a keyboard path, localization or an established convention, revert it and address the underlying constraint.
 
-## 1. Restraint & Content Architecture (Product UI & Stages)
+## 1. Content architecture
+
+**Working product.** Use the real data model. Group by what needs to be compared, align repeated fields and keep the action next to its consequence. Size with an ordinary record, a long localized record and missing data. Loading skeletons must give way to content, an error or a meaningful empty state. Never replace working content with filler to improve a screenshot.
+
+**Illustrations only.** The following kit conventions apply inside `.ss-stage`, not to live controls or user records:
 
 - **Budget real words, not elements.** On a mocked or illustrated screen, keep 3 to 7 real strings carrying the story (title, focal row, action, result) and use `Bar` placeholders for surrounding filler. Never strip away surrounding product anatomy (calendar week, sidebar, nav chrome) — simplify the words, not the context.
 - **Lists use `Row` (or consistent grid tracks).** Every row shares one fixed column grid template (`grid-template-columns`). Optional content leaves its track empty; placeholder widths vary naturally (`60%`, `45%`, `70%`, `52%`).
@@ -24,16 +28,14 @@ The difference between "generated UI" and "crafted product UI" lives in small ge
   - List rows use `12px` vertical padding (`8px` dense); a one-line row `>= 3×` taller than its words is a `fat row`.
   - A title over its subtitle sits `4px–6px` of ink apart (`line-height: 1.3` + `2px` gap); breathing room comes from row padding, not splitting the pair.
 - **Zero accidental near-tangents.** Two edges `1px–3px` apart look broken: align them to the exact same pixel line, or separate them by at least one gutter (`>= 8px`).
-- **Nested radius formula:** For any shape sitting inside a rounded surface (pill inside field, card inside panel, icon tile inside button), pad evenly on all sides and match curvature:
-  $$R_{\text{outer}} = R_{\text{inner}} + \text{padding}$$
-  (`Card` exposes `--ss-card-inner` automatically.)
-- **Optical text centering:** Capitals sit slightly low in standard CSS line boxes. On single-line badges, pills, avatars, icon+label buttons, and fields, apply `text-box: trim-both cap alphabetic` (or `.uf-opt-center`) so ink aligns on cap height and baseline.
-- **Centered currency amounts:** Center the **digits**, never the combined `$45` string (which looks visually pushed right). Position the currency symbol at `right: 100%` outside the centered digit box; roll only the digits.
-- **Progress rings & centered KPIs:** Draw one continuous track and one round-capped arc (never segmented dashes). Center numbers on proportional digits (`Roll`, not fixed-width `Count` which leaves `1` off-center) with `text-box: trim-both cap alphabetic`.
+- **Related curves:** For concentric rounded corners, the outer radius equals the inner radius plus the distance between the two edges (include any border). Apply this to parallel edges, not unrelated pills or full-bleed media.
+- **Optical centering:** Start with the native line box. If Latin capitals look low on a single-line illustrated badge, try `text-box: trim-both cap alphabetic` (`.uf-opt-center`) as an enhancement. Verify the fallback, descenders and stacked accents. Avoid trimming multi-line content or live form fields.
+- **Amounts:** Center a complete locale-formatted amount by default. A decorative stage can center the digits separately only if a long negative value, suffix currency, RTL and font swap still preserve the correct grouping, sign and reading order. Never float the currency symbol outside a clipped container.
+- **Progress:** Use a continuous arc for a fraction and steps for actual discrete tasks. Put a readable value beside it. In a live product expose progress and a name to assistive tech; distinguish unknown duration from zero.
 - **Control hugs content:** Never stretch a standalone button with `flex: 1` leaving its label stranded on one side (`lopsided`). Keep `flex: none` on icon buttons, avatars, and chips so flex rows never crush them (`squeezed`).
 - **Reading-edge alignment:** A comment body or metadata block under an avatar+name row aligns to the **name's left edge**, not under the avatar (`avatar alignment`). Unread dots sit in a gutter or on the avatar `>= 6px` clear of text (`tight mark`).
 - **Active trigger state:** Any trigger with an open popover or menu maintains its active/pressed look (`data-open` / `aria-expanded="true"`).
-- **Tabular numeric alignment & mathematical consistency:** Right-align numeric columns (latency, prices, counts, deltas) inside tables and comparison rows with fixed tracks and `font-variant-numeric: tabular-nums`. Reconcile figures across hero stages, bento cards, charts, and tables so the entire page tells one mathematically consistent story. Give every dashboard chart explicit Y-axis scale units, real timestamps (never placeholder `"Start"`/`"Midpoint"`), and labeled SLO/target threshold lines.
+- **Comparable numbers:** Align numeric columns to the end of consistent tracks and use `font-variant-numeric: tabular-nums` where supported. Reconcile the same period, unit, filters and source across headings, charts and records. State differences in scope at the point of comparison. Label meaningful axes and units; only add a target or time axis when the data actually provides one.
 
 ## 3. Icons, Logos & Imagery Craft
 
@@ -44,7 +46,7 @@ The difference between "generated UI" and "crafted product UI" lives in small ge
 - **Even glyphs in even boxes.** Placing an odd-dimensioned icon (`15px`) inside an even button (`32px`) causes sub-pixel snapping when motion stops.
 - **Optical glyph nudging:** Shift directional triangles (play icon) ~1/6 width toward the point so they look centered.
 - **Emoji are content, never UI icons.** Keep emoji strictly inside user messages and reactions.
-- **Real brand marks only.** Use `BrandMark` (from `kit/brands/`) or genuine SVG marks in original proportions. Never synthesize a fake logo by dropping one letter inside a colored square (`invented mark`).
+- **Real brand marks only.** Import `BrandMark` from the [kit entry point](../kit/index.ts) (`kit/brands/` provides the asset data), or use approved SVG marks in their original proportions. Never synthesize a fake logo by dropping one letter inside a colored square (`invented mark`).
 
 ## 4. Color, Surface Depth & Dark Mode Craft
 
@@ -61,16 +63,39 @@ The difference between "generated UI" and "crafted product UI" lives in small ge
 ## 5. Chrome, Document Head, Touch & Safe-Area Fidelity
 
 - **Document head & browser chrome matching:** Always declare `<meta name="theme-color" content="...">` matching the page canvas ground (use `media="(prefers-color-scheme: ...)"` when supporting both schemes) and `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. **Never** disable pinch-to-zoom with `user-scalable=no` or `maximum-scale=1` (`zoom-disabled`).
-- **Touch responsiveness & safe-area insets:** Apply `touch-action: manipulation` on interactive controls (`button, a, input, select, summary`) to eliminate mobile double-tap zoom delay, set `-webkit-tap-highlight-color` intentionally (transparent or subtle accent tint), and pad fixed/sticky headers, bottom bars, modals, and drawers with `env(safe-area-inset-top|right|bottom|left)` so notched/curved screens never clip UI.
+- **Touch and safe areas:** Preserve platform zoom and visible tap feedback. Use `touch-action: manipulation` only on controls where the gesture tradeoff is appropriate; it can disable double-tap zoom. Don't suppress the platform highlight without an equivalent visible pressed state. For edge-to-edge layouts, account for insets once (e.g. `padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px))` on a bottom action bar). Verify focus, scrolling and keyboard visibility on device.
 - **Translation & typographic hygiene:** Wrap brand wordmarks, batch/order IDs, currency/corridor codes, and technical tokens in `translate="no"` so browser auto-translation never garbles identifiers. Use real typographic ellipsis (`…`), never three ASCII dots (`...`), in UI labels, loading states, and placeholders.
 - **Chrome earns its presence.** Only draw browser address bars when the browser is part of the story. Use `Window` (browser, app, sidebar, terminal, glass, card, hairline) and `Phone` (`pro`, `silver`, `bezel`, `android`, `soft`, `clay`) from `kit/` — never hand-code fake traffic lights, iOS status bars, Dynamic Islands, or home indicators.
 - **Full-height columns:** Sidebars run from top edge to bottom edge cleanly (`Window sidebar`); never leave an unaligned bottom seam.
 - **Phone invariants:** Phones are lit from frame one (never black/dimmed); nothing sits under the Dynamic Island (sheets/grabbers begin cleanly below the status bar); use `LockScreen` for lock-screen/notification stories and never invent generic home-screen icon grids.
-- **Use kit parts over lookalikes:** Inside `.ss-stage`, prefer `Row`, `Card`, `Button`, `Field`, `Segmented`, `Tabs`, `Toggle`, `Badge`, `Draft`, `Chip`, `Menu`, `Popover`, `Toast`, `Code`, `Chart` restyled via tokens over ad-hoc divs — they guarantee consistent padding, optical trim, and fluid resizing.
+- **Illustrations only:** Prefer the kit's `Window`, `Phone`, `Row`, `Card`, `Button`, `Field` and related parts inside `.ss-stage`. Check the result at actual display scale; a component cannot guarantee fit at every size.
 
-## 6. Mapping Tokens from an Existing Codebase
+## 6. From existing tokens to a working component
 
-When illustrating or extending an existing product:
-1. Read its real tokens first (`:root`, Tailwind config, theme JSON, or computed styles of a real button, input, menu, and card).
-2. Map primary accent -> `--uf-accent` / `--ss-accent`, canvas/surface -> `--uf-bg` / `--ss-canvas` / `--ss-surface`, text ramp -> `--uf-ink*` / `--ss-text*`, font stack -> `--uf-font-sans` / `--ss-font`, radii -> `--uf-radius-*` / `--ss-radius-*`.
-3. Never hardcode generic defaults when real brand tokens exist; verify by comparing side-by-side against the real product at 1:1 scale.
+Trace **source → semantic role → state → consumer**. Inspect the host theme and computed styles on a button, field and raised surface. Preserve the public API. Extend the smallest existing role that matches the intended meaning; do not change a global color to fix one disabled text label.
+
+| State of a live save action | Token decision | Proof in context |
+|---|---|---|
+| Ready | Pair action fill with on-action text. Keep focus ink independent of fill. | Text remains readable and focus visible on a page, in a toolbar and in a dialog. |
+| Pending | Keep the label and indicator in the action's space. Preserve a stable focus target. | Prevent repeat submission. The interface announces progress; longer translations can wrap without obscuring Cancel. |
+| Failed | Restore the action. Use a separate danger role for the explanation, not the button color alone. | Input and context remain; explain whether retry is safe. |
+| Saved | Use the confirmed record, with a text status and optional success color. | Close/reopen or reload the isolated fixture to check persistence when promised. |
+
+Inspect actual pairs across supported themes, forced colors, zoom and coarse input. If a token is shared, retest a second unrelated consumer; document any necessary migration.
+
+### Optional stage bridge
+
+Use [the bridge stylesheet](../kit/uifusion-bridge.css) only for illustrations. Import it after the kit styles; give a parent of `<Stage>` the `uf-bridge` class. Bind the project's existing values once on that parent. Example **if the host defines these roles**:
+
+```css
+.uf-bridge {
+  --uf-surface-subtle: var(--app-canvas);
+  --uf-surface: var(--app-panel);
+  --uf-ink: var(--app-text);
+  --uf-ink-muted: var(--app-secondary);
+  --uf-accent: var(--app-action);
+  --uf-font-sans: var(--app-font);
+}
+```
+
+Check computed `--ss-canvas`, `--ss-surface`, `--ss-text-strong`, `--ss-text`, `--ss-accent` and `--ss-font` on `.ss-stage`. `--uf-bg` does not feed `--ss-canvas`. Dark scenes use `--uf-dark-canvas`, `--uf-dark-surface`, `--uf-dark-ink` and related roles. Inline `tokens` or `accent` on `<Stage>` can override the bridge. Compare with the product at the rendered scale in both themes.

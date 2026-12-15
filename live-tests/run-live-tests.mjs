@@ -17,7 +17,7 @@ const runs = [
   },
   {
     name: '02-live-workspace',
-    cmd: [resolve('live-tests/run-one.mjs'), 'live-tests/02-live-workspace', '02-live-workspace', '--mode', 'workspace', '--dark'],
+    cmd: [resolve('live-tests/run-one.mjs'), 'live-tests/02-live-workspace', '02-live-workspace', '--mode', 'workspace', '--dark', '--scenarios'],
   },
   {
     name: '03-chromatic-editorial',

@@ -1,6 +1,8 @@
 # Unified Verification Gate, Visual Critique & Fresh-Eye Review
 
-Never ship frontend work from source code alone. Every UIFusion deliverable runs through a **5-stage closed-loop verification pipeline** combining instant static source-hygiene linting, deterministic headless Chromium gating, frame-by-frame stage rehearsal (when applicable), direct screenshot inspection, and cold Fresh-Eye Review.
+This is the **web release** workflow. For a targeted repair, reproduce and retest the affected route and a neighboring case. For specs, audits without runtime access or native surfaces follow the evidence boundaries in [SKILL.md](../SKILL.md). Never mark a skipped check as a pass. Protect private data in captures and reports.
+
+Pick a policy and plan states before running. See [scenario audits](scenario-audits.md) for additional routes, assertions, limitations, examples and failure codes.
 
 ## 0. Stage 0 — Fast Static Source-Hygiene Lint (`scripts/source-lint.mjs`)
 
@@ -45,6 +47,10 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode workspace
 node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --out shots/stage --gate
 
 # Optional flags:
+#   --policy product  Treat house style as advice (default: house)
+#   --matrix          Additional reflow, tablet, text-spacing and forced-color checks
+#   --scenarios plan.json   Additional routes, input steps and assertions on disposable fixtures
+#   --ready main      Wait for a unique visible element in each new context
 #   --dark            Emulate prefers-color-scheme: dark
 #   --width 1440      Desktop viewport width (default 1440)
 #   --height 900      Desktop viewport height (default 900)
@@ -54,10 +60,17 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --o
 #   --strict          Treat warnings as gate failures too
 ```
 
-### What `audit.mjs --gate` Enforces Deterministically
+### What `audit.mjs --gate` checks (house policy)
+
+Initial mobile now checks shared semantics and contrast in addition to mobile-only sizing. Desktop navigation, hero and Tab traversal are separate. Color sampling includes an sRGB conversion fallback for modern CSS colors. Manually check media, gradients, transparency, wide gamut and focus in context. The gate identifies candidates for review, not a WCAG determination.
 
 | Category | Rule ID | Severity | What it catches |
 |---|---|---|---|
+| **Document** | `document-language`, `document-title` | FAIL | Missing or blank root language or document title |
+| | `image-alt` | FAIL | Image missing a text alternative or an explicit decorative designation |
+| | `hidden-tab-stop` | FAIL | Focusable control under `aria-hidden` outside an inert subtree |
+| | `positive-tabindex`, `aria-reference` | WARN | Positive tabindex or ambiguous/unresolved label, description or active error reference |
+| **Coverage** | `audit-incomplete`, `scenario-incomplete` | FAIL | Could not complete a required capture or action; inspect the step and rerun |
 | **Runtime & Media** | `runtime-error` | FAIL | `console.error`, uncaught `pageerror`, HTTP 4xx/5xx resource failures |
 | | `broken-image` | FAIL | Any visible `<img>` with `naturalWidth === 0` or distorted aspect ratio without `object-fit: cover` |
 | | `horizontal-overflow` | FAIL | `scrollWidth > innerWidth + 1` on Desktop (`1440`) or Mobile (`390`) |
@@ -136,7 +149,7 @@ node skills/uifusion/scripts/audit.mjs "http://127.0.0.1:5173/" --mode stage --o
 | | `ellipsis-no-disclosure` | WARN | Truncated `ellipsis` / `line-clamp` text lacks `title`, full `aria-label`, or expand control |
 
 ### Captured Artifacts Produced by `audit.mjs`
-Every run writes clean 2× PNGs plus `audit-report.json` into `--out`:
+Inspect the artifact list in `audit-report.json` under `--out`. PNGs use 2× density. Mid/footer need a scrolling page; stress needs active profiles. Extra scenarios add named captures. Defaults:
 - `desktop-opening.png` (`1440×900` opening viewport)
 - `desktop-mid.png` (`1440×900` scrolled ~45% down, verifying scrolled sticky header & mid-page rhythm)
 - `desktop-footer.png` (`1440×900` scrolled to bottom, verifying sustained craft & footer)
@@ -145,6 +158,27 @@ Every run writes clean 2× PNGs plus `audit-report.json` into `--out`:
 - `reduced-motion.png` (`1440×900` under `prefers-reduced-motion: reduce`)
 - `desktop-stress.png` (`1440×900` full-page under active long/oversized content stress injection)
 - `mobile-stress.png` (`390×844` full-page under active long/oversized content stress injection)
+
+### Compare two audit runs (`scripts/compare.mjs`)
+
+Use a reviewed **before** capture and a fresh **after** capture. Keep both `audit-report.json` files **and** their PNGs. Run the audit gate separately for each build; a pixel match does not clear failed checks. From the repository root:
+
+```sh
+# On the baseline build, then on the candidate build with the same route and flags:
+node skills/uifusion/scripts/audit.mjs http://127.0.0.1:5173/ --mode workspace --policy product --ready main --out shots/before --gate
+node skills/uifusion/scripts/audit.mjs http://127.0.0.1:5173/ --mode workspace --policy product --ready main --out shots/after --gate
+# Choose a new output directory on every comparison, outside both inputs.
+node skills/uifusion/scripts/compare.mjs shots/before shots/after --out shots/diff-01 --gate --threshold 0 --tolerance 0
+```
+
+**Make the capture repeatable.** Pin the browser, OS, fonts, viewport, pixel density, locale, time zone, theme, stress profiles and scenario plan. Seed the same disposable data, clock and random values. Wait for real content, fonts and media. Hold motion at the same frame in the fixture; test motion separately. Capture an unchanged build twice first. Investigate any noise before accepting a nonzero budget. The report cannot verify the full environment, readiness, step contents or data.
+
+- **Pairing:** Only the `artifacts` map is used, by key (e.g. `desktopOpening`), not directory order or filename equality. Use local regular files with simple PNG basenames, no links or URLs. Each manifest can be up to 16 MiB with up to 1,024 artifacts. The CLI checks recorded mode, policy, theme, route (ignoring server origin), desktop/mobile viewports, stress settings and scenarios by ID. Enabled stress needs both `desktopStress` and `mobileStress`. Each `scenario-<id>` needs a matching completed scenario and vice versa, even when both runs have identical keys. Do not change manifests to hide missing coverage.
+- **Pixels:** The offline comparator needs Node 20.19+ and no browser. It reads non-interlaced 8-bit RGB or grayscale PNGs with optional alpha (not palettes, `tRNS` or animation), up to 64 MiB and 33,554,432 pixels each. It compares decoded samples without resizing, color-profile conversion or alignment. A pixel counts once if **any** absolute RGBA channel delta exceeds `--tolerance` (integer 0–255). An image changes if `changedPixels / totalPixels` exceeds `--threshold` (0–1). Both default to 0. Equality stays within budget; images are never pooled.
+- **Read the result:** `comparison-report.json` gives `status`, `errors`, input `auditStatus` and `comparisons` with each key, filenames, pixel counts, ratio, `changed` and relative `diff` path. Each diff shows counted pixels in magenta on a gray rendering of the candidate, even within budget. Use `bounds` to locate small changes (zero-based `x`, `y`, `width`, `height` in image pixels, not CSS pixels; `null` if none).
+- **Exit codes:** `passed` exits 0; `changed` exits **1 with `--gate`**, otherwise 0. Invalid arguments or unsafe output exit **2** and may produce no report. Empty, missing, corrupt or inconsistent inputs, incomplete captures, incompatible settings or different image dimensions (including changed full-page height) mean **`inconclusive`, exit 2**, even if other pairs changed. Any partial diffs are diagnostic only. Inspect the errors and original captures, fix the setup if needed and rerun.
+
+Review both originals at actual size alongside the diff. Check small but critical details such as a lost focus ring or clipped total, even if the overall ratio is tiny. A change says **where pixels differ**, not whether the design improved. Keep the baseline read-only; only a human review of intended changes and the other gates should lead to a separate baseline update. The CLI never approves or replaces it.
 
 ## 2. Stage 2 — Stage Rehearsal Gate (`scripts/film.mjs`)
 
@@ -159,7 +193,7 @@ node skills/uifusion/scripts/film.mjs "<url>" --out shots/drop.png --at drop --e
 node skills/uifusion/scripts/jumps.mjs "<url>" --ms 20000 --report shots/jumps.json
 node skills/uifusion/scripts/class-clash.mjs <demo-dir>
 ```
-**Gate rule:** Do not hand over until `film.mjs --gate` prints `rehearsal passed` on wide, `390`, and `--states`. Clearing a finding by hiding the element or slapping `data-snap`/`data-crop` on a real fault is forbidden.
+**Gate rule:** Require both `rehearsal passed` and exit 0 on wide, `390`, and `--states`. A gap or incomplete sample (exit 2) does not establish success or a visual defect. Inspect the recording, rerun on a less loaded machine and report unresolved gaps. `--still` cannot prove motion. Clearing a finding by hiding the element or slapping `data-snap`/`data-crop` on a real fault is forbidden.
 
 ## 3. Stage 3 — Direct Visual Critique (What You See -> What You Do)
 
@@ -192,7 +226,7 @@ After the first working slice, exercise the relevant state changes before repeat
 
 ## 4. Stage 4 — Independent Fresh-Eye Review & `REHEARSAL.md`
 
-After all automated gates pass (`audit passed` + `rehearsal passed`), run a **cold visual review** (ideally using a separate reviewer subagent who has NOT seen your planning rationale):
+For a launch, after the applicable gates, seek a **cold visual review** (ideally using a separate reviewer subagent who has NOT seen your planning rationale):
 
 ### Fresh-Eye Reviewer Brief
 > You are reviewing a live frontend build someone else created. You receive **only** the rendered PNGs (`desktop-opening`, `desktop-mid`, `desktop-footer`, `mobile-opening`, `mobile-full`, `reduced-motion`, plus any contact sheets), the live URL, and a one-line product brief. Do NOT read the builder's plan or excuses.

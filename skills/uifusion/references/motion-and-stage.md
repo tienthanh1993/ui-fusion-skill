@@ -67,8 +67,46 @@ import './kit/uifusion-bridge.css'
 - **`<Stage width={880} height={440} compact={{ below: 560, width: 358, height: 320 }} initial={...} poster={...} script={...} data-uf-bridge>`**
   - Children receive `(state, rect, layout) => JSX` (`layout` is `'wide' | 'compact'`).
   - Mark interactive targets with `data-target="name"` and `data-cursor="pointer"`. Never hardcode pixel coordinates — measure via `a.rect('name')` or `rect('name')`.
-  - Call `a.mark('beat-name')` at every key beat so `film.mjs --states` and `film.mjs --at beat-name` capture exact frames deterministically.
+  - Call `a.mark('beat-name')` at each beat. `film.mjs --states` polls the first visible selection; `--at beat-name` waits for the mark before the delay. A short-lived mark can be missed, and the PNG is not an atomic snapshot of the mark.
   - Set `poster` to the settled payoff state object so reduced-motion users and static screenshots see the complete story.
 - **Hand-offs (`Fly` + `Collapse`):** Open target room first (`Collapse`), measure destination element directly (not its padded wrapper), hide source when `go: true`, swap to real element on land in one `a.set()`, then `a.snap({ go: false })` unseen.
 - **Changing drafts (`Draft`):** Keep `full={FINAL_TEXT}` so the typing area reserves finished height from keystroke 1 and eases smoothly into the posted comment without shifting lines below.
-- **Timing:** Always use `clock.now()` (never `Date.now()`) inside scripts so headless filming and virtual-clock stepping remain deterministic.
+- **Timing:** Use `clock.now()` inside scripts. A stepped clock is useful for exporting frames, not for verifying live motion. Film needs native `requestAnimationFrame` and `performance.now`.
+
+## 5. When the film misses frames
+
+Capture **one take at a time**, on a quiet machine with a stable, reviewed local fixture. Loading or hovering may run application code. Film no longer retries loads or replays actions after errors. Check for side effects before running another command. Save each report under a fresh name, outside the watched app directory.
+
+From the repository root, with the Kestrel fixture served locally (substitute your actual port):
+
+```sh
+url=http://127.0.0.1:5173/
+film=skills/uifusion/scripts/film.mjs
+stage='.ks-stage .ss-stage'
+node "$film" "$url" --select "$stage" --every 800 --count 14 --out shots/wide.png --report shots/wide.json --gate
+node "$film" "$url" --select "$stage" --width 390 --every 1000 --count 10 --out shots/compact.png --report shots/compact.json --gate
+node "$film" "$url" --select "$stage" --states --states-for 10000 --out shots/states.png --report shots/states.json --gate
+```
+
+Use only one of `--states`, `--still` and `--hover` per invocation. `--out` (default `shots/film.png`) and `--report` must point to distinct, non-linked files. Conflicting modes and colliding outputs are rejected before launch.
+
+A **gap means incomplete evidence (exit 2)**, not necessarily a product defect. Inspect `errors`, `stages[].coverage.reasons` and `stages[].timing`:
+
+- `timing.recording` gives the post-wait interval for the stage. Full motion takes require `coverage.geometryFramesInWindow` above zero: a populated setup before `--at`/`--delay`, a different stage's hover, or callbacks without visible items cannot satisfy this check.
+
+- `native` uses actual rAF timestamps. Normal film also checks the original post-geometry timestamps. Both include startup after discovery. Gaps over 1.6× the median, a median over 40 ms, invalid timestamps, too few frames or missing coverage cannot be cleared by `--slow`. Gaps are wall milliseconds; `coverage.durationMs` is scene time. `windowMs` includes mark waits and delays but not setup or sheet composition; `callbacks` counts deliveries in that window. Check the unobserved start/end (`headMs`, `tailMs`).
+- `phases` in the report lists browser-clock intervals relative to capture start. `timing.gaps`, `totals` and the console show overlaps with setup, waiting, per-shot geometry and PNG capture (including browser round trips). One gap can overlap multiple operations; **overlap is not proof of cause**. `other` means no tracked overlap. `maxReadMs` and `watcherMaxMs` are peak observer costs. Final sheet rendering happens after sampling stops.
+
+For an independent timing check, run only the affected variant again with `--timing-probe` **instead of** `--out ...`, writing a different JSON file. Example:
+
+```sh
+node "$film" "$url" --select "$stage" --timing-probe --every 800 --count 14 --report shots/wide-probe.json
+# Compact: replace --every 800 --count 14 with --width 390 --every 1000 --count 10
+# States: replace it with --states --states-for 10000. Use distinct --report names.
+```
+
+This is a new load, not a replay merged into the film. Select **one** visible stage. Keep the same fixture, browser, viewport, theme, reduced-motion setting, `--at`, `--delay`, `--pad` and `--slow`. Compare `settings.identities`, layout, selector and observed `timing.marks` (for Kestrel, look for `select`, `apply-fix`, `reset`). Stage keys are local to each run; matching `stage-1` does not establish the same scene. A replacement or changed selection during a take invalidates it.
+
+The probe observes a positive nominal span of `(count - 1) × every` scene ms, or `--states-for` with `--states`, multiplied by `--slow` after the mark and delay. The actual film may run longer. The probe still checks stage visibility and reads marks, but skips descendant geometry, motion heuristics, per-shot checks, state screenshots and PNGs. No `--still`, `--hover`, `--hover-for`, `--leave-for`, `--zoom`, `--scale`, `--cols` or `--out`. It measures callback delivery, **not** compositor presentation, correct playback or visual smoothness. A static poster can have regular callbacks.
+
+`mode: timing-probe` always returns **inconclusive, exit 2**, even with `--gate` or complete `timing.delivery`. If only the film stalls, investigate capture and observer cost. If both stall, profile the scene, other page work and machine load. Preserve both reports; rerun the original full gate with new filenames after addressing contention. Require exit 0 and `rehearsal passed` for each full take, then inspect the images and watch the motion. Report any unresolved gaps rather than replacing a take with probe evidence.

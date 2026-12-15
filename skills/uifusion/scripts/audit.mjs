@@ -1,23 +1,4 @@
-// Unified UIFusion Playwright Audit & Capture CLI
-// Captures desktop opening, scrolled sections, mobile (390x844), reduced motion,
-// and active long/oversized content stress renders (desktop-stress & mobile-stress),
-// runs fused Gemini Frontend Design + Stageshow layout + keyboard focus + data UX + content resilience checks.
-//
-// Usage:
-//   node skills/uifusion/scripts/audit.mjs <url> [options]
-//     --out <dir>            Output directory for screenshots + audit-report.json (default: shots/audit)
-//     --mode <mode>          hero (default) | workspace | stage
-//     --width <px>           Desktop viewport width (default: 1440)
-//     --height <px>          Desktop viewport height (default: 900)
-//     --mobile <px>          Mobile viewport width (default: 390, height 844)
-//     --dark                 Emulate prefers-color-scheme: dark
-//     --no-stress            Skip active long/oversized content stress-test (enabled by default for hero/workspace)
-//     --stress-profile <csv> Comma-separated profiles: unbroken,long-copy,numbers,vi-i18n (default: all four)
-//     --gate                 Exit 1 if any FAIL finding occurs (prints `audit passed` on 0)
-//     --strict               Treat WARN findings as gate failures too
-//     --wait <ms>            Extra settle wait after load/fonts (default: 650)
-//     --help                 Show usage
-
+// UIFusion browser audit. Run --help for options.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, join, basename } from 'node:path'
 import { launch } from './browser.mjs'
@@ -25,41 +6,31 @@ import { runPageAudit } from './audit-core.mjs'
 import { auditLayout } from './layout-core.mjs'
 import { injectStressContent, runResilienceAudit } from './stress-core.mjs'
 
+import { usage, parseAuditArgs, applyPolicy } from './audit-options.mjs'
+import { snapshots, prepareSnapshot } from './scenarios.mjs'
+
 const args = process.argv.slice(2)
 if (!args.length || args.includes('--help') || args.includes('-h')) {
-  console.log(
-    `Usage: node audit.mjs <url> [--out shots/audit] [--mode hero|workspace|stage] [--width 1440] [--height 900] [--mobile 390] [--dark] [--no-stress] [--stress-profile unbroken,long-copy,numbers,vi-i18n] [--gate] [--strict] [--wait 650]`
-  )
-  process.exit(0)
+  console.log(usage)
+  process.exit(!args.length ? 2 : 0)
 }
-
-const url = args.find((a) => !a.startsWith('-'))
-const flag = (name, fallback) => {
-  const i = args.indexOf(name)
-  return i >= 0 && args[i + 1] && !args[i + 1].startsWith('-') ? args[i + 1] : fallback
+let options, extraSnapshots
+try {
+  options = parseAuditArgs(args)
+  extraSnapshots = snapshots(options)
+  mkdirSync(resolve(options.out), { recursive: true })
+} catch (error) {
+  console.error(`audit: ${error.message}
+${usage}`)
+  process.exit(2)
 }
-const has = (name) => args.includes(name)
-
-const outDir = resolve(flag('--out', 'shots/audit'))
-const mode = flag('--mode', 'hero')
-const desktopW = Number(flag('--width', '1440'))
-const desktopH = Number(flag('--height', '900'))
-const mobileW = Number(flag('--mobile', '390'))
-const mobileH = 844
-const dark = has('--dark')
-const runStress = !has('--no-stress') && mode !== 'stage'
-const stressProfiles = flag('--stress-profile', 'unbroken,long-copy,numbers,vi-i18n')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean)
-const gate = has('--gate')
-const strict = has('--strict')
-const settleMs = Number(flag('--wait', '650'))
-
-mkdirSync(outDir, { recursive: true })
-
+const { url, mode, policy, desktopW, desktopH, mobileW, mobileH, dark, runStress, stressProfiles, gate, strict, settleMs } = options
+const outDir = resolve(options.out)
 const browser = await launch()
-const allFindings = []
+const collected = []
+const scenarios = []
+let mobileMetrics = null
+let setupError
 const runtimeErrors = []
 const artifacts = {}
 let desktopMetrics = null
@@ -70,25 +41,26 @@ const stressSummary = {
   mobileMutations: [],
 }
 
-async function openContext({ width, height, reducedMotion = false }) {
+async function openContext({ width, height, reduced = false, touch = false,
+  scheme = dark ? 'dark' : 'light', locale, forcedColors = false, id, url: route = url, ready = options.ready }) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
-    colorScheme: dark ? 'dark' : 'light',
-    reducedMotion: reducedMotion ? 'reduce' : 'no-preference',
+    colorScheme: scheme,
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+    forcedColors: forcedColors ? 'active' : 'none',
+    hasTouch: touch,
+    locale,
   })
   const page = await context.newPage()
-  let sawFavicon404 = false
+  page.setDefaultTimeout(7000)
+  const runtime = error => runtimeErrors.push({ ...error, phase: id || 'runtime' })
   let sawOtherHttp404 = false
   const pending404Console = []
   page.on('response', (res) => {
-    if (res.status() >= 400) {
-      if (/favicon\.ico/i.test(res.url())) {
-        sawFavicon404 = true
-      } else {
-        if (res.status() === 404) sawOtherHttp404 = true
-        runtimeErrors.push({ type: 'http-error', status: res.status(), url: res.url() })
-      }
+    if (res.status() >= 400 && !/favicon\.ico/i.test(res.url())) {
+      if (res.status() === 404) sawOtherHttp404 = true
+      runtime({ type: 'http-error', status: res.status(), url: res.url() })
     }
   })
   page.on('console', (msg) => {
@@ -98,25 +70,76 @@ async function openContext({ width, height, reducedMotion = false }) {
         pending404Console.push(txt)
         return
       }
-      if (!/favicon\.ico/i.test(txt)) runtimeErrors.push({ type: 'console.error', message: txt })
+      if (!/favicon\.ico/i.test(txt)) runtime({ type: 'console.error', message: txt })
     }
   })
   page.on('pageerror', (err) => {
-    runtimeErrors.push({ type: 'pageerror', message: err.message })
+    runtime({ type: 'pageerror', message: err.message })
   })
-  await page.goto(url, { waitUntil: 'load', timeout: 30000 })
-  await Promise.race([
-    page.waitForLoadState('networkidle').catch(() => {}),
-    page.waitForTimeout(2500),
-  ])
-  await page.evaluate(() => document.fonts?.ready)
-  await page.waitForTimeout(settleMs)
-  if (pending404Console.length && sawOtherHttp404) {
-    for (const txt of pending404Console) {
-      if (!/favicon\.ico/i.test(txt)) runtimeErrors.push({ type: 'console.error', message: txt })
+  try {
+    await page.goto(route, { waitUntil: 'load', timeout: 30000 })
+    if (ready) await page.locator(ready).waitFor({ state: 'visible' })
+    await Promise.race([
+      page.waitForLoadState('networkidle').catch(() => {}),
+      page.waitForTimeout(2500),
+    ])
+    await page.evaluate(() => document.fonts?.ready)
+    await page.waitForTimeout(settleMs)
+    if (pending404Console.length && sawOtherHttp404) {
+      for (const txt of pending404Console) {
+        if (!/favicon\.ico/i.test(txt)) runtime({ type: 'console.error', message: txt })
+      }
     }
+    return { context, page }
+  } catch (error) {
+    await context.close()
+    throw error
   }
-  return { context, page }
+}
+
+async function checkLayout(page, phase) {
+  const body = await page.locator('body').evaluate(auditLayout)
+  for (const { rule, element, message, evidence } of body.findings) {
+    collected.push({ severity: 'fail', rule: `layout:${rule}`, phase, element, message, evidence })
+  }
+}
+
+async function captureScenario(spec) {
+  const { id, width, height, mode, url, scheme } = spec
+  const entry = { id, url, mode, width, height, scheme, touch: !!spec.touch, locale: spec.locale,
+    forcedColors: !!spec.forcedColors, textSpacing: !!spec.textSpacing, reduced: !!spec.reduced, steps: spec.steps?.length || 0 }
+  scenarios.push(entry)
+  let context, page
+  try {
+    ;({ context, page } = await openContext(spec))
+    await prepareSnapshot(page, spec)
+    const capture = join(outDir, `scenario-${id}.png`)
+    await page.screenshot({ path: capture })
+    artifacts[`scenario-${id}`] = capture
+    entry.artifact = basename(capture)
+    const phase = spec.touch || width < 768 ? 'mobile' : 'desktop'
+    const res = await page.evaluate(runPageAudit, { mode, phase })
+    entry.metrics = res.metrics
+    const passive = await page.evaluate(runResilienceAudit, { phase, checkDocOverflow: false })
+    const findings = [...res.findings, ...passive.findings]
+    if (spec.reduced) findings.push(...(await page.evaluate(runPageAudit, { mode, phase: 'reduced' })).findings)
+    collected.push(...findings.map(f => ({ ...f, phase: id })))
+    await checkLayout(page, id)
+    entry.completed = true
+  } catch (error) {
+    entry.completed = false
+    collected.push({ severity: 'fail', rule: 'scenario-incomplete', phase: id, element: 'page', message: error.message.split('\n')[0] })
+    if (!entry.artifact && page && !page.isClosed()) {
+      const path = join(outDir, `scenario-${id}-failure.png`)
+      try {
+        await page.screenshot({ path, timeout: 2000 })
+        entry.artifact = basename(path)
+        artifacts[`scenario-${id}`] = path
+      } catch { /* preserve the original failure */ }
+    }
+  } finally {
+    await context?.close()
+  }
 }
 
 try {
@@ -129,10 +152,10 @@ try {
 
     const res = await page.evaluate(runPageAudit, { mode, phase: 'desktop' })
     desktopMetrics = res.metrics
-    allFindings.push(...res.findings)
+    collected.push(...res.findings)
 
     const deskResil = await page.evaluate(runResilienceAudit, { phase: 'desktop', checkDocOverflow: false })
-    allFindings.push(...deskResil.findings)
+    collected.push(...deskResil.findings)
 
     // 1b. Live Keyboard Tab Focus Visibility & Contrast Audit (WCAG 2.2)
     if (mode !== 'stage') {
@@ -382,8 +405,8 @@ try {
         }
         if (step.findings?.length) {
           for (const f of step.findings) {
-            if (!allFindings.some((e) => e.rule === f.rule && e.element === f.element)) {
-              allFindings.push(f)
+            if (!collected.some((e) => e.rule === f.rule && e.element === f.element)) {
+              collected.push(f)
             }
           }
         }
@@ -397,23 +420,7 @@ try {
       })
     }
 
-    const layoutRes = await page.evaluate(
-      ({ fnStr }) => {
-        const fn = new Function(`return (${fnStr})`)()
-        return fn(document.body)
-      },
-      { fnStr: auditLayout.toString() }
-    )
-    for (const lf of layoutRes.findings) {
-      allFindings.push({
-        severity: 'fail',
-        rule: `layout:${lf.rule}`,
-        phase: 'desktop',
-        element: lf.element,
-        message: lf.message,
-        evidence: lf.evidence,
-      })
-    }
+    await checkLayout(page, 'desktop')
 
     // 2. Desktop scrolled captures (mid & footer) + scrolled sticky nav & reveal audit
     const scrollInfo = await page.evaluate(() => ({
@@ -429,7 +436,7 @@ try {
       artifacts.desktopMid = midPath
 
       const midAudit = await page.evaluate(runPageAudit, { mode, phase: 'scrolled' })
-      allFindings.push(...midAudit.findings)
+      collected.push(...midAudit.findings)
 
       const endY = Math.max(0, scrollInfo.scrollHeight - scrollInfo.innerHeight)
       await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), endY)
@@ -440,8 +447,8 @@ try {
 
       const endAudit = await page.evaluate(runPageAudit, { mode, phase: 'scrolled' })
       for (const f of endAudit.findings) {
-        if (!allFindings.some((e) => e.rule === f.rule && e.element === f.element)) {
-          allFindings.push(f)
+        if (!collected.some((e) => e.rule === f.rule && e.element === f.element)) {
+          collected.push(f)
         }
       }
     }
@@ -450,7 +457,7 @@ try {
 
   // 3. Mobile (390x844) capture + overflow, legibility & passive resilience audit
   {
-    const { context, page } = await openContext({ width: mobileW, height: mobileH })
+    const { context, page } = await openContext({ width: mobileW, height: mobileH, touch: true })
     const mobOpenPath = join(outDir, 'mobile-opening.png')
     await page.screenshot({ path: mobOpenPath })
     artifacts.mobileOpening = mobOpenPath
@@ -460,22 +467,23 @@ try {
     artifacts.mobileFull = mobFullPath
 
     const mobRes = await page.evaluate(runPageAudit, { mode, phase: 'mobile' })
-    allFindings.push(...mobRes.findings)
+    mobileMetrics = mobRes.metrics
+    collected.push(...mobRes.findings)
 
     const mobResil = await page.evaluate(runResilienceAudit, { phase: 'mobile', checkDocOverflow: false })
-    allFindings.push(...mobResil.findings)
+    collected.push(...mobResil.findings)
     await context.close()
   }
 
   // 4. Reduced Motion capture + visibility audit
   {
-    const { context, page } = await openContext({ width: desktopW, height: desktopH, reducedMotion: true })
+    const { context, page } = await openContext({ width: desktopW, height: desktopH, reduced: true })
     const redPath = join(outDir, 'reduced-motion.png')
     await page.screenshot({ path: redPath })
     artifacts.reducedMotion = redPath
 
     const redRes = await page.evaluate(runPageAudit, { mode, phase: 'reduced' })
-    allFindings.push(...redRes.findings)
+    collected.push(...redRes.findings)
     await context.close()
   }
 
@@ -485,7 +493,7 @@ try {
       ['stress-desktop', desktopW, desktopH, 'desktop-stress.png', 'desktopStress'],
       ['stress-mobile', mobileW, mobileH, 'mobile-stress.png', 'mobileStress'],
     ]) {
-      const { context, page } = await openContext({ width: w, height: h })
+      const { context, page } = await openContext({ width: w, height: h, touch: label === 'stress-mobile' })
       const injected = await page.evaluate(injectStressContent, { profiles: stressProfiles })
       if (label === 'stress-desktop') stressSummary.desktopMutations = injected.mutations
       else stressSummary.mobileMutations = injected.mutations
@@ -496,56 +504,49 @@ try {
       artifacts[keyName] = stressPath
 
       const stressRes = await page.evaluate(runResilienceAudit, { phase: label, checkDocOverflow: true })
-      allFindings.push(...stressRes.findings)
+      collected.push(...stressRes.findings)
 
-      const stressLayout = await page.evaluate(
-        ({ fnStr }) => {
-          const fn = new Function(`return (${fnStr})`)()
-          return fn(document.body)
-        },
-        { fnStr: auditLayout.toString() }
-      )
-      for (const lf of stressLayout.findings) {
-        allFindings.push({
-          severity: 'fail',
-          rule: `layout:${lf.rule}`,
-          phase: label,
-          element: lf.element,
-          message: lf.message,
-          evidence: lf.evidence,
-        })
-      }
+      await checkLayout(page, label)
       await context.close()
     }
   }
+  for (const spec of extraSnapshots) await captureScenario(spec)
+} catch (error) {
+  setupError = error.message.split('\n')[0]
+  collected.push({ severity: 'fail', rule: 'audit-incomplete', phase: 'setup', element: 'page', message: setupError })
 } finally {
   await browser.close()
 }
 
 for (const err of runtimeErrors) {
-  allFindings.unshift({
+  collected.unshift({
     severity: 'fail',
     rule: 'runtime-error',
-    phase: 'runtime',
+    phase: err.phase,
     element: err.url || 'window',
     message: `${err.type}: ${err.message || err.status}`,
   })
 }
 
-const fails = allFindings.filter((f) => f.severity === 'fail')
-const warns = allFindings.filter((f) => f.severity === 'warn')
+const findings = applyPolicy(collected, policy)
+const advice = findings.filter(f => f.severity === 'advice')
+const fails = findings.filter((f) => f.severity === 'fail')
+const warns = findings.filter((f) => f.severity === 'warn')
 const gateFailed = fails.length > 0 || (strict && warns.length > 0)
 
 const report = {
   url,
   mode,
   dark,
+  policy,
+  scenarios,
+  mobileMetrics,
   status: gateFailed ? 'failed' : warns.length ? 'passed-with-warnings' : 'passed',
-  counts: { fail: fails.length, warn: warns.length },
+  counts: { fail: fails.length, warn: warns.length, advice: advice.length },
   metrics: desktopMetrics,
   stress: stressSummary,
   artifacts: Object.fromEntries(Object.entries(artifacts).map(([k, v]) => [k, basename(v)])),
-  findings: allFindings,
+  findings,
 }
 
 const reportPath = join(outDir, 'audit-report.json')
@@ -560,6 +561,8 @@ if (runStress) {
     `Stress profiles: ${stressProfiles.join(', ')} (${stressSummary.desktopMutations.length} desktop / ${stressSummary.mobileMutations.length} mobile slots mutated)`
   )
 }
+for (const item of scenarios) console.log(`Scenario ${item.id}: ${item.completed ? 'sampled' : 'INCOMPLETE'} (${item.width}×${item.height})`)
+if (advice.length) console.log(`Style advice (${advice.length}, not gated): ${[...new Set(advice.map(f => f.rule))].join(', ')}`)
 console.log(`Report: ${reportPath}`)
 console.log(`Shots:  ${Object.values(artifacts).map((p) => basename(p)).join(', ')}`)
 
@@ -576,6 +579,7 @@ if (desktopMetrics?.stageCount > 0) {
   console.log(`\nNote: ${desktopMetrics.stageCount} .ss-stage element(s) detected. Also run scripts/film.mjs --gate on wide, 390, and --states.`)
 }
 
+if (setupError) process.exit(2)
 if (gate) {
   if (gateFailed) {
     console.log(`\naudit failed (${fails.length} fail, ${warns.length} warn)`)

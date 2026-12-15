@@ -1271,6 +1271,11 @@ dialog.mr-modal::backdrop {
   min-height: 32px;
 }
 
+.mr-radio-opt > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .mr-modal__foot {
   display: flex;
   justify-content: flex-end;

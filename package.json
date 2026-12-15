@@ -1,6 +1,6 @@
 {
   "name": "uifusion",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "UIFusion: The ultimate fused frontend design, product-stage choreography, and automated visual verification skill for AI Agents.",
@@ -15,6 +15,14 @@
     "layout": "node skills/uifusion/scripts/layout.mjs",
     "jumps": "node skills/uifusion/scripts/jumps.mjs",
     "check:css": "node skills/uifusion/scripts/class-clash.mjs",
+    "compare": "node skills/uifusion/scripts/compare.mjs",
+    "pack:skill": "python tools/pack-skill.py",
+    "test:skill": "npm run test:adaptive && npm run test:motion && npm run test:calibration",
+    "pretest:compare": "node -e \"require('node:assert/strict').match(require('node:fs').readFileSync('live-tests/motion.test.mjs', 'utf8'), /^test[(]'stage PNG comparison: /m, 'Missing stage PNG comparison tests')\"",
+    "test:compare": "node --test --test-name-pattern=\"^stage PNG comparison:\" live-tests/motion.test.mjs",
+    "pretest:motion": "npm run pretest:compare",
+    "test:motion": "node --test live-tests/motion.test.mjs",
+    "test:adaptive": "node --test live-tests/adaptive.test.mjs",
     "test:calibration": "node live-tests/run-calibration.mjs",
     "test:live": "node live-tests/run-live-tests.mjs",
     "test:interactions": "node live-tests/verify-interactions.mjs"

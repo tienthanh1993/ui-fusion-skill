@@ -27,10 +27,28 @@ export function watchStages({ selector = null } = {}) {
     }
     return keys.get(stage)
   }
+  // Installed before application code. A virtual clock can drive an export,
+  // but its callbacks are not evidence of live browser cadence.
+  const raf = window.requestAnimationFrame, now = performance.now
+  window.__ssCheckClock = () => {
+    if (window.__stageshow?.clock || window.requestAnimationFrame !== raf || performance.now !== now) {
+      throw new Error('clock replaced; live measurement requires native rAF and performance.now')
+    }
+  }
+  window.__ssSyncStages = () => {
+    window.__ssCheckClock()
+    const roots = window.__ssVisibleStages(selector)
+    if (!state.locked) roots.forEach(window.__ssStageKey)
+    else if (roots.length !== state.locked.length || roots.some((root, i) => keys.get(root) !== state.locked[i])) {
+      throw new Error('selected stage disappeared, changed order or was replaced during capture')
+    }
+    return roots
+    // An unexpected root must not start another recorder.
+  }
   const discover = () => {
     if (state.stopped) return
     try {
-      for (const stage of window.__ssVisibleStages(selector)) window.__ssStageKey(stage)
+      window.__ssSyncStages(); // discover stages and verify locked DOM identities on every native frame.
     } catch (error) {
       state.errors.push(String(error))
       state.stopped = true
@@ -45,7 +63,9 @@ export function instrumentationSource(record, selector = null) {
   return `window.__ssVisibleStages = ${visibleStages.toString()};\nwindow.__ssRecord = ${record.toString()};\n(${watchStages.toString()})(${JSON.stringify({ selector })});`
 }
 
-export function coverage(frames = [], { requestedMs = 0, slow = 1 } = {}) {
+// A callback-only probe judges cadence, not geometry. Do not manufacture
+// visible items to get it through coverage(). All thresholds are wall time.
+export function cadence(frames = [], { requestedMs = 0, slow = 1 } = {}) {
   const intervals = frames.slice(1).map((frame, i) => frame.t - frames[i].t)
   const sorted = intervals.filter((ms) => ms > 0 && Number.isFinite(ms)).sort((a, b) => a - b)
   const medianMs = sorted[Math.floor(sorted.length / 2)] || 16.7
@@ -57,9 +77,30 @@ export function coverage(frames = [], { requestedMs = 0, slow = 1 } = {}) {
   if (late.length) reasons.push(`${late.length} sampling gap(s) exceeded ${Math.round(medianMs * 1.6)}ms; motion during those gaps was not judged`)
   if (medianMs > 40) reasons.push(`typical sampling interval was ${Math.round(medianMs)}ms; too sparse to judge short motion`)
   if (intervals.some((ms) => !Number.isFinite(ms) || ms <= 0)) reasons.push('recording contained invalid or non-increasing frame timestamps')
-  if (frames.length && !frames.some((frame) => frame.items?.length)) reasons.push('no visible elements were sampled')
-  const cameraFrames = frames.filter((frame) => frame.cameraMoving).length
-  return { status: reasons.length ? 'inconclusive' : 'complete', frames: frames.length, durationMs: durationMs / slow, medianMs, maxGapMs: Math.max(0, ...intervals), skippedGaps: late.length, cameraFrames, reasons }
+  const maxGapMs = intervals.reduce((max, ms) => Math.max(max, ms), 0)
+  return { status: reasons.length ? 'inconclusive' : 'complete', frames: frames.length, durationMs: durationMs / slow, medianMs, maxGapMs, skippedGaps: late.length, reasons }
+}
+
+export function coverage(frames = [], options = {}) {
+  const sample = cadence(frames, options)
+  if (frames.length && !frames.some((frame) => frame.items?.length)) {
+    sample.status = 'inconclusive'
+    sample.reasons.push('no visible elements were sampled')
+  }
+  // Cadence above always covers the entire trace. Film also needs content
+  // inside its own capture window, not just before the mark or delay. Use
+  // page performance timestamps, never the recorder-relative t or scene ms.
+  if (options.window) {
+    const { start, stop } = options.window
+    sample.geometryFramesInWindow = frames.filter(frame =>
+      Number.isFinite(frame.end) && frame.end >= start && frame.end <= stop && frame.items?.length).length
+    if (!sample.geometryFramesInWindow) {
+      sample.status = 'inconclusive'
+      sample.reasons.push('no visible geometry was sampled inside the requested capture window')
+    }
+  }
+  sample.cameraFrames = frames.filter((frame) => frame.cameraMoving).length
+  return sample
 }
 
 export function reportResult({ stages = [], errors = [], strict = false, still = false } = {}) {
@@ -94,4 +135,12 @@ export function motionFindings(motion, slow = 1) {
   const low = runs.filter((r) => r.end - r.start >= 0.12)
   if (most && low.length) lines.push(`near-empty frames: visible content falls to ${Math.min(...low.map((r) => r.min))} of ${most} elements around ${low[0].start.toFixed(1)}s for ${Math.round((low[0].end - low[0].start) * 1000)}ms${low.length > 1 ? ` (${low.length} times)` : ''}; inspect the handoff and overlap the old and new content`)
   return lines
+}
+
+// Keep the JSON result, terminal message and process status consistent.
+export function rehearsalGate(result, violations) {
+  if (result.exitCode === 2) return { exitCode: 2, message: 'rehearsal inconclusive: incomplete coverage; inspect the recording and rerun' }
+  if (violations) return { exitCode: 1, message: `rehearsal failed: ${violations} never-intentional line(s) above` }
+  if (result.exitCode === 1) return { exitCode: 1, message: 'rehearsal failed: strict mode findings above' }
+  return { exitCode: 0, message: 'rehearsal passed (review frames and non-gated findings before approval)' }
 }

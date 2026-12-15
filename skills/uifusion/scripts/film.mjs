@@ -7,7 +7,15 @@
 //        [--reduced] [--dark] [--still] [--slow 1]
 //        [--hover] [--hover-for 4000] [--leave-for 1600]
 //        [--gate] [--states] [--states-for 20000]
-//        [--report findings.json] [--strict] [--help]
+//        [--report findings.json] [--timing-probe] [--strict] [--help]
+//
+//   --timing-probe  diagnostic only, one visible stage, no PNG or geometry.
+//                Record real callbacks for (--count - 1) * --every scene ms,
+//                or --states --states-for N, after --at and --delay. Use
+//                --report with a separate filename. Always incomplete (exit 2),
+//                even with --gate. No --out/--still/--hover/--zoom/--cols.
+//   One invocation loads the page once. If interrupted, check for side effects
+//   before explicitly rerunning. Use reviewed fixtures only.
 //
 //   --out        output PNG, relative to the current directory; the absolute
 //                path written is printed
@@ -24,15 +32,14 @@
 //                Layout fit checks cover selected stages. For ordinary host
 //                controls outside them, also run scripts/layout.mjs <url>.
 //   --strict     exit 1 for findings. Incomplete scans always exit 2.
-//   --gate       the rehearsal gate: ends `rehearsal passed` only when every
-//                never-intentional line (the table in references/rehearse.md,
-//                from framing and cut by the crop to spills its slot) is at 0, otherwise prints the
-//                count and exits 1. A missing favicon or a sampling gap does
-//                not fail the gate; those lines do. Nor does a kit warning, except
-//                selection drift (a text selection that isn't under the I-beam).
-//   --states     one sheet of every state: the opening, each act.mark() as the
-//                stage reaches it and 0.7s after, and the end of the window
-//                (--states-for ms, default 20000). Nothing is predicted.
+//   --gate       require complete coverage and no never-intentional findings.
+//                Incomplete takes (exit 2) are not a pass. With --strict,
+//                any reported finding fails even if not normally gated.
+//   --states     capture opening, observed marks of the first selected stage,
+//                a follow-up ~0.7s later when possible, and the end of the
+//                window (--states-for ms, default 20000). Polling can miss marks.
+//                Do not combine --states, --still or --hover with one another.
+//                Keep --report separate from --out (default shots/film.png).
 //   --width      viewport width in CSS px. Frames are always captured at 2x and
 //                shown 1:1 in the sheet, never scaled up, so a --width 390 sheet
 //                reads exactly as a phone would show it.
@@ -118,41 +125,18 @@ import { launch } from './browser.mjs'
 import { record, analyse, contentChanges } from './jumps-core.mjs'
 import { watchMotion } from './motion-watch.mjs'
 import { auditLayout } from './layout-core.mjs'
-import { instrumentationSource, coverage, reportResult, printCoverage, motionFindings } from './verification.mjs'
+import { instrumentationSource, cadence, coverage, reportResult, rehearsalGate, printCoverage, motionFindings } from './verification.mjs'
 import { filmChecksSource } from './film-checks.mjs'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { basename, dirname, resolve } from 'node:path'
+import { motionDiagnostics, printTiming, probeInterval, probeLimit, recordTiming } from './motion-diagnostics.mjs'
 
-// The dev server reloads whenever a file changes, and other work may be saving
-// files while this films. A reload mid-film (or Vite's error overlay showing
-// up) restarts the whole film, a few times with a pause between, instead of
-// failing. If it never gets a quiet run it says so: nothing was written.
-if (!process.env.FILM_CHILD) {
-  const TRIES = 6
-  let last
-  let reloaded = false
-  for (let attempt = 1; attempt <= TRIES; attempt++) {
-    last = spawnSync(process.execPath, process.argv.slice(1), { env: { ...process.env, FILM_CHILD: '1' }, encoding: 'utf8' })
-    const output = `${last.stdout}${last.stderr}`
-    reloaded = last.status !== 0 && (last.status === 3 || /FILM_RELOADED|Execution context was destroyed|Target page, context or browser has been closed|frame was detached/.test(output))
-    if (!reloaded) break
-    if (attempt < TRIES) {
-      console.error(`film: the page reloaded mid-film, filming again (${attempt + 1} of ${TRIES})`)
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500 * attempt)
-    }
-  }
-  if (reloaded) {
-    console.error(`film: the page kept reloading (other work is saving files); nothing was written. Try again once it is quiet.`)
-    process.exit(3)
-  }
-  process.stdout.write((last.stdout || '').replace(/^FILM_RELOADED.*\n?/m, ''))
-  process.stderr.write(last.stderr || last.error?.message || '')
-  process.exit(last.status ?? 1)
-}
+// Reloading can repeat effects and erase errors. Each command is one take.
 
 const args = process.argv.slice(2)
-const FLAGS = new Set(['reduced', 'dark', 'still', 'hover', 'strict', 'help', 'gate', 'states'])
+const FLAGS = new Set(['reduced', 'dark', 'still', 'hover', 'strict', 'help', 'gate', 'states', 'timing-probe'])
+const probe = args.includes('--timing-probe')
+// The timing probe shares the normal option parser and setup.
 const url = args.find((a, i) => !a.startsWith('--') && (i === 0 || !args[i - 1].startsWith('--') || FLAGS.has(args[i - 1].slice(2))))
 const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`)
@@ -215,7 +199,37 @@ for (const [name, value, minimum] of [['every', every, 1], ['count', count, 1], 
     process.exit(2)
   }
 }
-if (still && hover) { console.error('film: --still and --hover are separate capture modes'); process.exit(2) }
+if ([still, hover, has('states')].filter(Boolean).length > 1) {
+  console.error('film: --still, --hover and --states are separate capture modes')
+  process.exit(2)
+}
+// Resolve the nearest existing ancestor so even new paths through a linked
+// directory cannot put the JSON on top of the image. Reject leaf links and
+// check inode identity for existing hard links as well as normal aliases.
+function destination(file) {
+  let parent = file
+  const pending = []
+  while (!lstatSync(parent, { throwIfNoEntry: false })) {
+    pending.push(basename(parent))
+    if (dirname(parent) === parent) throw new Error('unavailable output directory')
+    parent = dirname(parent)
+  }
+  const path = resolve(realpathSync.native(parent), ...pending.reverse())
+  return process.platform === 'win32' || process.platform === 'darwin' ? path.toLowerCase() : path
+}
+function distinctOutputs(report) {
+  const file = path => lstatSync(path, { bigint: true, throwIfNoEntry: false })
+  const image = file(out), json = file(report)
+  if (image?.isSymbolicLink() || json?.isSymbolicLink() ||
+      (image && json && image.dev === json.dev && image.ino === json.ino) || destination(out) === destination(report)) {
+    throw new Error('--out and --report must be distinct files, not aliases or symlinks')
+  }
+}
+if (reportPath) {
+  try { distinctOutputs(resolve(reportPath)) }
+  catch (error) { console.error(`film: ${error.message}`); process.exit(2) }
+}
+// Invalid settings must not launch the browser or modify existing files.
 if (colsOpt && (!Number.isInteger(Number(colsOpt)) || Number(colsOpt) < 1)) { console.error('film: --cols must be a positive integer'); process.exit(2) }
 if (zoomTarget && (!zoomTarget.name || !Number.isFinite(zoomTarget.pad) || zoomTarget.pad < 0)) { console.error('film: target zoom needs a name and a nonnegative padding'); process.exit(2) }
 if (has('scale') && (!Number.isFinite(Number(opt('scale'))) || Number(opt('scale')) <= 0)) { console.error('film: --scale must be positive'); process.exit(2) }
@@ -227,13 +241,59 @@ if (zoom && (zoom.length !== 4 || zoom.some((n) => !Number.isFinite(n)) || zoom[
 // Device scale is fixed per page, so pick it before opening one.
 const dsf = zoom ? Number(opt('scale', 0)) || Math.min(8, Math.max(3, Math.ceil(1200 / zoom[2]))) : zoomTarget ? Number(opt('scale', 0)) || 4 : 2
 
-const browser = await launch()
-const fail = async (msg) => {
-  console.error(msg)
-  await browser.close()
+const slow = Number(opt('slow', 1))
+// Node timers overflow to 1 ms; never silently shorten a requested window.
+const nominalMs = still ? 0 : (hover ? hoverFor + leaveFor : has('states') ? statesFor : (count - 1) * every) * slow
+if (Math.max(nominalMs, delay + (hover ? 150 : 0), at ? 30000 * slow : 0) > 2147483647) {
+  console.error('film: capture duration exceeds the timer range')
   process.exit(2)
 }
+let probeMs
+// A timing-only invocation must have a positive hold.
+if (probe) {
+  const conflict = ['out', 'cols', 'still', 'hover', 'hover-for', 'leave-for', 'zoom', 'scale'].find(has)
+  if (conflict) { console.error(`film: --timing-probe does not support --${conflict}`); process.exit(2) }
+  try { probeMs = probeInterval({ states: has('states'), statesFor, count, every, slow }) }
+  catch (error) { console.error(`film: ${error.message}`); process.exit(2) }
+}
+const writeReport = result => {
+  if (!reportPath) return
+  const path = resolve(reportPath)
+  try {
+    // Recheck after capture: creating the PNG may reveal a filesystem alias.
+    distinctOutputs(path)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, JSON.stringify(result, null, 2) + '\n')
+    // Do not issue a successful gate until this write has completed.
+  } catch (error) {
+    process.exitCode = 2
+    console.error(`incomplete: cannot write report: ${error.message}`)
+    return false
+  }
+  return true
+  // Report output is never retried.
+}
+const notes = []
+const fail = msg => { throw new Error(msg) }
+const browser = await launch()
+try {
+  await run()
+} catch (error) {
+  const errors = [...notes, error.message]
+  const result = reportResult({ errors, still })
+  if (probe) result.mode = 'timing-probe'
+  process.exitCode = 2
+  for (const message of errors) console.error(`incomplete: ${message}`)
+  if (has('gate')) console.error(rehearsalGate(result, 0).message)
+  writeReport(result)
+} finally {
+  if (browser.isConnected()) await browser.close()
+}
+
+async function run() {
 const page = await browser.newPage({
+  // Setup is shared by films and probes.
+  // Keep the viewport, density and media settings identical between modes.
   viewport: { width, height: 900 },
   deviceScaleFactor: dsf,
   reducedMotion: has('reduced') ? 'reduce' : 'no-preference',
@@ -264,31 +324,31 @@ const page = await browser.newPage({
 // --slow N: the stage's clock and every CSS animation and transition run N
 // times slower, so fast beats (a landing, a press) get every frame. Sheet
 // timestamps stay in scene time. --dark films the stage in its dark theme.
-const slow = Math.max(1, Number(opt('slow', 1)))
 await page.addInitScript(([slow, dark, stillRun]) => {
+  // Do not install a virtual clock or advance scene time manually.
   window.__stageshow = { slow, ...(dark ? { theme: 'dark' } : {}) }
   window.__ssStill = stillRun
 }, [slow, has('dark'), still])
-await page.addInitScript({ content: instrumentationSource(record, select) })
-// The per-shot checks (film-checks.mjs), installed the same way
-await page.addInitScript({ content: filmChecksSource() })
+await page.addInitScript({ content: instrumentationSource(probe ? recordTiming : record, select) })
+if (!probe) {
+  await page.addInitScript({ content: filmChecksSource() })
+  await page.addInitScript(watchMotion, select)
+}
+// Slow playback changes scene speed, not the clock used for gaps.
 if (slow > 1) {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Animation.enable')
   await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / slow })
 }
-await page.addInitScript(watchMotion, select)
-
-let notes = []
-let serverErrors = []
 const noise = /favicon/
 page.on('console', (m) => {
   if (!['warning', 'error'].includes(m.type()) || noise.test(m.text())) return
-  // A 500 while Vite is still compiling is usually transient; judged after the load.
-  if (/Failed to load resource.*(5\d\d|Internal Server Error)/.test(m.text())) serverErrors.push(m.text())
-  else notes.push(`${m.type()}: ${m.text()}`)
+  notes.push(`${m.type()}: ${m.text()}`)
 })
-page.on('response', (r) => r.status() >= 500 && serverErrors.push(`${r.status()} ${r.url()}`))
+page.on('response', (r) => {
+  if (r.status() >= 500) notes.push(`server error: ${r.status()} ${r.url()}`)
+})
+// Preserve errors through the end of the take, including late failures.
 page.on('pageerror', (e) => notes.push(`exception: ${e.message}`))
 
 // Find the stage: the first match that is actually laid out and visible.
@@ -312,35 +372,22 @@ const findStage = () =>
     { timeout: 30000, polling: 100 },
   )
 
-// The first load after a new example appears can stall or 500 while Vite
-// compiles it. Retry a timeout once, and reload through transient 500s; only
-// report them if they survive the retries.
-const MAX_LOADS = 3
-let loaded = false
-let timeouts = 0
-for (let attempt = 1; attempt <= MAX_LOADS && !loaded; attempt++) {
-  notes = []
-  serverErrors = []
-  try {
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 })
-    await findStage()
-    if (serverErrors.length && attempt < MAX_LOADS) {
-      await page.waitForTimeout(800)
-      continue
-    }
-    loaded = true
-  } catch (e) {
-    const timedOut = e.name === 'TimeoutError' || /Timeout/.test(e.message)
-    if (timedOut && ++timeouts < 2) continue
-    if (!timedOut && serverErrors.length && attempt < MAX_LOADS) {
-      await page.waitForTimeout(800)
-      continue
-    }
-    const why = timedOut ? `no visible stages in "${select ?? '.ss-fit, .ss-stage'}" after retrying` : e.message
-    await fail([`film: ${why}`, ...serverErrors.map((s) => `server: ${s}`), ...notes].join('\n'))
-  }
-}
-if (!loaded) await fail(`film: page never loaded cleanly\n${[...serverErrors, ...notes].join('\n')}`)
+let navigations = 0
+page.on('framenavigated', frame => {
+  if (frame !== page.mainFrame() || ++navigations === 1) return
+  notes.push('page navigated during measurement; no replay attempted')
+})
+await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 })
+await findStage()
+// Capture the actual nodes, not just labels or their order in a later query.
+await page.evaluate(probe => {
+  const state = window.__ssVerification
+  const roots = window.__ssSyncStages()
+  if (!roots.length || (probe && roots.length !== 1)) throw new Error('film: select one visible stage with --select')
+  state.locked = roots.map(window.__ssStageKey)
+  if (Object.keys(state.stages).length !== roots.length) throw new Error('selected stage identity changed during setup')
+}, probe)
+// A stage that is later replaced is incomplete, even if it has the same label.
 // Never shoot a stage before it has measured and fitted (a first frame of a
 // half-placed, tiled stage)
 await page.waitForFunction(() => !document.querySelector('[data-film-target] .ss-stage[data-placing], [data-film-target].ss-stage[data-placing]'), null, { timeout: 10000 }).catch(() => notes.push('incomplete: stage placement did not settle within 10s'))
@@ -350,7 +397,7 @@ await page.waitForFunction(() => !document.querySelector('[data-film-target] .ss
   const got = await page.evaluate(() => document.querySelector('#example')?.getAttribute('data-example'))
   if (want && got && got !== want) await fail(`film: asked for ${want} but the page shows ${got}`)
 }
-notes.push(...[...new Set(serverErrors)].map((s) => `server error: ${s}`))
+// All navigation and runtime errors remain attached to this capture.
 // How big the design shows at this width
 const scaleNotes = await page.evaluate((phone) => window.__ssVisibleStages(window.__ssVerification.selector).flatMap((st) => {
   if (!st.offsetWidth) return []
@@ -363,19 +410,11 @@ const scaleNotes = await page.evaluate((phone) => window.__ssVisibleStages(windo
   return message ? [{ key: st.getAttribute('data-ss-verification-stage'), message }] : []
 }), width < 600)
 
-// From here on a navigation means the dev server reloaded under the film
-page.on('framenavigated', (f) => {
-  if (f === page.mainFrame()) {
-    console.log('FILM_RELOADED')
-    process.exit(3)
-  }
-})
 const overlaid = async () => {
-  if (await page.$('vite-error-overlay')) {
-    console.log('FILM_RELOADED (vite error overlay)')
-    process.exit(3)
-  }
+  if (navigations > 1) fail('page changed; check the fixture before rerunning')
+  if (await page.$('vite-error-overlay')) fail('Vite error overlay; fix the page before rerunning')
 }
+await overlaid() // Also check takes that do not produce any screenshots.
 
 const el = await page.$('[data-film-target]')
 const stageCount = await page.evaluate((selector) => window.__ssVisibleStages(selector).length, select)
@@ -391,14 +430,20 @@ if (docBottom + pad + 32 > 900) await page.setViewportSize({ width, height: Math
 await page.evaluate(() => window.scrollTo(0, 0))
 await page.waitForTimeout(50)
 
-const stageRoot = async () =>
-  (await el.evaluateHandle((n) => (n.classList.contains('ss-stage') ? n : n.querySelector('.ss-stage') ?? n))).asElement()
-const stageRoots = async () => {
-  const handles = await page.locator('[data-ss-verification-stage]').elementHandles()
-  const roots = []
-  for (const handle of handles) if (await handle.evaluate((node) => window.__ssVisibleStages(window.__ssVerification.selector).includes(node))) roots.push(handle)
-  return roots
+// Reuse handles, never geometry. In particular, a selector container can
+// include a hidden stage before its one visible child. Do not use firstChild.
+const roots = []
+for (let i = 0; i < stageCount; i++) {
+  const handle = await page.evaluateHandle(index => window.__ssSyncStages()[index], i)
+  roots.push(handle.asElement())
 }
+const stageRoot = () => roots[0]
+const stageRoots = () => roots
+const identities = await page.evaluate(() => window.__ssSyncStages().map(root => ({
+  id: root.id || null, key: window.__ssStageKey(root), label: root.getAttribute('aria-label'),
+  layout: root.dataset.layout || null, width: root.offsetWidth, height: root.offsetHeight,
+})))
+// Keys are local to this take. Include settings for comparing independent runs.
 
 const waitForMark = async () => {
   if (!at) return
@@ -455,17 +500,17 @@ const layoutSamples = new Map()
 // A satellite seen beside the hero window at any shot (see Framing)
 const sideSatellites = new Set()
 const checkClipsForStage = async (label, root) => {
-  const stageKey = await root.getAttribute('data-ss-verification-stage')
-  // Every per-shot check, in page context (film-checks.mjs): clips, padding,
-  // near-tangents, icons, lists, framing, touching and the crop
-  const found = await root.evaluate((root) => window.__ssFilmChecks.checkStage(root))
-  // Phone widths: the smallest visible text as drawn, through every scale
-  if (width < 600) {
-    const small = await root.evaluate((root) => window.__ssFilmChecks.smallestText(root))
+  // Keep all three film checks on the same DOM snapshot in one round trip.
+  const { stageKey, found } = await root.evaluate(async (stage, phone) => {
+    const checks = window.__ssFilmChecks
+    const found = await checks.checkStage(stage)
+    const small = phone && await checks.smallestText(stage)
     if (small) found.push(`small text: ${small.el} renders at ${small.px.toFixed(1)}px on a phone; the floor is about 10px, so lay compact out at the column's width and set its type for it, not shrunk from the wide design`)
-  }
-  // Controls that spill the slot they were laid out in
-  found.push(...await root.evaluate((root) => window.__ssFilmChecks.detectSpills(root)))
+    found.push(...await checks.detectSpills(stage))
+    // Return findings only; no cached geometry survives this call.
+    return { stageKey: window.__ssStageKey(stage), found }
+  }, width < 600)
+  // The independent layout audit still runs on every shot.
   const layout = await root.evaluate(auditLayout)
   layoutSamples.set(stageKey, layout.checked)
   found.push(...layout.findings.map((finding) => finding.message))
@@ -490,11 +535,48 @@ const clipFindings = (stageKey, minFrames) => [...clipped.values()]
   .filter(({ message: f, at }) => at.length >= minFrames || /^(translucent|covers|framing|small text)/.test(f))
   .map(({ message: f, at }) => `${/^(layout|uneven|translucent|lopsided|near-tangent|covers|unclipped|double corner|tight lines|tight stack|loose stack|tight mark|tight inset|skeleton ladder|onion skin|kit override|unit wrapped|unsized text|clipped glyph|loose list|empty pane|fat row|emoji icon|anchor drift|uneven padding|mixed icons|tight control|invented mark|uneven inset|uneven gutters|avatar alignment|spills its slot|half-pixel|squeezed|cut by the crop|framing|touching|dark slab|small text)/.test(f) ? '' : 'clipped: '}${f} (${at.length > 3 ? `${at.length} frames from ${at[0]}` : at.join(', ')})`)
 
-const finishReport = (snapshot, requestedMs = 0) => {
+// Bracket each operation with the page's monotonic clock. Screenshot time
+// includes Playwright round trips. No work in the sheet renderer is timed.
+const phases = []
+const hoverWindows = new Map()
+const stamp = () => page.evaluate(() => performance.now())
+// All recording boundaries, including marks in hover mode, use page time.
+const settings = {
+  select, identities, viewport: page.viewportSize(), deviceScaleFactor: dsf, slow, delay, at,
+  dark: has('dark'), reduced: has('reduced'), states: has('states'), statesFor, count, every,
+  hover, hoverFor, leaveFor, zoom: zoomOpt, pad, probeMs,
+}
+const finishReport = (snapshot, stop) => {
   const errors = [...notes, ...(snapshot?.errors || [])]
   if (!snapshot) errors.push('recording was unavailable')
+  if (snapshot && !snapshot.locked) errors.push('stage identity lost before capture ended')
+  const requestedMs = Math.max(nominalMs, stop - captureStarted)
+  const startWindow = phases.find(p => p.phase === 'wait')?.stop ?? captureStarted
+  if (!still && stop - startWindow < nominalMs) errors.push(`ended before the requested ${nominalMs}ms browser window`)
+  // The pre-roll cannot compensate for an early stop.
   const stages = Object.entries(snapshot?.stages || {}).map(([key, stage]) => {
-    const sample = still ? { status: 'complete', frames: 1, durationMs: 0, maxGapMs: 0, reasons: [] } : coverage(stage.frames, { requestedMs, slow })
+    const timing = still ? undefined : motionDiagnostics(stage, { start: captureStarted, stop, slow, phases })
+    const window = hover ? hoverWindows.get(key) : { start: startWindow, stop }
+    const sample = still ? { status: 'complete', frames: 1, durationMs: 0, maxGapMs: 0, reasons: [] }
+      : probe ? cadence(stage.frames, { requestedMs, slow })
+      : coverage(stage.frames, { requestedMs, slow, window })
+    if (hover && (!window || window.stop - window.start < nominalMs)) {
+      sample.status = 'inconclusive'
+      sample.reasons.push('missing or short hover/leave window for this stage')
+    }
+    if (timing && window) timing.recording = { atMs: window.start - captureStarted, elapsedMs: window.stop - window.start }
+    // Never substitute the setup trace for the post-wait capture.
+    if (timing?.reasons.length) {
+      sample.reasons.push(...timing.reasons)
+      sample.status = 'inconclusive'
+    }
+    if (probe) {
+      timing.delivery = { ...sample, reasons: [...sample.reasons] }
+      sample.status = 'inconclusive'
+      sample.reasons.push(probeLimit)
+      return { key, label: stage.label, coverage: sample, timing, findings: [], manual: [probeLimit] }
+    }
+    // Only full films can provide motion and framing evidence.
     if (!still && !stage.motion) { sample.status = 'inconclusive'; sample.reasons.push('motion watcher produced no samples') }
     sample.framingSamples = clipSamples.get(key) || 0
     sample.layout = layoutSamples.get(key) || { controls: 0, paddedContainers: 0 }
@@ -508,27 +590,32 @@ const finishReport = (snapshot, requestedMs = 0) => {
     if (stage.frames.some((frame) => frame.cameraMoving)) manual.push('Camera contents were omitted from geometry checks while moving; inspect the full push-in and return.')
     const cameraShots = cameraSkipped.filter((frame) => frame.stageKey === key).length
     if (cameraShots) manual.push(`Framing checks omitted ${cameraShots} shot(s) while the camera moved.`)
-    return { key, label: stage.label, coverage: sample, findings: [...scaleNotes.filter((note) => note.key === key).map((note) => note.message), ...clipFindings(key, still ? 1 : 2), ...(!still ? [...analyse(stage.frames, slow), ...motionFindings(stage.motion, slow)] : [])], manual }
+    return { key, label: stage.label, coverage: sample, timing, findings: [...scaleNotes.filter((note) => note.key === key).map((note) => note.message), ...clipFindings(key, still ? 1 : 2), ...(!still ? [...analyse(stage.frames, slow), ...motionFindings(stage.motion, slow)] : [])], manual }
   })
   const result = reportResult({ stages, errors, strict: has('strict'), still })
+  result.settings = settings
+  result.phases = phases.map(({ phase, label, start, stop }) => ({ phase, label, atMs: start - captureStarted, elapsedMs: stop - start }))
+  if (probe) result.mode = 'timing-probe'
   for (const stage of stages) {
     printCoverage(stage.key, stage.coverage)
+    if (stage.timing) printTiming(stage.key, stage.timing)
+    // Geometry and manual messages remain scoped by take-local stage key.
     for (const line of stage.findings) console.log(`[${stage.key}] ${line}`)
     for (const line of stage.manual) console.log(`[${stage.key}] manual: ${line}`)
   }
   for (const error of errors) console.error(`incomplete: ${error}`)
-  console.log(`film: ${result.status}; ${still ? 'still capture only, motion was not judged' : 'watch the motion and inspect every image before approval'}`)
+  console.log(`film: ${result.status}; ${probe ? probeLimit : still ? 'still capture only, motion was not judged' : 'watch the motion and inspect every image before approval'}`)
+  // Persist successfully before announcing a passing gate.
   if (has('gate')) {
     const NEVER = /^(clipped: )?(framing|cut by the crop|tight stack|loose stack|tight mark|tight inset|skeleton ladder|onion skin|kit override|unit wrapped|unsized text|clipped glyph|loose list|empty pane|fat row|emoji icon|anchor drift|uneven padding|mixed icons|tight control|invented mark|uneven inset|uneven gutters|avatar alignment|spills its slot):/
     const bad = [...stages.flatMap((stage) => stage.findings.filter((line) => NEVER.test(line))), ...notes.filter((line) => /\[stageshow\] selection drift:/.test(line))]
-    if (bad.length) { console.log(`rehearsal failed: ${bad.length} never-intentional line(s) above`); process.exitCode = 1 }
-    else console.log('rehearsal passed (necessary, not sufficient: references/verify.md and the fresh eye in review.md still stand)')
-  }
-  if (reportPath) {
-    const path = resolve(reportPath)
-    mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, JSON.stringify(result, null, 2) + '\n')
-  }
+    const gate = rehearsalGate(result, bad.length)
+    result.exitCode = gate.exitCode
+    if (writeReport(result) === false) return
+    console.log(gate.message)
+    // No passing message when requested evidence could not be persisted.
+  } else writeReport(result)
+  // Report writing is deliberately after the timed browser interval.
   // Keep the higher code: a failed gate (1) or an incomplete film (2) is never reported as a pass
   process.exitCode = Math.max(process.exitCode ?? 0, result.exitCode)
 }
@@ -539,8 +626,13 @@ const shoot = async (label) => {
   // A target followed through a Camera: re-found every frame (the sheet
   // shows each at one width; a uniform zoom keeps its shape)
   if (zoomTarget) clip = await clipFor()
+  const start = await stamp()
   await checkClips(label)
+  const checked = await stamp()
   const buf = await page.screenshot({ clip })
+  phases.push({ phase: 'geometry', label, start, stop: checked },
+    { phase: 'screenshot', label, start: checked, stop: await stamp() })
+  // The remaining Node work is outside those two phases.
   shots.push({ label, src: `data:image/png;base64,${buf.toString('base64')}`, w: clip.width, h: clip.height })
 }
 const secs = (ms) => `${(ms / 1000).toFixed(2)}s`
@@ -548,32 +640,59 @@ const secs = (ms) => `${(ms / 1000).toFixed(2)}s`
 // A series of frames on a fixed clock, labeled from the series start.
 const series = async (ms, prefix) => {
   const n = Math.max(1, Math.floor(ms / every) + 1)
-  const start = Date.now()
+  const start = performance.now()
   for (let i = 0; i < n; i++) {
-    await page.waitForTimeout(Math.max(0, start + i * every * slow - Date.now()))
-    await shoot(`${prefix}${secs((Date.now() - start) / slow)}`)
+    await page.waitForTimeout(Math.max(0, start + i * every * slow - performance.now()))
+    await shoot(`${prefix}${secs((performance.now() - start) / slow)}`)
   }
+  // Keep recording through the remainder if --every does not divide the
+  // requested hover/leave window. Do not move the pointer away early.
+  const remaining = start + ms * slow - performance.now()
+  if (remaining > 0) await page.waitForTimeout(Math.ceil(remaining))
 }
+
+// Use monotonic scheduling even if the host's calendar clock changes.
 
 let clip
 // Measure the requested interval on the same browser clock as the samples.
 // Serializing a large trace back to Node happens after recording has stopped
 // and must not turn complete browser coverage into an artificial shortfall.
-const captureStarted = await page.evaluate(() => performance.now())
+const captureStarted = await stamp()
+const stopRecording = () => page.evaluate(() => {
+  const state = window.__ssVerification
+  state.stopped = true
+  try { window.__ssSyncStages() } catch (error) { state.errors.push(error.message) }
+  if (document.querySelector('vite-error-overlay')) state.errors.push('Vite error overlay at end of measurement')
+  return { at: performance.now(), snapshot: state }
+})
+if (probe) {
+  await waitForMark()
+  await page.waitForTimeout(delay)
+  const start = await page.evaluate(() => (window.__filmStart = performance.now()))
+  phases.push({ phase: 'wait', start: captureStarted, stop: start })
+  await page.waitForTimeout(probeMs)
+  const stopped = await stopRecording()
+  phases.push({ phase: 'probe', start, stop: stopped.at })
+  await browser.close()
+  return finishReport(stopped.snapshot, stopped.at) // never falls through to shoot()
+}
 if (hover) {
+  // Hover/leave runs are never replayed by the probe.
   // Park the pointer outside the stage first.
   await page.mouse.move(1, 1)
   await page.waitForTimeout(150 + delay)
   clip = await clipFor()
   await shoot('rest')
-  for (const root of await stageRoots()) {
-    const key = await root.getAttribute('data-ss-verification-stage')
+  for (const [index, root] of roots.entries()) {
+    const key = identities[index].key
     const box = await root.boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 })
     await waitForMark()
+    const start = await stamp()
     await series(hoverFor, `${key} hover `)
     await page.mouse.move(1, 1, { steps: 8 })
     await series(leaveFor, `${key} left `)
+    hoverWindows.set(key, { start, stop: await stamp() })
   }
 } else {
   await waitForMark()
@@ -586,47 +705,44 @@ if (hover) {
     mkdirSync(dirname(out), { recursive: true })
     await page.screenshot({ path: out, clip })
     await checkClips('still')
-    const snapshot = await page.evaluate(() => { window.__ssVerification.stopped = true; return window.__ssVerification }).catch(() => null)
+    const stopped = await stopRecording()
     await browser.close()
     console.log(`still${zoom || zoomTarget ? ` (zoom ${dsf}x)` : ''} -> ${out}`)
-    finishReport(snapshot)
-    process.exit(process.exitCode)
+    return finishReport(stopped.snapshot, stopped.at)
+    // No timing or motion review for stills.
   }
-  await page.evaluate(() => (window.__filmStart = performance.now()))
+  const startWindow = await page.evaluate(() => (window.__filmStart = performance.now()))
+  phases.push({ phase: 'wait', start: captureStarted, stop: startWindow })
   if (has('states')) {
-    // Every state the script passes through: the opening, each mark as the
-    // stage reaches it and again 0.7s on when it has settled, then the end
-    const roots = await stageRoots()
-    // data-mark lives on the stage itself, which may sit inside the selected fit box
-    const root = (await roots[0].$('.ss-stage')) ?? roots[0]
-    const start = Date.now()
+    // Mark polling follows the first selected visible stage, not a possibly
+    // unrelated descendant. Other stages are still recorded and checked.
+    const root = roots[0]
+    // Capture marks once observed; labels represent observations, not predictions.
+    const start = performance.now()
     let last = await root.getAttribute('data-mark')
     await shoot('open')
     const pending = []
-    while (Date.now() - start < statesFor * slow) {
+    while (performance.now() - start < statesFor * slow) {
       await page.waitForTimeout(40)
       const mark = await root.getAttribute('data-mark')
-      if (mark && mark !== last) { last = mark; await shoot(`${mark}`); pending.push({ mark, at: Date.now() + 700 * slow }) }
-      while (pending.length && pending[0].at <= Date.now()) { const p = pending.shift(); await shoot(`${p.mark} +0.7s`) }
+      if (mark && mark !== last) { last = mark; pending.push({ mark, at: performance.now() + 700 * slow }); await shoot(mark) }
+      while (pending.length && pending[0].at <= performance.now()) { const p = pending.shift(); await shoot(`${p.mark} +0.7s`) }
     }
-    await shoot(`end ${secs((Date.now() - start) / slow)}`)
+    await shoot(`end ${secs((performance.now() - start) / slow)}`)
+    // Labels denote target beats; see the timing report for actual capture times.
   } else {
     // The jump scan has been running since the first stage render, including
     // once-only beats that happened before fonts and the first shot settled.
-    const start = Date.now()
+    const start = performance.now()
     for (let i = 0; i < count; i++) {
-      await page.waitForTimeout(Math.max(0, start + i * every * slow - Date.now()))
-      await shoot(`${(Math.max(0, Date.now() - start) / slow / 1000).toFixed(slow > 1 ? 2 : 1)}s`)
+      await page.waitForTimeout(Math.max(0, start + i * every * slow - performance.now()))
+      await shoot(`${(Math.max(0, performance.now() - start) / slow / 1000).toFixed(slow > 1 ? 2 : 1)}s`)
     }
   }
 }
 
-const stopped = await page.evaluate(() => {
-  window.__ssVerification.stopped = true
-  return { at: performance.now(), snapshot: window.__ssVerification }
-}).catch(() => null)
-const snapshot = stopped?.snapshot
-const captureMs = stopped ? stopped.at - captureStarted : 0
+const stopped = await stopRecording()
+// End of timed work. No sheet operations can affect the samples.
 
 // Lay the frames out in the browser itself, so there is nothing else to install.
 // The sheet renders at 2x and each frame is drawn at its natural pixel size
@@ -661,4 +777,6 @@ await browser.close()
 
 const what = hover ? `${shots.length} frames (rest, hover ${hoverFor}ms, leave ${leaveFor}ms) every ${every}ms` : `${shots.length} frames every ${every}ms`
 console.log(`${what}${zoom || zoomTarget ? `, zoom ${dsf}x` : ''} -> ${out}`)
-finishReport(snapshot, captureMs)
+finishReport(stopped.snapshot, stopped.at)
+}
+// End of one take.

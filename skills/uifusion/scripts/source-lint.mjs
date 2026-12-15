@@ -10,38 +10,24 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-
-const args = process.argv.slice(2)
-const targetArg = args.find((a) => !a.startsWith('-'))
-if (!targetArg) {
-  console.error('Usage: node source-lint.mjs <project-dir> [--gate] [--strict] [--out report.json]')
-  process.exit(2)
-}
-
-const gate = args.includes('--gate')
-const strict = args.includes('--strict')
-const outIdx = args.indexOf('--out')
-const outPath = outIdx >= 0 ? args[outIdx + 1] : null
-const rootDir = resolve(targetArg)
-
-if (!existsSync(rootDir)) {
-  console.error(`source-lint: path does not exist: ${rootDir}`)
-  process.exit(2)
-}
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 
 const IGNORED_DIRS = new Set(['node_modules', 'dist', 'build', '.next', '.vite', '.git', '.audit-tmp', 'coverage', 'reports', 'screenshots'])
+
+const sourceFile = name => /\.(html|css|scss|tsx|jsx|ts|js|vue|svelte|astro)$/i.test(name)
 
 function collectFiles(dir) {
   const out = []
   const st = statSync(dir)
-  if (st.isFile()) return [dir]
+  if (st.isFile()) return sourceFile(dir) ? [dir] : []
   const walk = (d) => {
-    for (const entry of readdirSync(d)) {
-      if (IGNORED_DIRS.has(entry)) continue
+    for (const fst of readdirSync(d, { withFileTypes: true })) {
+      const entry = fst.name
+      if (fst.isSymbolicLink() || IGNORED_DIRS.has(entry)) continue
       const full = join(d, entry)
-      const fst = statSync(full)
       if (fst.isDirectory()) walk(full)
-      else if (/\.(html|css|scss|tsx|jsx|ts|js)$/i.test(entry) && !/^(vite|vitest|postcss|tailwind|eslint)\.config\./i.test(entry)) {
+      else if (fst.isFile() && sourceFile(entry) && !/^(vite|vitest|postcss|tailwind|eslint)\.config\./i.test(entry)) {
         out.push(full)
       }
     }
@@ -54,16 +40,12 @@ function lineOfIndex(text, index) {
   return text.slice(0, index).split(/\r?\n/).length
 }
 
-function relPath(file) {
-  return relative(rootDir, file).replace(/\\/g, '/') || file.replace(/\\/g, '/')
-}
-
 // Read explicit row attributes without treating `>` in an arrow function or quoted
 // value as the end of the tag. Spread props and indirect handlers need live review.
 function rowAttributeNames(source, start, isHtml) {
   const names = new Set()
-  const token = /\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[\w:-]+|[^]/gy
-  const htmlToken = /\s+|"[^"]*"|'[^']*'|[\w:-]+|[^]/gy
+  const token = /\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[@\w:-]+|[^]/gy
+  const htmlToken = /\s+|"[^"]*"|'[^']*'|[@\w:-]+|[^]/gy
   const scanner = isHtml ? htmlToken : token
   scanner.lastIndex = start
   let depth = 0
@@ -91,7 +73,7 @@ function rowAttributeNames(source, start, isHtml) {
       awaitingValue = false
     } else if (part === '=') {
       awaitingValue = true
-    } else if (/^[\w:-]+$/.test(part)) {
+    } else if (/^[@\w:-]+$/.test(part)) {
       names.add(part.toLowerCase())
     }
   }
@@ -104,9 +86,9 @@ export function lintProject(dir) {
     rel: relative(dir, path).replace(/\\/g, '/') || path.replace(/\\/g, '/'),
     content: readFileSync(path, 'utf8'),
     isHtml: /\.html$/i.test(path),
-    isCss: /\.(css|scss)$/i.test(path),
-    isCode: /\.(tsx|jsx|ts|js)$/i.test(path),
-    isMarkup: /\.(tsx|jsx|html)$/i.test(path),
+    isCss: /\.(css|scss|vue|svelte|astro)$/i.test(path),
+    isCode: /\.(tsx|jsx|ts|js|vue|svelte|astro)$/i.test(path),
+    isMarkup: /\.(tsx|jsx|html|vue|svelte|astro)$/i.test(path),
   }))
 
   const htmlFiles = files.filter((f) => f.isHtml)
@@ -131,7 +113,7 @@ export function lintProject(dir) {
   for (const hf of htmlFiles) {
     const vpMatch = hf.content.match(/<meta\b[^>]*name=["']viewport["'][^>]*>/i)
     if (vpMatch) {
-      if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/i.test(vpMatch[0])) {
+      if (/user-scalable\s*=\s*(?:no|0)\b|maximum-scale\s*=\s*1(?:\.0+)?(?=\s|[,;'"\x3e]|$)/i.test(vpMatch[0])) {
         add('fail', 'zoom-disabled', hf.rel, lineOfIndex(hf.content, vpMatch.index), 'viewport meta disables pinch zoom (remove user-scalable=no and maximum-scale=1)')
       }
     }
@@ -173,7 +155,7 @@ export function lintProject(dir) {
     let m
     while ((m = trOpenRe.exec(mf.content))) {
       const names = rowAttributeNames(mf.content, trOpenRe.lastIndex, mf.isHtml)
-      if (names.has('onclick') || names.has('onclickcapture')) {
+      if (['onclick', 'onclickcapture', '@click', 'v-on:click', 'on:click'].some(attr => names.has(attr))) {
         add(
           'fail',
           'clickable-row-no-button',
@@ -274,7 +256,7 @@ export function lintProject(dir) {
       'missing-beforeunload-guard',
       formFile?.rel || 'src/App.tsx',
       formFile ? lineOfIndex(formFile.content, idx) : 1,
-      'stateful form lacks a window beforeunload guard to warn users before navigating away with unsaved input'
+      'verify dirty-state protection or draft recovery; attach beforeunload only while unsaved changes are at stake'
     )
   }
 
@@ -332,12 +314,36 @@ export function lintProject(dir) {
 
   const fails = findings.filter((f) => f.severity === 'fail')
   const warns = findings.filter((f) => f.severity === 'warn')
-  return { rootDir, fileCount: files.length, fails, warns, findings }
+  return { rootDir: resolve(dir), fileCount: files.length, fails, warns, findings }
 }
 
-const isCli = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+const isCli = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isCli) {
+  const usage = 'Usage: node source-lint.mjs <project-dir> [--gate] [--strict] [--out report.json]'
+  let args
+  try {
+    args = parseArgs({ allowPositionals: true, options: {
+      gate: { type: 'boolean' }, strict: { type: 'boolean' }, out: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    } })
+  } catch (error) {
+    console.error(error.message)
+    process.exit(2)
+  }
+  const { gate, strict, out: outPath, help } = args.values
+  if (help || args.positionals.length !== 1 || !args.positionals[0].trim()) {
+    console.log(usage)
+    process.exit(help ? 0 : 2)
+  }
+  const rootDir = resolve(args.positionals[0])
+  if (!existsSync(rootDir)) {
+    console.error(`source-lint: path does not exist: ${rootDir}`)
+    process.exit(2)
+  }
   const report = lintProject(rootDir)
+  if (!report.fileCount) {
+    console.error(`source-lint: no supported web source files in ${rootDir}`)
+    process.exit(2)
+  }
   if (outPath) {
     const absOut = resolve(outPath)
     mkdirSync(dirname(absOut), { recursive: true })

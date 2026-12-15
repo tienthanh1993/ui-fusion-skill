@@ -1,0 +1,38 @@
+{
+  "context": {
+    "vi": "Làm một trang web tiếng Việt trong một tệp index.html mở trực tiếp, dùng HTML/CSS/JS, phông hệ thống và hình tự vẽ. Dùng được từ 320 px đến máy tính, bằng bàn phím và cảm ứng. Chỉ dùng dữ liệu dưới đây, không kết nối mạng.",
+    "en": "Build one English web page in a directly openable index.html using HTML/CSS/JS, system fonts and original graphics. Support widths from 320 px to desktop, keyboard and touch. Use only the data below, with no network access."
+  },
+  "cases": [
+    {
+      "id": "BEP",
+      "lang": "vi",
+      "prompt": "Lúc nấu mình cứ phải tính lại. Làm trang công thức này dễ dùng hơn, đổi được số phần nhé.",
+      "data": "Khoai đút lò · 4 phần: 600 g khoai, 80 ml sữa, 20 g bơ. Nướng ở 180 °C trong 25 phút. Có thể nấu từ 1 đến 12 phần nguyên."
+    },
+    {
+      "id": "RAIN",
+      "lang": "en",
+      "prompt": "Our night parade needs a louder poster. Let people switch between the dry and rainy plans.",
+      "data": "Paper Giants · 9 May · Free. Dry (default): Mill Yard, 19:30. Rain: Glass Hall, 18:45. Visitors choose the plan, not a weather feed."
+    },
+    {
+      "id": "LOOM",
+      "lang": "en",
+      "prompt": "Build a two-ink bead pattern editor. Keep the whole grid and its coordinates visible at 320 px. Toggle one bead at a time by touch or keyboard. Mark dark beads by more than color. Show a live dark count and support Undo of the last toggle without losing earlier edits. No drag-only tools or account.",
+      "data": "Columns A–F left to right, rows 1–4 top to bottom. A1, C3 and F4 start dark, all other beads light. Ink: charcoal and ivory."
+    },
+    {
+      "id": "TU",
+      "lang": "vi",
+      "prompt": "Làm màn hình tự mượn nhạc cụ tại tủ. Chọn một chiếc theo mã rồi xác nhận. Hiện số còn trong tủ và danh sách đang cho mượn, mỗi lượt một dòng. Mô phỏng mất kết nối trước khi ghi ở lần xác nhận đầu tiên. Báo lỗi, giữ lựa chọn và cho thử lại. Từ lần sau ghi được, kể cả khi nhấn nhanh hai lần cũng chỉ cho mượn một lần. Không đăng nhập.",
+      "data": "Trong tủ: sáo S-06 và sáo S-60. Đang cho mượn: đàn bầu Đ-09. Chỉ lưu trong phiên, tải lại trang để về trạng thái ban đầu."
+    },
+    {
+      "id": "CUT",
+      "lang": "en",
+      "prompt": "Illustrate a podcast trimmer, not a working editor. Draw a waveform on a dark background. Play one silent six-second demo: mark a range, keep only that range, then hold the result. Put working Pause, Resume and Replay controls outside the illustration. Fit a 720 px panel down to 320 px. For reduced motion show a static before/after instead. No audio, recording or upload.",
+      "data": "Source: Harbor, 00:12. Keep 00:03–00:09. Result: Harbor, 00:06."
+    }
+  ]
+}

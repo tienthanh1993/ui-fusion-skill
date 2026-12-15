@@ -8,6 +8,9 @@ export function watchMotion(selector) {
   const flagged = []
   const ink = []
   const t0 = performance.now()
+  // All checks below run synchronously without mutating the page. Reuse
+  // the two document/tree snapshots only for the duration of one tick.
+  let all, frameAnimations, maxWorkMs = 0
   const opacityOf = (el, root) => {
     let o = 1
     for (let n = el; n && n !== root.parentElement; n = n.parentElement) o *= Number(getComputedStyle(n).opacity)
@@ -24,7 +27,7 @@ export function watchMotion(selector) {
   const masked = (cs) => (cs.maskImage && cs.maskImage !== 'none') || (cs.webkitMaskImage && cs.webkitMaskImage !== 'none')
   const hardEdges = (root) => {
     const S = root.getBoundingClientRect()
-    for (const el of root.querySelectorAll('*')) {
+    for (const el of all) {
       if (el.children.length && el.tagName.toLowerCase() !== 'svg') continue
       if (el.closest('.ss-cursor, .ss-keys, .ss-roll, .ss-count') || (el.closest('svg') && el.tagName.toLowerCase() !== 'svg')) continue
       const r = el.getBoundingClientRect()
@@ -91,7 +94,7 @@ export function watchMotion(selector) {
     if (now - boxesAt > 400) {
       boxesAt = now
       boxes = []
-      for (const el of root.querySelectorAll('*')) {
+      for (const el of all) {
         if (el.closest('.ss-cursor, .ss-keys, .ss-roll, .ss-count, svg')) continue
         const r = el.getBoundingClientRect()
         if (r.height < 8 || r.height > 64 || r.width > 320) continue
@@ -198,7 +201,8 @@ export function watchMotion(selector) {
   }
   const handoffs = (root) => {
     const now = performance.now()
-    const animations = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target && root.contains(a.effect.target))
+    const animations = frameAnimations.filter((a) => a.playState === 'running' && a.effect?.target && root.contains(a.effect.target))
+    // Only animations belonging to this root count for handoffs.
     const runningTargets = animations.map((a) => a.effect.target)
     const layoutProperty = /^(?:width|height|min-width|max-width|min-height|max-height|block-size|inline-size|min-block-size|max-block-size|min-inline-size|max-inline-size|grid-template-rows|grid-template-columns|flex-basis|gap|row-gap|column-gap|padding(?:-.+)?|margin(?:-.+)?)$/
     const layoutTargets = [...new Set(animations.filter((animation) => {
@@ -208,7 +212,7 @@ export function watchMotion(selector) {
     const seen = new Map()
     const boxes = new Map([[root, root.getBoundingClientRect()]])
     const op = new Map()
-    for (const el of root.querySelectorAll('*')) {
+    for (const el of all) {
       if (el.closest('.ss-cursor, .ss-keys') || (el.parentElement && el.parentElement.closest('svg'))) continue
       const cs = getComputedStyle(el)
       // Include zero-height/transparent flow items before their entrance: a
@@ -344,7 +348,8 @@ export function watchMotion(selector) {
       const kf = a.effect?.getKeyframes?.() ?? []
       return kf.some((f) => 'opacity' in f || 'clipPath' in f || 'height' in f || 'width' in f)
     }
-    const busy = new Set(document.getAnimations().filter((a) => a.playState === 'running' && entering(a)).map((a) => a.effect && a.effect.target).filter(Boolean))
+    const busy = new Set(frameAnimations.filter((a) => a.playState === 'running' && entering(a)).map((a) => a.effect && a.effect.target).filter(Boolean))
+    // Include animated ancestors in the entry checks.
     const busyUp = (el) => { for (let a = el; a && a !== root.parentElement; a = a.parentElement) if (busy.has(a)) return true; return false }
     const k = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1
     const cur = new Map()
@@ -357,7 +362,7 @@ export function watchMotion(selector) {
     const clipOf = new Map()
     const R = root.getBoundingClientRect()
     clipOf.set(root, { l: R.left, t: R.top, r: R.right, b: R.bottom })
-    for (const el of root.querySelectorAll('*')) {
+    for (const el of all) {
       if (el.closest('.ss-cursor, .ss-keys, [data-snap], .ss-caret, .ss-field__caret, .ss-term__caret, .ss-count__strip') || el.parentElement?.closest('svg')) continue
       const cs = getComputedStyle(el)
       const o = (op.get(el.parentElement) ?? 1) * Number(cs.opacity) * (cs.visibility === 'hidden' || cs.display === 'none' ? 0 : 1)
@@ -457,10 +462,13 @@ export function watchMotion(selector) {
   const tick = () => {
     if (window.__ssVerification?.stopped || !root.isConnected) return
     try {
+    const began = performance.now()
     if (root) {
+      all = root.querySelectorAll('*')
+      frameAnimations = document.getAnimations()
       // Text riding a transform to rest: watch transform transitions finish
       const now0 = new Set()
-      for (const a of document.getAnimations()) {
+      for (const a of frameAnimations) {
         const el = a.effect && a.effect.target
         if (!el || !root.contains(el) || !/^(transform|translate|scale)$/.test(a.transitionProperty || '')) continue
         // A surface scaling on ::before carries no text: that is the fix, not the fault
@@ -487,7 +495,7 @@ export function watchMotion(selector) {
       }
       for (const el of now0) moving.add(el)
       const live = new Set()
-      for (const a of document.getAnimations()) {
+      for (const a of frameAnimations) {
         const el = a.effect && a.effect.target
         const prop = a.transitionProperty || ''
         // A pen tip (data-lead) shows first on purpose: the draw follows it
@@ -513,7 +521,7 @@ export function watchMotion(selector) {
         // A camera push-in shows less on purpose: not an empty frame
         const zoomed = !!root.querySelector('.ss-camera-view[data-zoomed]')
         let n = 0
-        for (const el of root.querySelectorAll('*')) {
+        for (const el of all) {
           if (el.children.length && el.tagName.toLowerCase() !== 'svg') continue
           if (el.closest('.ss-cursor') || (el.closest('svg') && el.tagName.toLowerCase() !== 'svg')) continue
           const r = el.getBoundingClientRect()
@@ -524,7 +532,7 @@ export function watchMotion(selector) {
       }
       hardEdges(root)
       const transforming = new Set()
-      for (const a of document.getAnimations()) {
+      for (const a of frameAnimations) {
         const el = a.effect && a.effect.target
         if (el && root.contains(el) && /^(transform|translate|scale)$/.test(a.transitionProperty || a.animationName || '')) transforming.add(el)
         else if (el && root.contains(el) && a.animationName) transforming.add(el)
@@ -534,7 +542,9 @@ export function watchMotion(selector) {
       handoffs(root)
       pops(root)
     }
-    window.__ssVerification.stages[key].motion = { flagged, ink, start: t0 }
+    maxWorkMs = Math.max(maxWorkMs, performance.now() - began)
+    window.__ssVerification.stages[key].motion = { flagged, ink, start: t0, maxWorkMs }
+    // Never throttle observer checks or synthesize missing samples.
     requestAnimationFrame(tick)
     } catch (error) { window.__ssVerification.errors.push(`motion ${key}: ${error.message}`) }
   }
