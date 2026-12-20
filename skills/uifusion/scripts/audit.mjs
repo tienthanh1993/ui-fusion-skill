@@ -7,7 +7,7 @@ import { auditLayout } from './layout-core.mjs'
 import { injectStressContent, runResilienceAudit } from './stress-core.mjs'
 
 import { usage, parseAuditArgs, applyPolicy } from './audit-options.mjs'
-import { snapshots, prepareSnapshot } from './scenarios.mjs'
+import { snapshots, prepareSnapshot, checkSnapshot } from './scenarios.mjs'
 
 const args = process.argv.slice(2)
 if (!args.length || args.includes('--help') || args.includes('-h')) {
@@ -29,6 +29,7 @@ const outDir = resolve(options.out)
 const browser = await launch()
 const collected = []
 const scenarios = []
+const sharedText = new Map()
 let mobileMetrics = null
 let setupError
 const runtimeErrors = []
@@ -125,6 +126,10 @@ async function captureScenario(spec) {
     if (spec.reduced) findings.push(...(await page.evaluate(runPageAudit, { mode, phase: 'reduced' })).findings)
     collected.push(...findings.map(f => ({ ...f, phase: id })))
     await checkLayout(page, id)
+    if (spec.checks) {
+      collected.push(...await checkSnapshot(page, spec, sharedText))
+      entry.checks = spec.checks.length
+    }
     entry.completed = true
   } catch (error) {
     entry.completed = false

@@ -13,6 +13,35 @@ Use the smallest section that resolves the design question. Treat the examples a
 
 When the scope is ambiguous, distinguish a creative choice (make a reversible proposal) from missing authority or facts (ask before a consequential action). A request for a more luxurious look is not permission to rename plans, change prices or hide cancellation.
 
+## Consistency across screens and apps
+
+Start from the user's journey, not a list of screens to populate. Include a companion app only when the brief, routes or shared product model connect it to the task. Inspect the relevant navigation, components, tokens, session boundaries and data sources in scope. If another app is unavailable, state the expected handoff and mark that side unverified.
+
+For each step, identify **role and entry → record and decision → action and owner → next view or return**. Reuse an existing route or component when it already serves the job. Keep one authoritative operation for each change; a shortcut can open that operation without introducing a second editor or independent state. Don't create infrastructure or merge separate product domains just to make screens match.
+
+### Decide what belongs
+
+| Question | Decision |
+|---|---|
+| Would two visible controls do the same thing to the same record for this person at this step? | Prefer one obvious action. Merge competing copies even if the labels differ. A keyboard shortcut, a mobile alternative or a deliberate second entry on a long page can be useful. Check visibility, tab order and destination. |
+| Does this section change a decision, explain status, help navigation or support recovery? | Keep it near that decision. Move secondary detail to its owner or link to it. Omit unrelated stats, recommendations, decoration and repeated explanations. Flag existing or required content outside the edit scope instead of silently deleting it. |
+| Are two similar controls actually different? | Keep distinct consequences explicit, such as **Save draft** and **Submit**. Keep summaries where users need to verify a choice, error summaries and inline errors, required disclosures and accessible alternatives. |
+| Does the same concept change meaning between views? | Use the established noun, status, units, timezone and action semantics. Align icons, type, spacing, focus, feedback and motion through existing components and semantic tokens. Allow localized wording, native navigation and role-specific density. Don't share private fields or edit rights to achieve parity. |
+
+### Example: rescheduling one booking
+
+Assume a patient can request a change and a scheduler confirms it. Use the actual product rules if they differ.
+
+| View | Job and state | What stays out |
+|---|---|---|
+| Patient's bookings | Identify booking B42 and the confirmed time. **Reschedule** opens that booking's existing editor. | A second **Change time** button beside **Reschedule**, a clinic revenue card. |
+| Review | Show the original and proposed times with timezone. Send one request. Return to B42 with the original list context. | A second editable copy of the booking or a success message before acknowledgement. |
+| Scheduler queue | Open the same B42 request. Distinguish pending from confirmed. Offer approval only to an authorized role. | Patient-only prompts and unrelated account settings. |
+
+Use one disposable record and the same revision. Check that a pending request doesn't replace the confirmed time. Reject an unavailable slot: the old booking survives, the patient can choose again and the queue doesn't gain duplicates. After approval, refresh both views according to the product's sync rules. Both should show the new confirmed time once. Check Back, focus and retained filters where applicable; don't transfer another role's private session state.
+
+Report concrete discrepancies: “B42 is confirmed in the queue but still pending after a refresh in the patient app.” Include role, route, fixture state, expected versus observed result and a retest. [Scenario checks](scenario-audits.md#check-a-shared-contract) can verify specific visible facts. Review relevance and intentional differences with the actual task; matching screenshots can't establish either.
+
 ## From a vague request to evidence (open briefs)
 
 1. **Name the decision under pressure.** “Premium” on a watch page can mean careful material close-ups; for a claims portal it may mean reliable status and precise next steps. “Modernize” may mean less scrolling to act. Ask what a person should notice first, not for a list of adjectives.

@@ -8,6 +8,10 @@
       { "action": "click", "selector": "dialog[open] button[type=submit]" },
       { "action": "visible", "selector": "#deploy-sha-err" },
       { "action": "focused", "selector": "#deploy-sha[aria-invalid=true]" }
+    ],
+    "checks": [
+      { "selector": "nav a[href='#deployments'][aria-current='page']", "sameText": "active-section" },
+      { "selector": "header .mr-btn-primary", "visibleCount": 1 }
     ]
   },
   {
@@ -18,6 +22,10 @@
       { "action": "press", "selector": "#deploy-sha", "value": "Escape" },
       { "action": "hidden", "selector": "dialog.mr-modal" },
       { "action": "focused", "selector": "header .mr-btn-primary" }
+    ],
+    "checks": [
+      { "selector": "nav a[href='#deployments'][aria-current='page']", "sameText": "active-section" },
+      { "selector": "header .mr-btn-primary", "visibleCount": 1 }
     ]
   }
 ]

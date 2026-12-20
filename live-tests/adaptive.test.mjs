@@ -80,6 +80,22 @@ test('source lint: empty is not a pass and component templates are included', as
   assert.deepEqual(report.fails.map(f => f.line), [1, 1, 1])
 })
 
+test('scenario checks must be well formed and shared groups must span distinct views', t => {
+  const file = join(scratch(t), 'contract.json')
+  const opts = parseAuditArgs([url, '--scenarios', file])
+  const shared = { selector: '.state', sameText: 'booking-status' }
+  for (const checks of [null, [], {}, [null], [shared], [shared, shared],
+    [{ selector: '', visibleCount: 0 }], [{ selector: 'button', visibleCount: '1' }],
+    [{ selector: 'button', visibleCount: -1 }], [{ selector: 'button', visibleCount: 1.5 }],
+    [{ selector: 'button', visibleCount: 1, text: 'Save' }], [{ selector: 'button', typo: 1 }],
+    [{ selector: 'main', text: ' ' }], [{ selector: 'main', sameText: 'bad key' }]]) {
+    writeFileSync(file, JSON.stringify([{ id: 'list', checks }]))
+    assert.throws(() => snapshots(opts), /check|sameText|visibleCount/)
+  }
+  writeFileSync(file, JSON.stringify([{ id: 'list', checks: [shared] }, { id: 'detail', checks: [shared] }]))
+  assert.equal(snapshots(opts).length, 2)
+})
+
 // No remote assets or app server required. Good and broken routes share the same
 // base document so that additional states must be exercised to see the failures.
 const fixture = `<!doctype html><html lang="vi"><head><meta charset="utf-8">
@@ -110,6 +126,15 @@ const fixture = `<!doctype html><html lang="vi"><head><meta charset="utf-8">
         '<img width="12" height="12" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">' +
         '<button aria-hidden="true">Ẩn</button><button tabindex="2" aria-describedby="unknown">Mục</button>')
       dialog.removeAttribute('aria-label')
+    }
+    if (location.pathname.startsWith('/booking-')) {
+      const broken = location.pathname === '/booking-broken'
+      const status = broken ? 'Private alternative' : 'Approved'
+      document.querySelector('main').insertAdjacentHTML('beforeend',
+        '<section aria-label="B42"><p id="state">  Booking   ' + status + '</p>' +
+        '<button class="change">Edit</button><button class="change" hidden>Edit</button>' +
+        (broken ? '<button class="change">Change time</button><p class="promo">Unrelated offer</p><p id="empty" style="min-height:1em"></p>' : '') +
+        '</section>')
     }
     if (location.pathname === '/rtl') {
       document.documentElement.dir = 'rtl'
@@ -176,4 +201,37 @@ test('mobile-only, reflow, semantics and post-click faults fail; a bad step cann
   assert.ok(!hit('horizontal-overflow', 'mobile') && hit('horizontal-overflow', 'narrow'), log)
   assert.ok(hit('scenario-incomplete', 'wrong') && hit('dialog-missing-accessible-name', 'open'), log)
   assert.deepEqual(report.scenarios.map(s => s.completed), [true, false, true])
+})
+
+const bookingChecks = [
+  { selector: '.change', visibleCount: 1 },
+  { selector: '.promo', visibleCount: 0 },
+  { selector: '#state', sameText: 'b42-state' },
+]
+
+test('related screens agree on rendered text and ignore hidden duplicate controls', async t => {
+  const { status, log, report } = await run(t, '', [
+    { id: 'list', path: '/booking-list', checks: [...bookingChecks, { selector: '#state', text: 'Booking Approved' }] },
+    { id: 'detail', path: '/booking-detail', width: 390, checks: bookingChecks },
+  ])
+  assert.equal(status, 0, log)
+  assert.deepEqual(report.scenarios.map(s => s.checks), [4, 3])
+})
+
+test('related screens flag repeated actions, stray panels and stale text without exposing values', async t => {
+  const { status, log, report } = await run(t, '', [
+    { id: 'list', path: '/booking-list', checks: bookingChecks },
+    { id: 'wrong', path: '/booking-broken', checks: [...bookingChecks,
+      { selector: '#state', text: 'Private expected' }, { selector: '.missing', text: 'Missing' },
+      { selector: '.change', text: 'Edit' }, { selector: '#empty', text: 'Empty' }] },
+    { id: 'detail', path: '/booking-detail', checks: bookingChecks },
+  ])
+  assert.equal(status, 1, log)
+  assert.ok(report.scenarios.every(s => s.completed))
+  const issues = report.findings.filter(f => f.rule.startsWith('ui-'))
+  assert.ok(issues.every(f => f.phase === 'wrong' && f.severity === 'fail'))
+  assert.equal(issues.filter(f => f.rule === 'ui-visible-count').length, 4, log)
+  assert.equal(issues.filter(f => f.rule === 'ui-text-mismatch').length, 3, log)
+  assert.match(log, /b42-state differs from scenario list/)
+  assert.doesNotMatch(log + JSON.stringify(issues), /Private alternative|Private expected/)
 })

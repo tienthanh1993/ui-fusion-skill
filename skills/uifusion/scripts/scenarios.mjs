@@ -6,7 +6,27 @@ const object = value => value && typeof value === 'object' && !Array.isArray(val
 const string = value => typeof value === 'string' && value.trim().length > 0
 const dimensions = value => Number.isInteger(value) && value >= 1 && value <= 8192
 const actions = ['click', 'fill', 'press', 'visible', 'hidden', 'focused', 'contains']
-const fields = ['id', 'path', 'mode', 'width', 'height', 'touch', 'locale', 'scheme', 'reduced', 'ready', 'steps']
+const fields = ['id', 'path', 'mode', 'width', 'height', 'touch', 'locale', 'scheme', 'reduced', 'ready', 'steps', 'checks']
+
+const slug = value => string(value) && /^[a-z][a-z0-9-]{0,47}$/.test(value)
+const normalize = text => text.trim().replace(/\s+/gu, ' ')
+
+function validateChecks(spec, groups, at) {
+  if (!Array.isArray(spec.checks) || !spec.checks.length) throw new Error(`${at}: expected non-empty checks`)
+  for (const [index, check] of spec.checks.entries()) {
+    const label = `${at} check ${index + 1}`
+    if (!object(check) || !string(check.selector) || Object.keys(check).length !== 2) {
+      throw new Error(`${label}: expected selector and one of visibleCount, text or sameText`)
+    }
+    if ('visibleCount' in check && Number.isSafeInteger(check.visibleCount) && check.visibleCount >= 0) continue
+    if ('text' in check && string(check.text)) continue
+    if (!slug(check.sameText)) throw new Error(`${label}: invalid visibleCount, text or sameText`)
+    const ids = groups.get(check.sameText) ?? new Set()
+    if (ids.has(spec.id)) throw new Error(`${label}: use a sameText group once per scenario`)
+    ids.add(spec.id)
+    groups.set(check.sameText, ids)
+  }
+}
 
 function validateStep(step, at) {
   if (!object(step) || !actions.includes(step.action) || !string(step.selector)) {
@@ -36,9 +56,10 @@ export function snapshots(options) {
   if (target.protocol === 'file:') throw new Error('--scenarios needs an HTTP(S) test server')
   const plan = JSON.parse(readFileSync(options.scenarios, 'utf8').replace(/^\uFEFF/, ''))
   if (!Array.isArray(plan) || !plan.length) throw new Error('Expected a non-empty JSON array of scenarios')
+  const groups = new Map()
   for (const [i, entry] of plan.entries()) {
     const at = `scenario ${i + 1}`
-    if (!object(entry) || !string(entry.id) || !/^[a-z][a-z0-9-]{0,47}$/.test(entry.id) || result.some(s => s.id === entry.id)) {
+    if (!object(entry) || !slug(entry.id) || result.some(s => s.id === entry.id)) {
       throw new Error(`${at}: use a unique lowercase slug id (1–48 characters)`)
     }
     for (const key of Object.keys(entry)) {
@@ -63,7 +84,11 @@ export function snapshots(options) {
     }
     if ('steps' in spec && !Array.isArray(spec.steps)) throw new Error(`${at}: steps must be an array`)
     spec.steps?.forEach((step, index) => validateStep(step, `${at} step ${index + 1}`))
+    if ('checks' in spec) validateChecks(spec, groups, at)
     result.push(spec)
+  }
+  for (const [key, ids] of groups) {
+    if (ids.size < 2) throw new Error(`sameText ${key}: include at least two distinct scenarios`)
   }
   return result
 }
@@ -114,4 +139,46 @@ export async function prepareSnapshot(page, spec) {
     await document.fonts?.ready
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   })
+}
+
+// Check the settled view, never replaying actions. Compare only explicitly named
+// facts in this audit. Keep their rendered and expected text out of diagnostics.
+export async function checkSnapshot(page, spec, shared) {
+  const findings = []
+  for (const [index, check] of spec.checks.entries()) {
+    const element = `check ${index + 1}`
+    const fail = (rule, message) => findings.push({ severity: 'fail', rule, phase: spec.id, element, message })
+    let sample
+    try {
+      if (new URL(page.url()).origin !== new URL(spec.url).origin) throw new Error('Origin changed')
+      const visible = page.locator(check.selector).and(page.locator(':visible'))
+      sample = await visible.evaluateAll((nodes, readText) => ({
+        count: nodes.length,
+        text: readText && nodes.length === 1 ? nodes[0].innerText : undefined,
+      }), check.visibleCount === undefined)
+    } catch {
+      throw new Error(`Unable to sample ${element}; check the selector and test origin`)
+    }
+    const expected = check.visibleCount ?? 1
+    if (sample.count !== expected) {
+      fail('ui-visible-count', `Expected ${expected} visible matches, found ${sample.count}`)
+      continue
+    }
+    if (check.visibleCount !== undefined) continue
+    if (!string(sample.text)) {
+      fail('ui-text-mismatch', 'Expected non-empty rendered text')
+      continue
+    }
+    const actual = normalize(sample.text)
+    if (check.text !== undefined) {
+      if (actual !== normalize(check.text)) fail('ui-text-mismatch', 'Rendered text differs from the expected text')
+      continue
+    }
+    const reference = shared.get(check.sameText)
+    if (!reference) shared.set(check.sameText, { id: spec.id, text: actual })
+    else if (actual !== reference.text) {
+      fail('ui-text-mismatch', `Group ${check.sameText} differs from scenario ${reference.id}`)
+    }
+  }
+  return findings
 }

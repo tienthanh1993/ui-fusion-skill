@@ -44,7 +44,45 @@ Replace the routes and selectors with real, unique targets. No embedded JavaScri
 ```
 
 - Top level: non-empty array. Only `id` is required (unique lowercase slug beginning with a letter, ≤48 characters; reserve matrix names when enabled). `path` resolves relative to the supplied URL, same HTTP(S) origin only. Omit `steps` for a direct route. Optional `mode`, `scheme`, `width`, `height`, `ready` inherit the desktop invocation. `locale` is a browser locale such as `ar-EG`, not a translation or direction switch. `touch` and `reduced` default to false. Viewports and touch are Chromium emulation, not actual user agents, device keyboards or native layouts.
-- Each step has `action` and a Playwright `selector`. `fill`, `press` and `contains` require a string `value`. `click`, `visible`, `hidden` and `focused` take none. Use a preceding `visible` check before `hidden` so a selector typo cannot prove dismissal. `focused` verifies the actual focus at that step, not a focus change initiated by the test. Wait for a visible completion cue first for asynchronous operations. `contains` checks a case-insensitive substring of rendered text. Use exact assertions in the app's own tests where it matters.
+- Each step has `action` and a Playwright `selector`. `fill`, `press` and `contains` require a string `value`. `click`, `visible`, `hidden` and `focused` take none. Use a preceding `visible` check before `hidden` so a selector typo cannot prove dismissal. `focused` verifies the actual focus at that step, not a focus change initiated by the test. Wait for a visible completion cue first for asynchronous operations. `contains` checks a case-insensitive substring of rendered text. Use `checks` below for exact rendered text and counts. Use app tests for persistence and business rules.
+
+## Check a shared contract
+
+Choose facts that should agree for the **same record, revision, role and locale**. For example, a patient's appointment list and detail view must identify B42 as confirmed. Only one reschedule action should be visible on the detail page, and the patient should never see the staff approval panel. Use selectors scoped to this record, not every button on the page.
+
+```json
+[
+  {
+    "id": "appointments", "path": "/appointments", "ready": "[data-booking='B42'] .status",
+    "checks": [
+      { "selector": "[data-booking='B42'] .status", "text": "Confirmed" },
+      { "selector": "[data-booking='B42'] .status", "sameText": "b42-status" }
+    ]
+  },
+  {
+    "id": "appointment", "path": "/appointments/B42", "ready": "main .status",
+    "checks": [
+      { "selector": "main .status", "sameText": "b42-status" },
+      { "selector": "[data-action='reschedule']", "visibleCount": 1 },
+      { "selector": "[data-panel='staff-approval']", "visibleCount": 0 }
+    ]
+  }
+]
+```
+
+`checks` is optional. When present, supply a non-empty array. Each entry has a Playwright `selector` and exactly one assertion. These sample the final view once, after `steps`; wait for a stable completion signal with `ready` or a `visible` step first.
+
+| Assertion | What it verifies |
+|---|---|
+| `visibleCount` | Exactly this many Playwright-visible matches (integer ≥ 0). Hidden responsive alternatives are fine. Validate the selector against a known positive case before relying on zero. Visibility doesn't prove focusability, authorization or absence of private data. |
+| `text` | One visible element with the expected non-empty `innerText`. Use the same expected value in separate audits for different origins. |
+| `sameText` | One visible element whose non-empty `innerText` agrees with the group's first valid sample. Use a lowercase slug like a scenario ID, once per scenario in at least two scenarios in the same run. Agreement alone doesn't prove correctness. |
+
+Both text checks trim and collapse whitespace, preserving case and punctuation. For different languages or role-specific labels, use the appropriate expected `text` in each view. Don't compare entire screens or rely on shared CSS classes to decide whether two actions are redundant. [Review the task and permissions](design-decisions.md#consistency-across-screens-and-apps) before setting counts.
+
+**Separate apps or origins:** run a reviewed plan per app with distinct output directories and isolated accounts. Seed the same test record and compare each view against the same expected business state. A `sameText` group never crosses audit runs. Use the app's integration tests for an actual write, refresh and return journey; scenarios start fresh contexts.
+
+`ui-visible-count` and `ui-text-mismatch` identify the scenario and 1-based check number. They fail `--gate` under both policies without echoing the compared strings in those findings. Screenshots and other diagnostics can still contain page data. A bad selector or interrupted capture can instead produce `scenario-incomplete`. Check `findings` even if the scenario says `completed`.
 
 ## Interpret and act
 

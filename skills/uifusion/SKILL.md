@@ -3,9 +3,10 @@ name: uifusion
 description: >-
   Design, build, redesign, audit or fix user interfaces. Use for websites, mobile
   and desktop apps, landing pages, stores, forms, dashboards, docs, design systems,
-  responsive layouts, accessibility, localization, reference matching, product
-  mockups, bento grids and animated cursor demos. Includes art direction, task
-  flows, a React illustration kit, optional Chromium checks for web UIs and
+  cross-app consistency, duplicate or unrelated UI, responsive layouts, accessibility,
+  localization, reference matching, product mockups, bento grids and animated
+  cursor demos. Includes art direction, task flows, a React illustration kit,
+  optional Chromium checks for web UIs and
   screenshot regression review. Also use for thiết kế giao diện, cải thiện UI/UX,
   làm đẹp giao diện, bám sát ảnh mẫu, kiểm tra responsive, sửa tràn chữ or rà soát
   khả năng tiếp cận.
@@ -34,6 +35,12 @@ Write a working sentence, not a questionnaire: **[person] in [context] needs to 
 | Component / design system | Map roles, variants, states, composition, keyboard API, theming, migration and representative consumers. | Solve each screen with incompatible one-offs. |
 
 **Decide how much may change.** For a fix, keep the surrounding design. For a reference match, measure the supplied frame before inferring responsive behavior. For a redesign, capture the current task **before editing**. Note one intended improvement and one thing that must not regress. On an open brief, sketch two different ways to organize the same content; choose the one that makes the hardest decision clearer at the tightest size. Build one unless variants were requested. Do not delay the work for a style survey.
+
+### Check the rest of the product first
+
+Before adding a screen, action or panel, find its job in the current flow and check the nearest related views. Reuse the existing destination, component and terms for the same job. Merge competing actions with the same target and outcome. Leave out content that serves no task, orientation, safety or recovery need. Preserve required content and useful repetition such as an order total at confirmation. Respect the change budget above.
+
+When work spans screens or companion apps, [trace the shared task](references/design-decisions.md#consistency-across-screens-and-apps) before choosing a layout. Identify who owns each change, which record and state must agree, and how users return. Carry through status meanings, navigation, visual tokens and motion conventions. Respect role, permission and platform differences. Don't impose a common template on unrelated products.
 
 ## 2. Choose per surface, not per project
 
@@ -76,4 +83,5 @@ node scripts/film.mjs "<url>" --out shots/states.png --states --gate
 - **Select checks:** [Scenario plans & coverage](references/scenario-audits.md) for routes, assertions, 320px, tablet, text spacing and forced colors. [Verification & review](references/verify-and-review.md) for rule meanings, pixel comparisons, sticky tables and launch review. Static lint is heuristic. Inspect actual checked files, mutated slots and sampled states.
 - **Check evidence:** use fresh output paths. Compare matching audit folders with stable fonts, data, time and settings. `compare.mjs` needs no browser. With `--gate`, exit 1 means pixels changed beyond budget, not necessarily a regression. Inspect `comparison-report.json`, the diffs and both originals. Compare or film exit 2 is not a pass. For sampling gaps see [motion diagnostics](references/motion-and-stage.md). `film.mjs --timing-probe` checks one stage separately, captures no images and intentionally exits 2; never substitute it for a complete rehearsal.
 - **Native / non-DOM:** use platform build, accessibility tree, emulator/device and interaction tools instead. A web preview cannot certify a native app. **Specs / static screenshots:** review only what is present. If a server, browser, device, image reader or independent reviewer is unavailable, state what remains unverified and give the exact next check. Do not invent passes.
+- **Check handoffs:** follow the same test record through the affected views and back. Verify that success, failure and retry leave the expected state in each, without a second submission or competing controls. Report mismatches by route and role, intentional differences and any untested app. For a single fix, check only the affected neighbors. Where a web expectation is explicit, use [scenario checks](references/scenario-audits.md#check-a-shared-contract) for counts and shared text.
 - **Close the loop:** inspect rendered frames at actual size, including compact and recovery states. Can someone identify the task, result and next action? What gets lost with longer text? Fix the highest-impact issue, rerun the affected checks, compare before/after. For launches seek an independent first impression with the brief and sanitized frames. Report changes, tested route/state/size and evidence, failures or gaps. A green gate does not establish usability, beauty, WCAG conformance or field performance.
