@@ -460,6 +460,48 @@ export function runPageAudit(options = {}) {
   let badgeFailures = 0
   let capsFailures = 0
 
+  const checkContrast = (cs, bg, element, subject, rule = 'wcag-contrast') => {
+    const fg = parseColor(cs.color)
+    if (!fg || !bg) {
+      metrics.manualContrastNodes++
+      return
+    }
+    const ratio = contrastRatio(fg.a < 0.99 ? composite(fg, bg) : fg, bg)
+    const size = px(cs.fontSize)
+    const large = size >= 24 || (size >= 18.66 && parseInt(cs.fontWeight, 10) >= 700)
+    const threshold = large ? 3 : 4.5
+    metrics.checkedContrastNodes++
+    if (ratio >= threshold || ++contrastFailures > 6) return
+    add('fail', rule, element, `contrast ratio ${round(ratio)}:1 fails WCAG AA (${threshold}:1 required) on ${subject}`, {
+      ratio: round(ratio),
+      required: threshold,
+      color: cs.color,
+      bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})`,
+    })
+  }
+
+  // The closed value is painted by the select, not a direct text node. Its
+  // popup rows have no layout boxes while closed and may be painted by the OS.
+  const checkSelect = (select, cs) => {
+    if (select.closest(':disabled, [aria-disabled="true"]')) return
+    const name = labelOf(select)
+    if (select.selectedOptions[0]?.label.trim()) {
+      checkContrast(cs, effectiveBg(select).color, name, 'selected value')
+    }
+    for (const row of select.querySelectorAll('option, optgroup')) {
+      if (row.closest('[hidden], :disabled') || !row.label.trim()) continue
+      const style = getComputedStyle(row)
+      if (style.display === 'none' || style.visibility !== 'visible') continue
+      const bg = parseColor(style.backgroundColor)
+      // Transparent native menus do not necessarily sit on the field's background.
+      if (bg?.a !== 1 || style.backgroundImage !== 'none') {
+        metrics.manualContrastNodes++
+        continue
+      }
+      checkContrast(style, bg, `${name} ${labelOf(row)}`, 'native menu CSS', 'select-option-contrast')
+    }
+  }
+
   const heroBottomY = heroSection ? heroSection.getBoundingClientRect().bottom : 0
 
   for (const el of all) {
@@ -585,6 +627,10 @@ export function runPageAudit(options = {}) {
       }
     }
 
+    if (el.tagName === 'SELECT' && !el.multiple && el.size <= 1) {
+      checkSelect(el, cs)
+      continue
+    }
     if (!hasDirectText(el)) continue
     const text = el.textContent.trim()
     if (!text) continue
@@ -658,30 +704,8 @@ export function runPageAudit(options = {}) {
       }
     }
 
-    // WCAG AA Contrast check
-    if (el.closest(':disabled, [aria-disabled="true"]')) continue
-    const fg = parseColor(cs.color)
-    const bgInfo = effectiveBg(el)
-    if (fg && !bgInfo.overMedia && bgInfo.color) {
-      const flatFg = fg.a < 0.99 ? composite(fg, bgInfo.color) : fg
-      const ratio = contrastRatio(flatFg, bgInfo.color)
-      const weight = parseInt(cs.fontWeight, 10) || 400
-      const isLarge = fontSize >= 24 || (fontSize >= 18.66 && weight >= 700)
-      const threshold = isLarge ? 3.0 : 4.5
-      metrics.checkedContrastNodes++
-      if (ratio < threshold) {
-        contrastFailures++
-        if (contrastFailures <= 6) {
-          add('fail', 'wcag-contrast', labelOf(el), `contrast ratio ${round(ratio)}:1 fails WCAG AA (${threshold}:1 required) on "${text.slice(0, 32)}"`, {
-            ratio: round(ratio),
-            required: threshold,
-            color: cs.color,
-            bg: `rgb(${Math.round(bgInfo.color.r)}, ${Math.round(bgInfo.color.g)}, ${Math.round(bgInfo.color.b)})`,
-          })
-        }
-      }
-    } else {
-      metrics.manualContrastNodes++
+    if (!el.closest(':disabled, [aria-disabled="true"]')) {
+      checkContrast(cs, effectiveBg(el).color, labelOf(el), `"${text.slice(0, 32)}"`)
     }
   }
 

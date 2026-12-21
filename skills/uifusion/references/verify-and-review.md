@@ -98,7 +98,8 @@ Initial mobile now checks shared semantics and contrast in addition to mobile-on
 | | `copy-em-dash` | FAIL | Em-dash (`—`) or spaced en-dash (` – `) in generated page copy |
 | | `headline-italic-split` | FAIL | `<br><em>` italic split inside `<h1>` or `<h2>` |
 | | `copy-ai-cliche` | WARN | Buzzword slop (*seamless*, *elevate your*, *reimagined*, *unlock the power*, *supercharge*) |
-| **Color & Motion** | `wcag-contrast` | FAIL | Foreground/effective-background contrast `< 4.5:1` normal text or `< 3.0:1` large text |
+| **Color & Motion** | `wcag-contrast` | FAIL | Foreground/effective-background contrast `< 4.5:1` normal text or `< 3.0:1` large text, including the selected value of a native dropdown |
+| | `select-option-contrast` | FAIL | Low computed contrast on an enabled option or group label with an opaque CSS background. Transparent or image-backed menu rows need manual review. This does not measure OS picker pixels. |
 | | `transition-all` | FAIL | Computed `transition-property: all` on any visible element |
 | | `reduced-motion-hidden` | FAIL | Visible section/headline stuck at `opacity: 0` under `prefers-reduced-motion: reduce` |
 | **Box Fit & Stage** | `layout:*` | FAIL | Stageshow `auditLayout` findings: `control-block-fit`, `control-edge-inset`, `container-block-inset`, `nested-composition-crop` |
@@ -222,6 +223,7 @@ After the first working slice, exercise the relevant state changes before repeat
 |---|---|
 | Sticky column headings | Use enough rows to make the intended container scroll. At desktop and `390px`, inspect before, during, and near the end of that scroll; on wide tables also scroll sideways. Headers, sort controls, and focus rings stay whole and readable; body rows never bleed through. Check any overlap with fixed app bars and pinned columns. Save a scrolled frame. |
 | KPI and chart | With known records, change the date/filter, then change just the table page. Record the expected and actual KPI and chart values. Shared-scope values reconcile before rounding; different scopes are labeled; paging alone does not change a whole-result aggregate. Check no matches and any exact-value disclosure on keyboard and touch. |
+| [Native selects](forms-modals-controls.md#native-selects-in-light-and-dark-themes) | Compare light and `--dark` runs. Check app overrides separately: `--dark` emulates the system preference only. Open the menu in each theme, select with the keyboard and verify the value, outline and arrow remain visible. |
 | Native row actions | Tab through the primary and secondary controls. Use `Enter` on links, `Enter` and `Space` on buttons, and tap/click each control. Each performs only its own action; clicking or selecting non-control row text does not open the record. If an action opens a dialog, close it and verify focus returns to its trigger. |
 
 ## 4. Stage 4 — Independent Fresh-Eye Review & `REHEARSAL.md`

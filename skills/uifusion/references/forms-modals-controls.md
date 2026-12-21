@@ -111,7 +111,30 @@ Never lump every popup menu into one generic "dropdown" div. Pick the exact sema
 | **Searchable Combobox** | Long lists (`> 12–15` options), multi-select, rich option previews, or async search | Trigger/input with `role="combobox"`, **`aria-expanded`**, `aria-controls`, `aria-autocomplete="list"`, `aria-activedescendant` + popup `role="listbox"` / `role="option"` with `aria-selected="true"` + visible checkmark on current selection + empty-match message (`"No matching options"`). Supports `ArrowDown`/`ArrowUp`, `Home`/`End`, `Enter` to select, `Esc` to close and restore focus. |
 | **Action Menu** | Command lists (`Edit`, `Duplicate`, `Archive`, `Delete`) — **not** form value selection | `<button type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId}>` + `role="menu"` / `role="menuitem"`. Supports `ArrowDown`/`ArrowUp`, `Home`/`End`, `Enter`/`Space` to run command, `Esc` to close and return focus to trigger. |
 
+### Native selects in light and dark themes
+
+The browser can paint the open menu on a separate surface. Light text inherited from a dark toolbar can disappear against a white picker. Set the scheme on the actual theme container, then pair **both** text and opaque background on the field, options and group labels. Keep the native arrow, focus indicator and selection highlight.
+
+```css
+:root { color-scheme: light dark; }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+select, select optgroup, select option {
+  color: FieldText;
+  background-color: Field;
+}
+
+select:disabled, select :disabled, select optgroup:disabled option {
+  color: GrayText;
+}
+```
+
+Adapt the selectors to the app's existing theme switch. A fixed-theme app declares only its own scheme. `FieldText` and `Field` follow the active scheme. If the project uses semantic tokens, replace them together with a tested pair such as `var(--uf-ink)` and `var(--uf-surface)` in both themes. Don't rely on a transparent menu background, a text-only override or `prefers-color-scheme` alone when the app has its own toggle. Let forced colors override author colors.
+
+Switch themes while a value is selected and reopen the menu. Check the current value, arrow, group labels, disabled and highlighted choices, focus and keyboard selection. Try an app theme opposite to the OS. A platform picker can ignore option CSS; verify the open picker on target devices. Use native selection semantics, not custom ARIA on native options.
+
 ### Dropdown Guardrails
-- **Always show the active selection clearly:** Both the closed trigger (current label/count) and the open option list (checkmark + tonal highlight + `aria-selected="true"`) must unmistakably identify the selected value.
+- **Always show the active selection clearly:** For custom listboxes, show the current label/count on the closed trigger and mark the selected option with a checkmark, tonal highlight and `aria-selected="true"`.
 - **No clipped popups:** Never trap dropdown popups inside an ancestor with `overflow: hidden` — render popups on the top layer (Popover API / portal) and flip upward/leftward when approaching viewport edges.
 - **Active trigger ARIA (`dropdown-trigger-missing-aria`):** Every custom `[role="combobox"]` or `[aria-haspopup="listbox"|"menu"]` trigger MUST maintain accurate `aria-expanded="true|false"` and visible active styling while open.

@@ -6,6 +6,8 @@ import { execFile } from 'node:child_process'
 import { readFileSync, writeFileSync, rmSync, mkdtempSync, existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
+import { launch } from '../skills/uifusion/scripts/browser.mjs'
+import { runPageAudit } from '../skills/uifusion/scripts/audit-core.mjs'
 import { parseAuditArgs, applyPolicy } from '../skills/uifusion/scripts/audit-options.mjs'
 import { snapshots } from '../skills/uifusion/scripts/scenarios.mjs'
 import { reportResult, rehearsalGate } from '../skills/uifusion/scripts/verification.mjs'
@@ -234,4 +236,86 @@ test('related screens flag repeated actions, stray panels and stale text without
   assert.equal(issues.filter(f => f.rule === 'ui-text-mismatch').length, 3, log)
   assert.match(log, /b42-state differs from scenario list/)
   assert.doesNotMatch(log + JSON.stringify(issues), /Private alternative|Private expected/)
+})
+
+test('native select contrast covers the closed value and popup CSS across theme switches', async t => {
+  const browser = await launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ colorScheme: 'light' })
+  await page.setContent(`<!doctype html><style>
+    :root { color-scheme: light dark; color: CanvasText; background: Canvas }
+    #value { color: inherit; background: white }
+    #menu option, #group optgroup { color: white; background: Field }
+    .bad { color: white; background: white }
+  </style>
+  <select id="value" aria-label="Region"><option>East</option></select>
+  <select id="menu" aria-label="Service"><option>Proxy</option></select>
+  <select id="group" aria-label="Team"><optgroup label="Ops"><option>Blue</option></optgroup></select>
+  <select id="native" aria-label="Mode"><option>Auto</option><option class="bad" disabled>Off</option>
+    <option class="bad" hidden>Hidden</option><optgroup disabled label="Locked"><option class="bad">Also off</option></optgroup>
+  </select>
+  <select class="bad" aria-label="Hidden" hidden><option>Hidden</option></select>
+  <select class="bad" aria-label="Locked" disabled><option>Locked</option></select>`)
+  const failures = async phase => {
+    const { findings } = await page.evaluate(runPageAudit, { mode: 'workspace', phase })
+    return findings.filter(f => f.rule === 'wcag-contrast' || f.rule === 'select-option-contrast')
+      .map(f => [f.rule, f.element])
+  }
+  assert.deepEqual(await failures('desktop'), [
+    ['select-option-contrast', 'select#menu option'], ['select-option-contrast', 'select#group optgroup'],
+  ])
+  await page.emulateMedia({ colorScheme: 'dark' })
+  assert.deepEqual(await failures('mobile'), [['wcag-contrast', 'select#value']])
+})
+
+test('workspace selects keep opaque, readable menu colors and native selection in either system scheme', async t => {
+  const browser = await launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  const css = readFileSync('live-tests/02-live-workspace/src/styles.css', 'utf8')
+  await page.setContent(`<!doctype html><style>${css}</style>` +
+    ['mr-env-select', 'mr-pagesize-select', 'mr-input'].map(cls => `
+      <select class="${cls}" aria-label="${cls}"><optgroup label="Region">
+        <option>East</option><option>West</option>
+      </optgroup></select>`).join(''))
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme })
+    const { findings } = await page.evaluate(runPageAudit, { mode: 'workspace' })
+    assert.deepEqual(findings.filter(f => f.rule.includes('contrast')), [])
+    assert.ok(await page.locator('select, option, optgroup').evaluateAll(nodes => nodes.every(node => {
+      const css = getComputedStyle(node)
+      return css.colorScheme === 'dark' && css.backgroundColor.startsWith('rgb(') && css.color !== css.backgroundColor
+    })))
+  }
+  const select = page.locator('.mr-env-select')
+  await select.press('w')
+  assert.equal(await select.inputValue(), 'West')
+})
+
+test('documented select colors follow the app override, system theme and forced colors', async t => {
+  const guide = readFileSync('skills/uifusion/references/forms-modals-controls.md', 'utf8')
+  const css = guide.split('### Native selects in light and dark themes')[1].split('```css')[1].split('```')[0]
+  const browser = await launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  await page.setContent(`<!doctype html><style>${css}</style>
+    <select aria-label="Region"><optgroup label="Regions">
+      <option>East</option><option selected>West</option>
+    </optgroup></select>`)
+  for (const colorScheme of ['light', 'dark']) {
+    for (const theme of ['auto', 'light', 'dark', 'forced']) {
+      await page.emulateMedia({ colorScheme, forcedColors: theme === 'forced' ? 'active' : 'none' })
+      await page.evaluate(value => { document.documentElement.dataset.theme = value }, theme)
+      const { findings, metrics } = await page.evaluate(runPageAudit, { mode: 'workspace' })
+      assert.deepEqual(findings.filter(f => f.rule.includes('contrast')), [])
+      assert.equal(metrics.checkedContrastNodes, 4)
+      const active = theme === 'light' || theme === 'dark' ? theme : colorScheme
+      const darkField = await page.locator('select').evaluate(el => {
+        const style = getComputedStyle(el)
+        return parseInt(style.backgroundColor.match(/\d+/)[0]) < parseInt(style.color.match(/\d+/)[0])
+      })
+      assert.equal(darkField, active === 'dark', `${colorScheme} OS, ${theme} theme`)
+      assert.equal(await page.locator('select').inputValue(), 'West')
+    }
+  }
 })

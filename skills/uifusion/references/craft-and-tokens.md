@@ -53,7 +53,7 @@ Read the host system first. Measurements and stylistic rules here are house star
 - **One neutral temperature per product.** Keep page canvas, sidebar, cards, and borders within one cohesive neutral family (cool slate, neutral carbon, architectural stone, warm ink). Never accidentally mix cool blue grays with warm taupe grays unless contrasting distinct materials.
 - **Dark mode uses surface elevation, not black drop shadows.** Step surfaces cleanly upward:
   - Canvas/ground (`#0c0f0e`) -> Primary surface (`#141817`) -> Raised card/popover/satellite (`#1d2321`) + crisp `1px` `rgba(255,255,255,0.08)` top/outer hairline.
-  - Set `color-scheme: dark` (or `light dark`) on `:root` so native scrollbars, form controls, and focus rings match the theme cleanly.
+  - Set `color-scheme` on the theme container to `light` or `dark` to match its active palette. Use `light dark` only when following the system. Switch the scheme along with the tokens for a manual override, including in dialogs. See [native select colors](forms-modals-controls.md#native-selects-in-light-and-dark-themes).
   - A light document or paper sheet resting over a dark workspace stays an unmistakably readable light surface with its own crisp edge.
 - **No redundant tonal borders.** When a surface fill step already separates regions cleanly, skip redundant borders; add `1px` hairlines only where separation, focus, or product identity requires it.
 - **No translucent overlap.** Never stack translucent avatars, chips, or cards on top of each other (`onion skin`); flatten stacked fills to opaque surface values (`Facepile`).
